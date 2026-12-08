@@ -72,6 +72,19 @@ function moai(x, y, z, h, col = "#7c7160", seed = 1, yaw = 0, pukao = false) {
   if (pukao) { const pk = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 0.55, 14), M("#ffffff", E.PAINT.rock("#9a4a32"))); pk.position.set(0, 4.5, -0.05); r.add(pk); }
   E.add(o); o.userData.r = r; return o;
 }
+/** palma chonta de Juan Fernández: tronco delgado y anillado, copa de hojas arqueadas */
+function palmera(x, z, y, h, seed) {
+  const gr = new THREE.Group(); gr.position.set(x, y - 0.1, z); gr.rotation.y = E.hash(seed, 1) * 6;
+  const lean = (E.hash(seed, 2) - 0.5) * 0.16, tron = M("#ffffff", E.PAINT.bark("#7d7a5e"));
+  const n = 5; for (let i = 0; i < n; i++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.2 - i * 0.015, 0.24 - i * 0.015, h / n + 0.05, 8), tron); t.position.set(lean * i * h / n, h / n * (i + 0.5), 0); gr.add(t); }
+  const top = new THREE.Vector3(lean * h, h, 0), hoja = M("#ffffff", E.PAINT.leaves("#3f7a2f"));
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + E.hash(seed, i) * 0.3, up = i % 2 ? 0.3 : -0.3;
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.4, 2.8, 4, 1), hoja); f.scale.set(0.2, 1, 1.2);
+    f.geometry.translate(0, 1.4, 0); f.position.copy(top); f.rotation.set(0, -a, 0); f.rotateZ(-(Math.PI / 2 - up)); gr.add(f);
+  }
+  return E.add(gr);
+}
 /** ahu: plataforma de piedra */
 function ahu(x0, x1, z, d, hgt) {
   const y = Math.min(hG(x0, z), hG(x1, z), hG((x0 + x1) / 2, z)) - 0.6;
@@ -142,6 +155,10 @@ export function build() {
     const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), roca); m.position.set(x, hG(x, z) + r * 0.2, z); m.rotation.set(i, i * 2, 0); m.scale.y = 0.6; E.add(m); }
   for (let i = 0; i < 40; i++) { const x = -80 + E.hash(i, 61) * 170, z = -30 + E.hash(i, 62) * 110; if (Math.abs(x - RX) < 4) continue; E.tree(x, z, 0.8 + 0.5 * E.hash(i, 63), "arbusto", i, hG(x, z)); }
   for (const [x, z] of [[-60, 30], [-50, 44], [12, 60], [60, 20], [70, -10]]) E.tree(x, z, 1.4, "redondo", x, hG(x, z));
+  for (let i = 0; i < 22; i++) { const x = -40 + E.hash(i, 71) * 110, z = -30 + E.hash(i, 72) * 90; if (Math.abs(x - RX) < 5 && z > 15) continue; if (Math.abs(z - AZ) < 7 && Math.abs(x) < 25) continue; if (Math.hypot(x + 30, z - 5) < 6) continue; palmera(x, z, hG(x, z), 5 + 3 * E.hash(i, 73), i); }
+  // piedras sueltas al pie del ahu y pukao caídos
+  for (let i = 0; i < 18; i++) { const x = -21 + i * 2.4 + E.hash(i, 81), z = AZ + 2.6 + E.hash(i, 82) * 1.2, r = 0.2 + 0.35 * E.hash(i, 83); const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), roca); m.position.set(x, hG(x, z) + r * 0.3, z); m.rotation.set(i, i, 0); E.add(m); }
+  for (const [x, z] of [[-14, AZ + 5], [9, AZ + 6.5]]) { const pk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.6, 14), M("#ffffff", E.PAINT.rock("#9a4a32"))); pk.rotation.z = Math.PI / 2; pk.position.set(x, hG(x, z) + 0.5, z); E.add(pk); }
   for (let i = 0; i < 9; i++) E.cloud(-900 + i * 230, 200 + E.hash(i, 2) * 80, -1300 - E.hash(i, 3) * 300, 150, i).traverse((o) => { o.castShadow = false; });
 
   // noche de la leyenda: fogata
@@ -231,19 +248,21 @@ export function frame(f) {
   if (id === 1) {
     // Don Pancho frente al ahu: "estatuas de piedra que llegaron caminando"
     const P = g(-2, AZ + 6.5);
-    const m4 = W.fila[4], st = mecer(f, [98]);
+    const m4 = W.fila[4], st = mecer(f, [-8, 98]);
     m4.userData.r.rotation.set(0, st.yaw, st.rz); m4.position.set(0, W.ahuTop + Math.abs(Math.sin(st.rz)) * 0.4, AZ + st.adv);
     const mira = f >= 108;
     actors.push(A(f, P, E.DON_PANCHO, 4, {
-      expr: f < 30 ? "smile" : f < 104 ? "grin" : "shock", look: mira ? -0.9 : 0.5, facing: mira ? -0.6 : 0.3,
+      expr: f < 14 ? "shock" : f < 104 ? "grin" : "shock", look: mira || f < 14 ? -0.9 : 0.5, facing: mira || f < 14 ? -0.6 : 0.3,
       ...(f >= 18 && f < 96 ? { wave: 0.6 + 0.4 * Math.sin(f / 5) } : {}) }, { bob: E.idle(f, 4).bob + (f >= 106 && f < 116 ? 0.05 * Math.sin(E.prog(f, 106, 116) * Math.PI) : 0) }));
     if (f >= 104 && f < 118) fx.push(puff(0, W.ahuTop + 0.1, AZ + 1.2, (f - 104) / 14, 1.6));
     cam = E.camFromKeys([
-      { f: 0, pos: [P[0] + 0.5, P[1] + 1.35, P[2] + 4.4], look: [P[0] + 0.5, P[1] + 1.95, P[2] - 3], fov: 44 },
-      { f: 60, pos: [P[0] + 0.6, P[1] + 1.4, P[2] + 4.6], look: [P[0] + 0.6, P[1] + 2.0, P[2] - 3], fov: 44, ease: "lin" },
+      { f: 0, pos: [P[0] + 0.7, P[1] + 1.0, P[2] + 6.0], look: [P[0] + 1.0, P[1] + 2.6, P[2] - 3], fov: 46 },
+      { f: 30, pos: [P[0] + 0.5, P[1] + 1.25, P[2] + 4.4], look: [P[0] + 0.5, P[1] + 2.1, P[2] - 3], fov: 44, ease: "out" },
+      { f: 60, pos: [P[0] + 0.6, P[1] + 1.3, P[2] + 4.6], look: [P[0] + 0.6, P[1] + 2.15, P[2] - 3], fov: 44, ease: "lin" },
       { f: 100, pos: [P[0] + 1.6, P[1] + 1.8, P[2] + 10.5], look: [P[0] + 1.2, P[1] + 3.6, P[2] - 6], fov: 46, ease: "glide" },
       { f: 134, pos: [P[0] + 1.7, P[1] + 1.85, P[2] + 10.2], look: [P[0] + 1.3, P[1] + 3.7, P[2] - 6], fov: 46, ease: "lin" },
-    ], f, { kicks: [{ f: 105, amp: 1.0 }] });
+    ], f, { kicks: [{ f: 0, amp: 1.0 }, { f: 105, amp: 1.0 }] });
+    if (f < 10) fx.push(puff(0, W.ahuTop + 0.1, AZ + 1.2, (f + 4) / 14, 1.6));
     dof = { at: [P[0], P[1] + 1.4, P[2]], cInf: E.lerp(6, 1, E.prog(f, 60, 100)) };
     light = "mediodia"; shadow = [P[0], P[1], P[2] - 3, 14];
   } else if (id === 2) {
@@ -280,6 +299,10 @@ export function frame(f) {
       { f: 330, pos: [N[0] + 0.4, N[1] + 1.5, N[2] + 7.2], look: [N[0] - 0.4, N[1] + 2.0, N[2] - 5], fov: 46, ease: "glide" },
       { f: 400, pos: [N[0] + 0.3, N[1] + 1.55, N[2] + 7.6], look: [N[0] - 0.3, N[1] + 2.2, N[2] - 6], fov: 46, ease: "lin" },
     ], f, { kicks: [{ f: 337, amp: 0.5 }, { f: 359, amp: 0.5 }] });
+    if (f >= 359 && f < 384) cam = E.camFromKeys([ // el niño, con la boca abierta, y el moai detrás
+      { f: 359, pos: [N[0] + 0.75, N[1] + 0.75, N[2] + 3.6], look: [N[0] + 0.1, N[1] + 1.9, N[2] - 2], fov: 42 },
+      { f: 384, pos: [N[0] + 0.7, N[1] + 0.8, N[2] + 3.3], look: [N[0] + 0.0, N[1] + 2.0, N[2] - 2], fov: 42, ease: "lin" },
+    ], f, { kicks: [{ f: 359, amp: 0.6 }] });
     flash = f < 296 ? 0.6 * (1 - (f - 289) / 7) : 0;
     dof = { at: [N[0], N[1] + 1, N[2] + 0.5], cInf: f < 315 ? 8 : E.lerp(8, 3, E.prog(f, 315, 340)) };
     light = "noche"; shadow = [N[0], N[1], N[2] - 3, 12];
@@ -295,9 +318,13 @@ export function frame(f) {
     if (f >= 483 && f < 495) fx.push(puff(P[0] + 0.2, P[1] + 0.1, P[2] + 0.2, (f - 483) / 12, 1.2));
     cam = E.camFromKeys([
       { f: 400, pos: [P[0] + 3.5, P[1] + 2.2, P[2] + 9], look: [P[0] - 0.5, P[1] + 2.6, P[2] - 6], fov: 46 },
-      { f: 450, pos: [P[0] + 0.2, P[1] + 1.4, P[2] + 4.8], look: [P[0] - 0.1, P[1] + 1.55, P[2] - 1], fov: 44, ease: "glide" },
-      { f: 495, pos: [P[0] + 0.15, P[1] + 1.35, P[2] + 4.4], look: [P[0] - 0.1, P[1] + 1.5, P[2] - 1], fov: 44, roll: -0.03, ease: "lin" },
-    ], f, { kicks: [{ f: 444, amp: 0.7 }] });
+      { f: 444, pos: [P[0] + 0.2, P[1] + 1.4, P[2] + 4.8], look: [P[0] - 0.1, P[1] + 2.1, P[2] - 1], fov: 44, ease: "glide" },
+      { f: 457, pos: [P[0] + 0.2, P[1] + 1.4, P[2] + 4.8], look: [P[0] - 0.1, P[1] + 2.1, P[2] - 1], fov: 44 },
+      { f: 466, pos: [P[0] + 2.6, P[1] + 1.4, P[2] - 1.8], look: [-9, W.ahuTop + 3.4, AZ], fov: 40, ease: "out" },
+      { f: 480, pos: [P[0] + 2.6, P[1] + 1.4, P[2] - 2.0], look: [-9, W.ahuTop + 3.5, AZ], fov: 40, ease: "lin" },
+      { f: 488, pos: [P[0] + 0.15, P[1] + 1.35, P[2] + 4.4], look: [P[0] - 0.1, P[1] + 2.05, P[2] - 1], fov: 44, ease: "out" },
+      { f: 495, pos: [P[0] + 0.15, P[1] + 1.35, P[2] + 4.3], look: [P[0] - 0.1, P[1] + 2.05, P[2] - 1], fov: 44, roll: -0.03, ease: "lin" },
+    ], f, { kicks: [{ f: 444, amp: 0.7 }, { f: 488, amp: 0.8 }] });
     dof = { at: P, cInf: E.lerp(1, 8, E.prog(f, 420, 450)) };
     light = "tarde"; shadow = [P[0], P[1], P[2], 12];
   } else if (id === 5 || id === 6) {
@@ -333,6 +360,10 @@ export function frame(f) {
         { f: 715, pos: [RX + 6.5, my + 2.6, mz + 7.5], look: [RX, my + 1.7, mz], fov: 46 },
         { f: 811, pos: [RX + 5.2, my + 2.2, mz + 6.0], look: [RX + 0.6, my + 1.6, mz + 1.5], fov: 46, ease: "lin" },
       ], f, { kicks: [{ f: 737, amp: 0.5 }, { f: 759, amp: 0.5 }, { f: 781, amp: 0.5 }] });
+      if (f >= 757 && f < 784) cam = E.camFromKeys([ // contrapicado a ras de suelo: el moai avanza hacia la cámara
+        { f: 757, pos: [RX + 1.6, my + 0.35, mz + 4.2], look: [RX, my + 2.3, mz], fov: 52 },
+        { f: 784, pos: [RX + 1.5, my + 0.3, mz + 3.6], look: [RX, my + 2.4, mz], fov: 52, ease: "lin" },
+      ], f, { kicks: [{ f: 759, amp: 0.9 }, { f: 781, amp: 0.9 }] });
       for (const p0 of pasos) if (f >= p0 + 18 && f < p0 + 30) fx.push(puff(RX + 0.2, my + 0.05, mz + 0.5, (f - p0 - 18) / 12, 1.5));
       if (f >= 784 && f < 800) fx.push(burst(W.meta.position.x, W.meta.position.y + 2, W.meta.position.z, (f - 784) / 16, 2.6));
       dof = { at: [RX, my + 1.4, mz], cInf: 5 };
@@ -353,8 +384,9 @@ export function frame(f) {
     actors.push(...eq.actors);
     if (f >= 934 && f < 950) fx.push(puff(RX, my + 0.05, mz + 0.6, (f - 934) / 16, 2.2));
     cam = E.camFromKeys([
-      { f: 811, pos: [RX + 0.75, my + 1.5, mz + 6.6], look: [RX + 0.6, my + 1.7, mz + 0.5], fov: 44 },
-      { f: 871, pos: [RX + 0.7, my + 1.45, mz + 6.1], look: [RX + 0.6, my + 1.65, mz + 0.5], fov: 44, ease: "lin" },
+      { f: 811, pos: [RX + 0.75, my + 1.2, mz + 6.6], look: [RX + 0.6, my + 2.3, mz + 0.5], fov: 44 },
+      { f: 850, pos: [RX + 0.9, my + 1.15, mz + 5.4], look: [RX + 0.7, my + 2.25, mz + 0.5], fov: 44, ease: "out" },
+      { f: 871, pos: [RX + 0.85, my + 1.15, mz + 5.2], look: [RX + 0.7, my + 2.2, mz + 0.5], fov: 44, ease: "lin" },
       { f: 905, pos: [RX + 0.9, my + 4.2, mz + 13.5], look: [RX + 0.3, my + 1.3, mz - 0.5], fov: 56, ease: "out" },
       { f: 950, pos: [RX + 0.8, my + 3.9, mz + 12.8], look: [RX + 0.3, my + 1.35, mz - 0.5], fov: 56, roll: 0.03, ease: "glide" },
     ], f, { kicks: [{ f: 850, amp: 0.5 }, { f: 934, amp: 1.1 }] });
