@@ -307,7 +307,7 @@ const mouth = (p     , kind        , mx        , my        , u        , k = 1) =
 
 /** face v2 (front / 3-4). u = 1 % of the head path width W. Eyes 26u apart on the centre line, brows 20u up, mouth 20u
  *  down, everything slid toward the facing side. No blush, no catchlights. */
-const faceFront = (p     , cx        , cy        , W        , expr      , facing        , look        , lid        , brim         ,
+export const faceFront = (p     , cx        , cy        , W        , expr      , facing        , look        , lid        , brim         ,
   skin        , moustache         , stout = false) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;

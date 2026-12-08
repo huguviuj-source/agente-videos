@@ -106,12 +106,33 @@ export function shadeHex(c, k) {
 // ------------------------------------------------------------------ materiales toon
 const GRAD = (() => { const d = new Uint8Array([150, 150, 255, 255]); const t = new THREE.DataTexture(d, 4, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const MATS = new Map();
-/** material toon de 2 tonos. tile = metros por repetición de la textura (densidad constante con tbox) */
+/** estilo: "toon" (plano + tinta, el original) o "suave" (luz suave, oclusión ambiental, tinta solo en personajes 3D).
+ *  Lo fija la historia con `export const LOOK = "suave"` (se lee antes de build). */
+export let LOOK = "toon";
+/** material del mundo: toon de 2 tonos, o estándar mate en LOOK "suave". tile = metros por repetición (tbox) */
 export function toon(color = "#ffffff", map = null, opts = {}) {
-  const key = color + (map ? map.uuid : "") + JSON.stringify(opts);
+  const key = LOOK + color + (map ? map.uuid : "") + JSON.stringify(opts);
   if (MATS.has(key)) return MATS.get(key);
-  const m = new THREE.MeshToonMaterial({ color, map, gradientMap: GRAD, ...opts });
+  const m = LOOK === "suave"
+    ? new THREE.MeshStandardMaterial({ color, map, roughness: opts.roughness ?? 0.9, metalness: opts.metalness ?? 0, ...opts })
+    : new THREE.MeshToonMaterial({ color, map, gradientMap: GRAD, ...opts });
   MATS.set(key, m); return m;
+}
+/** contorno de tinta para mallas 3D (casco invertido, grosor constante en pantalla). px = grosor a 1080 de ancho */
+const OUTLINES = [];
+const olVert = `uniform float k, maxD; varying float vD;
+  void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal);
+    mv.xyz += n * k * min(-mv.z, maxD); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+export function outlineMat(px = 3, color = "#241726") {
+  const m = new THREE.ShaderMaterial({ uniforms: { k: { value: 0 }, px: { value: px }, maxD: { value: 40 }, col: { value: new THREE.Color(color) } },
+    vertexShader: olVert, fragmentShader: "uniform vec3 col; void main(){ gl_FragColor = vec4(col, 1.0); }", side: THREE.BackSide });
+  OUTLINES.push(m); return m;
+}
+const ndOutlineMats = new Map();
+/** añade contorno a una malla (hijo que comparte geometría) */
+export function withOutline(mesh, px = 3, color) {
+  const o = new THREE.Mesh(mesh.geometry, outlineMat(px, color)); o.userData.nd = "outline"; o.castShadow = false; o.receiveShadow = false;
+  mesh.add(o); return mesh;
 }
 
 // ------------------------------------------------------------------ escena
@@ -191,7 +212,7 @@ export function house(x, z, w = 6, d = 5, h = 3.2, wall = "#f1e4c8", roof = "#b4
 /** agua plana (lago, río): se marca para el pase de normales con normal plana */
 export function water(w, d, x = 0, y = 0, z = 0, color = "#3f8fb8") {
   const t = PAINT.water(color).clone(); t.needsUpdate = true; t.repeat.set(w / 8, d / 8);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshToonMaterial({ color: "#ffffff", map: t, gradientMap: GRAD }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), (LOOK === "suave" ? new THREE.MeshStandardMaterial({ color: "#ffffff", map: t, roughness: 0.35, metalness: 0 }) : new THREE.MeshToonMaterial({ color: "#ffffff", map: t, gradientMap: GRAD })));
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; m.userData.nd = "water"; root.add(m);
   m.userData.flow = (f, vx = 0, vz = 0.004) => { t.offset.set(f * vx, f * vz); };
   return m;
@@ -349,8 +370,11 @@ const ndWorld = new THREE.ShaderMaterial({ vertexShader: ndVert, fragmentShader:
 const ndWater = new THREE.ShaderMaterial({ vertexShader: ndVert, fragmentShader: `uniform float far; uniform vec3 up; varying float vD; void main(){ gl_FragColor = vec4(up * 0.5 + 0.5, vD / far); }`, uniforms: { far: { value: FAR }, up: { value: new THREE.Vector3() } } });
 const ndCard = new THREE.ShaderMaterial({ vertexShader: ndVert, fragmentShader: `uniform float far; uniform sampler2D map; varying float vD; varying vec2 vUv; void main(){ if (texture2D(map, vUv).a < 0.5) discard; gl_FragColor = vec4(0.5, 0.5, 0.5, vD / far); }`, uniforms: { far: { value: FAR }, map: { value: null } }, side: THREE.DoubleSide });
 const cardNdMats = new Map();
+const ndOutline = new THREE.ShaderMaterial({ vertexShader: olVert, fragmentShader: "uniform float far; varying float vD; void main(){ gl_FragColor = vec4(0.5, 0.5, 1.0, vD / far); }",
+  uniforms: { k: { value: 0 }, maxD: { value: 40 }, far: { value: FAR } }, side: THREE.BackSide });
 const ndFor = (o) => {
   const t = o.userData.nd;
+  if (t === "outline") { let m = ndOutlineMats.get(o.material); if (!m) { m = ndOutline.clone(); m.uniforms.k = o.material.uniforms.k; m.uniforms.maxD = o.material.uniforms.maxD; ndOutlineMats.set(o.material, m); } return m; }
   if (t === "card") { const map = o.material.map; let m = cardNdMats.get(map); if (!m) { m = ndCard.clone(); m.uniforms.map.value = map; cardNdMats.set(map, m); } return m; }
   if (t === "water") return ndWater;
   return ndWorld;
@@ -366,11 +390,15 @@ export const post = new THREE.ShaderMaterial({
     tC: { value: rtColor.texture }, tND: { value: rtND.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, inkR: { value: 2.4 * SCALE },
     inkCol: { value: new THREE.Color("#241726") }, far: { value: FAR }, sat: { value: 1.1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
     vign: { value: 0.28 }, flash: { value: 0 }, flashCol: { value: new THREE.Color("#ffffff") }, inkOn: { value: 1 }, dbg: { value: +(Q.get("view") || 0) },
+    aoOn: { value: 0 }, aoR: { value: 0.9 }, aoStr: { value: 0.75 }, tanH: { value: 0.364 }, aspect: { value: W / H }, tone: { value: 0 }, expo: { value: 1.0 },
   },
   vertexShader: qVert,
   fragmentShader: `
-    uniform sampler2D tC, tND; uniform vec2 px; uniform float inkR, far, sat, vign, flash, inkOn, dbg; uniform vec3 inkCol, lift, gain, flashCol;
+    uniform sampler2D tC, tND; uniform vec2 px; uniform float inkR, far, sat, vign, flash, inkOn, dbg, aoOn, aoR, aoStr, tanH, aspect, tone, expo; uniform vec3 inkCol, lift, gain, flashCol;
     varying vec2 vUv;
+    vec3 vpos(vec2 uv, float a){ float d = a * far; vec2 n = uv * 2.0 - 1.0; return vec3(n.x * d * tanH * aspect, n.y * d * tanH, -d); }
+    float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
     float iz(vec4 s){ return s.a >= 0.999 ? 0.0 : 1.0 / (s.a * far); }
     bool isCard(vec4 s){ vec3 n = s.rgb * 2.0 - 1.0; return dot(n, n) < 0.1 && s.a < 0.999; }
     void main(){
@@ -393,7 +421,25 @@ export const post = new THREE.ShaderMaterial({
         float dist = s0.a * far;
         ink *= 1.0 - smoothstep(140.0, 520.0, dist);
       }
+      float ao = 0.0;
+      if (aoOn > 0.5 && s0.a < 0.999) {
+        vec3 P = vpos(vUv, s0.a), N = normalize(s0.rgb * 2.0 - 1.0);
+        float rpx = clamp(aoR / (2.0 * (-P.z) * tanH) / px.y, 2.0, 90.0);
+        float j = rnd(vUv * 731.0) * 6.2832;
+        for (int i = 0; i < 16; i++) {
+          float fi = float(i), r = rpx * sqrt((fi + 0.5) / 16.0), th = fi * 2.39996 + j;
+          vec2 uv = vUv + vec2(cos(th), sin(th)) * r * px;
+          vec4 s = texture2D(tND, uv);
+          if (s.a >= 0.999) continue;
+          vec3 v = vpos(uv, s.a) - P; float L = length(v);
+          ao += max(0.0, dot(N, v / L) - 0.12) * (1.0 - smoothstep(aoR * 0.6, aoR * 1.6, L));
+        }
+        ao = clamp(ao / 16.0 * 2.2, 0.0, 1.0);
+      }
+      if (dbg > 3.5) { gl_FragColor = vec4(vec3(1.0 - ao), 1.0); return; }
       if (dbg > 2.5) { gl_FragColor = vec4(vec3(ink), 1.0); return; }
+      c *= 1.0 - aoStr * ao;
+      if (tone > 0.5) c = aces(c * expo);
       c = mix(c, inkCol * 0.25, ink * 0.92);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, sat);
@@ -455,17 +501,50 @@ export const ctx = { };
 /** Carga la historia: módulo con build(ctx) y frame(f, ctx) -> estado del cuadro */
 export async function load(story) {
   STORY = story;
+  LOOK = story.LOOK || "toon";
+  if (LOOK === "suave") { post.uniforms.inkOn.value = 0; post.uniforms.aoOn.value = 1; post.uniforms.tone.value = 1; post.uniforms.expo.value = story.EXPO ?? 1.15; }
   applyLight("day");
   await story.build?.(ctx);
   window.TOTAL = story.TOTAL; window.CUES = story.CUES || []; window.MUSIC = story.MUSIC || {};
 }
+const rtOne = new THREE.WebGLRenderTarget(W, H, rtOpts), rtAcc = new THREE.WebGLRenderTarget(W, H, rtOpts);
+const copyMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, w: { value: 1 } }, vertexShader: qVert,
+  fragmentShader: "uniform sampler2D t; uniform float w; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb * w, 1.0); }",
+  blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false });
+const plainCopy = new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: qVert,
+  fragmentShader: "uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.0); }", depthTest: false, depthWrite: false });
+/** cuánto se mueve la imagen entre f-0.5 y f+0.5 por la cámara (px a 1920 de alto) */
+const camMotion = (f) => {
+  const a = STORY.frame(f - 0.5, ctx)?.cam, b = STORY.frame(f + 0.5, ctx)?.cam; if (!a || !b) return 0;
+  const fa = new THREE.Vector3(...a.look).sub(new THREE.Vector3(...a.pos)), fb = new THREE.Vector3(...b.look).sub(new THREE.Vector3(...b.pos));
+  const ang = fa.angleTo(fb) + Math.abs((a.roll ?? 0) - (b.roll ?? 0)) * 0.5;
+  const dist = Math.max(1, fa.length()), mv = new THREE.Vector3(...a.pos).distanceTo(new THREE.Vector3(...b.pos)) / dist;
+  return (ang + mv) * 1920 / (2 * Math.tan(THREE.MathUtils.degToRad((b.fov ?? 40) / 2)));
+};
+/** st.blur: submuestras de desenfoque de movimiento (o automático en LOOK "suave" cuando la cámara se mueve rápido) */
 export function renderFrame(f) {
-  FRAME = f; resetCardNd();
+  let K = 1;
+  if (STORY.BLUR !== false && (LOOK === "suave" || STORY.BLUR)) { const m = camMotion(f); K = m > 10 ? Math.min(6, Math.ceil(m / 8)) : 1; }
+  const forced = STORY.frame(f, ctx)?.blur; if (forced) K = Math.max(K, forced);
+  if (K <= 1) { renderOnce(f, null); gc(); return true; }
+  renderer.setRenderTarget(rtAcc); renderer.setClearColor(0x000000, 1); renderer.clear();
+  for (let i = 0; i < K; i++) {
+    renderOnce(f + 0.5 * ((i + 0.5) / K - 0.5), rtOne);
+    copyMat.uniforms.t.value = rtOne.texture; copyMat.uniforms.w.value = 1 / K;
+    quad.material = copyMat; renderer.setRenderTarget(rtAcc); renderer.autoClear = false; renderer.render(qScene, qCam); renderer.autoClear = true;
+  }
+  plainCopy.uniforms.t.value = rtAcc.texture; quad.material = plainCopy; renderer.setRenderTarget(null); renderer.render(qScene, qCam);
+  gc(); return true;
+}
+function renderOnce(f, target) {
+  FRAME = Math.round(f); resetCardNd();
   const st = STORY.frame(f, ctx) || {};
   const cam = st.cam;
   camera.position.set(...cam.pos); camera.fov = cam.fov ?? 40; camera.up.set(0, 1, 0); camera.lookAt(...cam.look);
   if (cam.roll) camera.rotateZ(cam.roll);
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); post.uniforms.tanH.value = tanH;
+  for (const m of OUTLINES) m.uniforms.k.value = m.uniforms.px.value * 2 * tanH / 1920;
   if (st.light) Array.isArray(st.light) ? applyLight(...st.light) : applyLight(st.light);
   const sf = st.shadow || [cam.look[0], cam.look[1], cam.look[2], 30]; shadowFocus(...sf);
   sky.position.copy(camera.position);
@@ -482,8 +561,6 @@ export function renderFrame(f) {
   renderer.setRenderTarget(rtColor); renderer.clear(); renderer.render(scene, camera);
   ndPass();
   quad.material = post; renderer.setRenderTarget(rtPost); renderer.render(qScene, qCam);
-  quad.material = dof; renderer.setRenderTarget(null); renderer.render(qScene, qCam);
-  gc();
-  return true;
+  quad.material = dof; renderer.setRenderTarget(target); renderer.render(qScene, qCam);
 }
 window.renderFrame = renderFrame;

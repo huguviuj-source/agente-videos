@@ -72,7 +72,11 @@ jobs:
           python3 audio.py /tmp/frames/cues.json /tmp/audio
           python3 mix.py ../$SLUG/voice.mp3 /tmp/audio/music.wav /tmp/audio/sfx.wav /tmp/audio/mix.wav
           mkdir -p /tmp/out
-          bash finish.sh /tmp/frames /tmp/audio/mix.wav /tmp/out/$SLUG.mp4
+          SUBS=""
+          if [ -f ../$SLUG/words.json ] && [ "$(python3 -c "import json;print(json.load(open('../$SLUG/meta.json')).get('subtitulos', True))")" = "True" ]; then
+            python3 tools/subs.py ../$SLUG/words.json ../$SLUG/guion.txt /tmp/audio/subs.ass && SUBS=/tmp/audio/subs.ass
+          fi
+          bash finish.sh /tmp/frames /tmp/audio/mix.wav /tmp/out/$SLUG.mp4 $SUBS
           cp ../$SLUG/meta.json /tmp/out/$SLUG.json
       - name: Publicar como release
         env:
