@@ -19,7 +19,10 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
 
 ## Pasos de cada día
 1. **Publicar el último corto terminado**
-   - Busca el release más reciente cuyo tag empiece con `v-corto-` y que NO esté en `publicados.txt` (ignora tags con `prueba`).
+   - **Un solo video por día:** antes de publicar, mira en Metricool (`getScheduledPosts` de hoy) si ya hay un post
+     programado o publicado para hoy. Si lo hay, hoy NO publiques otro (deja el release para mañana) y sigue con el paso 2.
+   - Busca el release más reciente cuyo tag empiece con `v-corto-` y que NO esté en `publicados.txt` (ignora tags con `prueba`;
+     un renglón con `*` como `v-corto-selkirk-*` cubre todos los tags de ese slug).
    - Comprueba que la URL del `.mp4` responde con `curl -s -o /dev/null -r 0-100 -L -w "%{http_code}"` → 200 o 206 (no uses HEAD: da 401 en el redireccionamiento).
    - Prográmalo en Metricool (`createScheduledPost`) para hoy a la mejor hora (`getBestTimeToPostByNetwork`),
      o 19:00 si no hay datos; si ya pasó, mañana.

@@ -3,7 +3,7 @@
 Marca con [x] cuando el corto esté hecho. Agrega temas nuevos al final (verificados).
 
 - [x] El Riñihuazo (1960): Valdivia salvada a pala — `rinihuazo`
-- [ ] Alejandro Selkirk, el verdadero Robinson Crusoe de Juan Fernández (la isla con su nombre que nunca pisó)
+- [x] Alejandro Selkirk, el verdadero Robinson Crusoe de Juan Fernández (la isla con su nombre que nunca pisó) — `selkirk` (hecho a mano el 2026-12-08, programado para el 2026-12-09)
 - [ ] Los moai que "caminaron" en Rapa Nui (teoría con experimentos de 2012)
 - [ ] El Caleuche, el barco fantasma de Chiloé (leyenda)
 - [ ] La minga de tiradura: casas que cruzan el mar tiradas por bueyes en Chiloé

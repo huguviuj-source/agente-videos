@@ -1,3 +1,4 @@
 2026-12-08-napoleon-conejos  # versión de prueba, no publicar
 v-corto-rinihuazo-202612080242  # voz antigua (edge), no publicar
 v-corto-rinihuazo-202612080309  # sin subtítulos, reemplazado; no publicar
+v-corto-selkirk-*  # lo programa a mano el hilo de martin para el 2026-12-09 en Metricool; el agente diario NO lo publica
