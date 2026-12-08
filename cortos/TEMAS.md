@@ -12,7 +12,7 @@ verificados con búsqueda web, y ordénalos de mayor a menor.
 
 ## Pendientes (de mayor a menor puntaje)
 - [ ] **29** Mocha Dick: la ballena blanca de la isla Mocha que peleó con decenas de balleneros y, por un artículo de 1839, inspiró *Moby Dick* (el número de peleas es de relatos de balleneros: "según contaban")
-- [ ] **27** "Estamos bien en el refugio los 33" (2010): 17 días sin saber si vivían, a 700 m bajo tierra, y una nota pegada a la sonda; rescate a los 69 días en la cápsula Fénix (sin nombrar a los mineros)
+- [x] **27** (ya hecho por martin) "Estamos bien en el refugio los 33" (2010): 17 días sin saber si vivían, a 700 m bajo tierra, y una nota pegada a la sonda; rescate a los 69 días en la cápsula Fénix (sin nombrar a los mineros)
 - [ ] **25** La minga de tiradura: casas que cruzan el mar tiradas por bueyes en Chiloé
 - [ ] **24** El Chilesaurus: un niño de 7 años encontró en Aysén (2004) un dinosaurio tan raro que lo llaman "el ornitorrinco de los dinosaurios" (sin nombrar al niño)
 - [ ] **24** El Caleuche, el barco fantasma de Chiloé (leyenda: "cuenta la leyenda")
