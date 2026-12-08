@@ -178,9 +178,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         lineas.append(f"Dialogue: 1,{ts(0)},{ts(3.0)},Titulo,,0,0,0,,{{\\fad(150,300)}}{titulo.upper()}")
     # grupos de hasta 3 palabras; la palabra que suena se resalta en amarillo
     grupos, g = [], []
-    for p in palabras:
+    for idx, p in enumerate(palabras):
         g.append(p)
-        if len(g) == 3 or p["w"].endswith((".", ",", "?", "!", ":", ";")):
+        sig = palabras[idx + 1] if idx + 1 < len(palabras) else None
+        pausa = sig is not None and sig["t"] - (p["t"] + p["d"]) > 0.25
+        if len(g) == 3 or pausa or p.get("fin_escena") or p["w"].endswith((".", ",", "?", "!", ":", ";")):
             grupos.append(g)
             g = []
     if g:
@@ -214,8 +216,8 @@ def render(guion_path, offline=False, salida_dir=None):
             a = tmp / f"a{i}.mp3"
             ws = tts(esc["texto"], voz, a, offline)
             d = duracion(a) + 0.15
-            for w in ws:
-                todas.append({**w, "t": w["t"] + t0})
+            for k, w in enumerate(ws):
+                todas.append({**w, "t": w["t"] + t0, "fin_escena": k == len(ws) - 1})
             img = tmp / f"i{i}.jpg"
             creditos.append(buscar_imagen(esc.get("imagen") or esc["texto"][:60], img, usadas, offline))
             c = tmp / f"c{i}.mp4"
@@ -251,12 +253,13 @@ def render(guion_path, offline=False, salida_dir=None):
         cmd = ["ffmpeg", "-y", "-i", str(video), "-i", str(voz_wav)]
         if musica:
             cmd += ["-stream_loop", "-1", "-i", str(random.choice(musica))]
-            af = "[2:a]volume=0.12[m];[1:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]"
+            af = ("[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[vz];[2:a]volume=0.10[m];"
+                  "[vz][m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]")
         else:
-            af = "[1:a]anull[a]"
-        cmd += ["-filter_complex", f"[0:v]ass='{ass_esc}'[v];{af}", "-map", "[v]", "-map", "[a]",
+            af = "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]"
+        cmd += ["-filter_complex", f"[0:v]ass='{ass_esc}',scale=out_range=tv,format=yuv420p[v];{af}", "-map", "[v]", "-map", "[a]",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", str(final)]
+                "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", "-shortest", str(final)]
         run(cmd)
 
         meta = {
