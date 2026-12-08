@@ -1,10 +1,37 @@
 // El Riñihuazo (1960): Chile frenó una inundación gigante... con palas.
-// 11 planos sincronizados con la voz (words.json). Cuadros a 30 fps.
+// 11 planos sincronizados con la voz (words.json, voz de Rodrigo en ElevenLabs). Cuadros a 30 fps.
 import * as E from "/motor/web/engine.js";
 import { fxPuff, fxBurst, fxCreak, fxRing } from "/motor/web/toonbase.js";
 const { THREE } = E;
 
-export const TOTAL = 1281;
+// ---------------------------------------------------------------- voz de Rodrigo (ElevenLabs)
+// La animación se armó sobre la voz anterior (words_edge.json, 42.7 s). Para la voz nueva
+// (words.json, 38.45 s) cada cuadro nuevo lee el cuadro "viejo" equivalente con un mapa de tiempo
+// monótono y suave (PCHIP) anclado en el inicio de cada frase y en las palabras clave
+// (palas, terremoto, derrumbes, reventaba, hundieron, palas, pala). Pares [s nuevo, s viejo].
+const WARP = [[0, 0], [1.654, 1.583], [3.831, 3.305], [4.018, 3.493], [4.864, 4.729], [5.779, 5.967], [6.635, 6.816], [9.213, 9.434], [10.711, 10.884], [11.132, 11.274], [14.033, 13.998], [15.729, 15.967], [16.669, 16.675], [17.487, 18.29], [17.952, 18.856], [18.699, 19.611], [21.018, 22.241], [22.623, 23.467], [22.821, 23.667], [24.04, 25.33], [26.694, 27.712], [27.34, 28.95], [29.054, 30.837], [29.758, 31.71], [31.203, 33.172], [31.798, 34.245], [33.57, 36.58], [34.751, 38.349], [35.998, 39.752], [37.586, 40.967], [38.013, 41.592], [38.513, 42.092]];
+const pchip = (P) => {
+  const n = P.length, h = [], d = [], m = new Array(n).fill(0);
+  for (let k = 0; k < n - 1; k++) { h[k] = P[k + 1][0] - P[k][0]; d[k] = (P[k + 1][1] - P[k][1]) / h[k]; }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let k = 1; k < n - 1; k++) {
+    if (d[k - 1] * d[k] <= 0) continue;
+    const w1 = 2 * h[k] + h[k - 1], w2 = h[k] + 2 * h[k - 1];
+    m[k] = (w1 + w2) / (w1 / d[k - 1] + w2 / d[k]);
+  }
+  return (x) => {
+    if (x <= P[0][0]) return P[0][1] + (x - P[0][0]) * m[0];
+    if (x >= P[n - 1][0]) return P[n - 1][1] + (x - P[n - 1][0]) * m[n - 1];
+    let k = 0; while (x > P[k + 1][0]) k++;
+    const t = (x - P[k][0]) / h[k], t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * P[k][1] + (t3 - 2 * t2 + t) * h[k] * m[k] + (-2 * t3 + 3 * t2) * P[k + 1][1] + (t3 - t2) * h[k] * m[k + 1];
+  };
+};
+const nuevoAViejo = pchip(WARP);
+const viejoANuevo = (y) => { let a = -1, b = 60; for (let i = 0; i < 60; i++) { const c = (a + b) / 2; if (nuevoAViejo(c) < y) a = c; else b = c; } return (a + b) / 2; };
+
+const TOTAL_VIEJO = 1281;
+export const TOTAL = 1154; // 38.45 s de voz
 const LX = 2000; // zona del lago (la ciudad está en el origen)
 
 // ---------------------------------------------------------------- planos
@@ -17,7 +44,7 @@ const shotAt = (f) => SH.find((s) => f >= s.a && f < s.b) || SH[SH.length - 1];
 
 // ---------------------------------------------------------------- sonido (segundos)
 const s = (f) => +(f / 30).toFixed(3);
-export const CUES = [
+const CUES_VIEJOS = [
   { t: s(2), k: "whoosh" }, { t: s(103), k: "thunk" }, { t: s(138), k: "whoosh" },
   { t: s(200), k: "rumble", d: 2.6 }, { t: s(224), k: "crash" }, { t: s(244), k: "crash", g: 0.7 },
   { t: s(285), k: "whoosh" }, { t: s(332), k: "rumble", d: 2.2 }, { t: s(370), k: "crash" },
@@ -29,7 +56,12 @@ export const CUES = [
   { t: s(995), k: "flow", d: 3.3 }, { t: s(1094), k: "ting" }, { t: s(1112), k: "whoosh" },
   { t: s(1147), k: "sting" }, { t: s(1246), k: "thunk" },
 ];
-export const MUSIC = { bpm: 104, stop: s(1147), drone: true };
+export const CUES = CUES_VIEJOS.map((c) => {
+  const t = viejoANuevo(c.t), o = { ...c, t: +t.toFixed(3) };
+  if (c.d) o.d = +(viejoANuevo(c.t + c.d) - t).toFixed(3);
+  return o;
+});
+export const MUSIC = { bpm: 104, stop: +viejoANuevo(s(1147)).toFixed(3), drone: true };
 
 // ---------------------------------------------------------------- vestuario
 const HOOK = { jacket: "#c8553a", pants: "#3b4a66", boots: "#3a2a20", hat: "helmet", cap: "#f2c230", poncho: "#2f7f8f" };
@@ -251,7 +283,10 @@ const A = (f, x, y, z, outfit, seed, opts = {}, extra = {}) => {
 const plant = (f, at) => { const t = f - at; if (t < -10) return 0.15; if (t < 0) return 0.15 - 0.15 * E.smooth((t + 10) / 10); return Math.min(1.08, E.back(t / 5)) - 0.08 * E.smooth((t - 5) / 6); };
 
 // ---------------------------------------------------------------- cuadro
-export function frame(f) {
+export function frame(fn) {
+  return frameViejo(Math.min(TOTAL_VIEJO - 1, Math.max(0, nuevoAViejo(fn / 30) * 30)));
+}
+function frameViejo(f) {
   const sh = shotAt(f), id = sh.id;
   world(f, id);
   const actors = [], fx = [];

@@ -13,6 +13,9 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
   estabilidad 0.45, similitud 0.75, estilo 0, speaker boost. La genera GitHub Actions con el secreto `ELEVENLABS_API_KEY`
   (`cortos/motor/voz.py`, devuelve tiempos por palabra). Si `words.json` no dice `"motor": "elevenlabs"`, la voz está
   pendiente: NO renderices ni publiques ese corto y avisa en el resumen (falta la clave o créditos).
+- Voz subida a mano por martin (mp3 de ElevenLabs con esa misma voz): cópiala a `cortos/<slug>/voice.mp3` y corre
+  `python3 cortos/motor/tools/align.py cortos/<slug>/voice.mp3 cortos/<slug>/guion.txt cortos/<slug>/words.json`
+  (tiempos por frase con silencios + guion; marca `"fuente": "manual"` y "Voz de cortos" no la pisa). Revisa la tabla que imprime.
 
 ## Pasos de cada día
 1. **Publicar el último corto terminado**
@@ -32,7 +35,8 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
    - Push. GitHub Actions ("Voz de cortos") genera `voice.mp3` y `words.json` con ElevenLabs en ~1 min. Haz `git pull` hasta que estén.
      Cada corto de ~40 s gasta ~650 créditos de ElevenLabs; mantén el guion en 85–110 palabras.
    - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo:
-     un plano por frase, cada reacción 0–3 cuadros antes de su palabra (tiempos en `words.json`, cuadro = t × 30),
+     un plano por frase, cada reacción 0–3 cuadros antes de su palabra (tiempos en `words.json`, cuadro = t × 30;
+     no copies el bloque `WARP` del Riñihuazo, que solo existe porque ese corto se re-sincronizó a una voz nueva),
      `TOTAL` = duración de la voz × 30 redondeado, `CUES` de efectos y `MUSIC.stop` en la frase del remate.
    - Revisa el look: `cd cortos/motor && npm install && node render.mjs <slug> /tmp/st "<cuadros>" --scale 0.5`
      y `python3 tools/sheet.py /tmp/st /tmp/hoja.jpg`. Mira la hoja y corrige encuadres (cámara dentro de cerros o casas,

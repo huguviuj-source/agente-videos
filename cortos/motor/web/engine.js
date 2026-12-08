@@ -54,7 +54,7 @@ export function camFromKeys(keys, f, opts = {}) {
   pos[0] += cr * 6 * noise1(f / 50, 1); pos[1] += cr * 3 * noise1(f / 60, 2); pos[2] += cr * 6 * noise1(f / 55, 3);
   for (const k of opts.kicks || []) {
     const t = f - k.f;
-    if (t >= 0 && t < 7) { const e = (1 - t / 7) * k.amp; pos[1] += e * (t % 2 ? -1 : 1) * 0.06; roll += e * (t % 2 ? 1 : -1) * 0.012; }
+    if (t >= 0 && t < 7) { const e = (1 - t / 7) * k.amp; const odd = Math.floor(t) % 2; pos[1] += e * (odd ? -1 : 1) * 0.06; roll += e * (odd ? 1 : -1) * 0.012; }
   }
   return { pos, look, fov, roll };
 }
@@ -65,7 +65,7 @@ export const idle = (f, seed = 1) => ({
 /** parpadeos: 0 abierto .. 1 cerrado. Cada 0.6-2.3 s, 4 cuadros */
 export const blinkAt = (f, seed = 1) => {
   let t = Math.floor(hash(seed, 7) * 40);
-  for (let i = 0; i < 400 && t <= f; i++) { const k = f - t; if (k < 4) return [0.5, 1, 1, 0.5][k]; t += 18 + Math.floor(hash(seed + i, 3) * 52); }
+  for (let i = 0; i < 400 && t <= f; i++) { const k = f - t; if (k < 4) return [0.5, 1, 1, 0.5][Math.floor(k)]; t += 18 + Math.floor(hash(seed + i, 3) * 52); }
   return 0;
 };
 /** caminata: fase de paso (0..1) y distancia recorrida */

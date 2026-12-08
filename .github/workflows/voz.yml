@@ -26,6 +26,7 @@ jobs:
             d=${d%/}; [ -f "$d/guion.txt" ] || continue
             h=$(cat "$d/guion.txt" "$d/meta.json" 2>/dev/null | sha1sum | cut -c1-12)
             motor=$(python3 -c "import json,sys; print(json.load(open('$d/meta.json')).get('motor','elevenlabs'))" 2>/dev/null || echo elevenlabs)
+            if grep -q '"fuente": "manual"' "$d/words.json" 2>/dev/null; then echo "omito $d (voz subida a mano)"; continue; fi
             if [ "$motor" = "elevenlabs" ] && [ -z "$ELEVENLABS_API_KEY" ]; then echo "omito $d (sin clave)"; continue; fi
             if [ ! -f "$d/voice.mp3" ] || [ "$(cat $d/.voz_hash 2>/dev/null)" != "$h" ]; then
               python cortos/motor/voz.py "$d"; echo "$h" > "$d/.voz_hash"
