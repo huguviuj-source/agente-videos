@@ -32,9 +32,11 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      - youtubeData: `{"title": <titulo, máx 100 caracteres>, "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "EDUCATION"}`
    - Agrega el tag a `publicados.txt`, commit y push.
 2. **Hacer el corto siguiente**
-   - Toma el primer tema pendiente de `cortos/TEMAS.md`. Verifica los hechos con búsqueda web. Si es leyenda, dilo ("cuenta la leyenda").
-   - Crea `cortos/<slug>/guion.txt` (30–45 s ≈ 85–120 palabras; gancho en la primera frase, remate irónico al final;
-     números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion`, `"motor": "elevenlabs"`).
+   - **Lee y aplica `cortos/RETENCION.md`** (pedido de martin: historias que atrapen y retención hasta el final).
+   - Toma el tema pendiente con **más puntaje** de `cortos/TEMAS.md` (mínimo 22/30). Si quedan pocos buenos, busca y agrega
+     temas chilenos más entretenidos con su puntaje. Verifica los hechos con búsqueda web. Si es leyenda, dilo ("cuenta la leyenda").
+   - Crea `cortos/<slug>/guion.txt` (25–35 s ≈ 85–110 palabras; gancho sin introducción en la primera frase, un re-gancho
+     cada 6–8 s, remate irónico al final que empalme con la primera frase para el bucle; números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion`, `"motor": "elevenlabs"`).
      - `titulo`: corto y con gancho, máx ~60 caracteres, termina en `#shorts`.
      - `descripcion` (regla de martin): SIEMPRE una sola frase corta (máx ~90 caracteres, con un emoji) seguida de
        6–8 hashtags: `#chile #historiadechile` + 3–4 del tema + `#curiosidades #shorts` (o `#leyendas` si es leyenda).
@@ -57,6 +59,10 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
    - **Personaje fijo del canal: Don Pancho** (elegido por martin). Aparece en TODOS los cortos como narrador/presentador
      (por ejemplo abre el video con el gancho y vuelve en el remate): `{ outfit: E.DON_PANCHO, seed: 4, s: 0.85 }`.
      No le cambies la ropa ni los colores; sí sus expresiones y gestos.
+   - **Ritmo y detalle** (pedido de martin, ver `cortos/RETENCION.md`): cuadro 0 con lo más raro y la cámara ya en movimiento,
+     algo cambia cada 2–4 s (10–14 planos o golpes en 30 s), caras fuera de la franja central de los subtítulos, y
+     **estructuras y objetos con detalle en todos los videos** (nada de cajas lisas: ventanas, molduras, tablas, tejas,
+     letreros, plantas, vida al fondo).
    - **Luz según la hora de la historia** (pedido de martin): elige `light` según cuándo pasa cada escena (mañana, mediodía,
      tarde, atardecer, noche) y, si hay faroles, velas, fuego o ventanas, que se vean encendidos (`K.farol`, `K.fuego`,
      `E.luz`, `E.brillo`; ver MOTOR.md). Edificios con `frente` hacia la calle para que tengan locales y balcones. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan

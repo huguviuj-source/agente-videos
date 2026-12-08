@@ -1,0 +1,63 @@
+# Retención: que nadie salte el video (pedido de martin, 2026-12-08)
+
+La meta es que la gente vea el corto completo y lo repita. Esta guía junta lo que dice la investigación sobre por qué alguien
+se queda o desliza, y cómo aplicarlo en cada corto. **Es obligatoria en cada corto nuevo**, junto con las reglas de la skill
+`cartoon-audio-short` (gancho con una paradoja dicha como hecho, escalada, giro y remate irónico al final).
+
+## Lo que sabemos
+- **Se decide en 1–3 segundos.** En un estudio con datos donados de usuarios de TikTok, el 24 % de las vistas se salta antes
+  del primer 20 % del video y el 40 % antes de la mitad. Solo el 45 % llega al final ([arXiv 2301.04945](https://arxiv.org/abs/2301.04945)).
+  YouTube muestra el corto a un grupo chico y lo empuja solo si pocos lo deslizan ("Viewed vs swiped away") y lo ven hasta el final.
+- **Lo que hace deslizar:** partir con una introducción ("Hoy les cuento…", una fecha, un saludo), un primer cuadro quieto
+  o confuso, más de ~4 s sin que nada cambie, frases de relleno, que el gancho prometa algo que el video no entrega, y un
+  final que se alarga después del remate.
+- **Lo que retiene:** una brecha de curiosidad abierta en la primera frase que solo se cierra al final, un primer cuadro con
+  algo raro y en movimiento, cambios visuales cada 2–4 s, nuevos "ganchos" a mitad del video, subtítulos (muchos ven sin
+  sonido), y un final que empalma con el inicio para que el video se repita solo (cada repetición cuenta como vista).
+- **Duración:** los cortos de ~20–35 s tienen las tasas de video completo más altas. Mantener el guion en 85–110 palabras.
+
+## 1. Elegir la historia (puntaje, mínimo 22 de 30)
+Antes de escribir, puntúa el tema de 1 a 5 en cada punto y anótalo en `cortos/TEMAS.md`:
+1. **"¿Qué?"**: se puede decir en una frase que suena imposible o absurda ("Un niño de 7 años encontró un dinosaurio que no debería existir").
+2. **Peligro o conflicto**: alguien arriesga la vida, el honor o todo; hay un rival, un monstruo, el mar, el tiempo.
+3. **Espectáculo visual**: persecuciones, rescates, tormentas, animales, fuego, cosas gigantes. Cosas que el motor anima bien.
+4. **Emoción**: humor, injusticia, valentía, miedo, ternura (perros, gatos, niños).
+5. **Giro final**: el remate da vuelta el gancho y deja ganas de comentarlo o compartirlo.
+6. **Orgullo o identidad chilena**: "esto pasó en Chile y casi nadie lo sabe".
+Evita los temas "de libro" sin personaje (fechas, instituciones, explicar cómo funciona algo sin nadie en peligro).
+Prefiere: sobrevivientes, rescates, animales legendarios, inventos locos, desastres con héroes, récords, misterios
+y leyendas de miedo (diciendo "cuenta la leyenda").
+
+## 2. Guion (85–110 palabras, 25–35 s)
+- **Primera frase = gancho** (máx. ~2 s, sin introducción, sin fecha al principio): la paradoja o el dato imposible.
+  Debe abrir una pregunta que solo se responde en la última frase.
+- **Cada 6–8 s un re-gancho**: "Pero…", "Y ahí empeoró", un número sorprendente, un giro. Cada paso sube lo que está en juego.
+- Detalles concretos (números, objetos, nombres de lugares), nada genérico. Frases de 8–15 palabras, chilenas y habladas.
+- **Última frase = remate** que cierra la pregunta del gancho **y empalma con la primera frase** para que la repetición
+  se sienta natural (ej.: termina en "…donde nunca estuvo." y el video vuelve a "En Chile hay una isla…").
+- Nada después del remate: sin "síguenos", sin despedida.
+
+## 3. Imagen y ritmo (`story.js`)
+- **Cuadro 0**: el momento más raro o espectacular, con un personaje expresivo y la cámara ya moviéndose. Nunca un plano vacío.
+- **Algo cambia cada 2–4 s** (plano nuevo, movimiento de cámara, acción, efecto). Nunca más de ~4 s quieto.
+  Un corto de 30 s lleva **10–14 planos o golpes visuales**.
+- **Cada palabra clave tiene su reacción** 0–3 cuadros antes (ya es regla), y cada re-gancho lleva un "golpe":
+  latigazo de cámara, flash, zoom, sacudida o un efecto de sonido.
+- **Caras fuera de la franja de los subtítulos** (centro del cuadro): encuadra las caras en el tercio de arriba o deja
+  el personaje más chico y abajo, para que el texto no tape los ojos.
+- **Estructuras y objetos con detalle en TODOS los videos** (regla de martin): nada de cajas lisas. Ventanas, marcos,
+  molduras, tablas, techos con tejas, letreros legibles, plantas, rocas, gente o animales al fondo, humo, agua que se
+  mueve, luces encendidas según la hora. Usa `K.edificio`, `K.farol`, `K.fuego`, palmas, helechos y texturas pintadas.
+- **Final**: el remate cae en la última palabra con el golpe visual, se sostiene ~1 s y el último plano se parece al
+  primero (mismo lugar o personaje, normalmente Don Pancho) para que el bucle se note poco.
+- Sonido: efecto en cada cambio de plano y en cada re-gancho; la música se corta en el remate (ya es regla).
+
+## 4. Medir
+- Cuando haya datos, revisa en Metricool o YouTube Studio la retención promedio y "vistos vs deslizados" de los últimos
+  cortos, y anota en `publicados.txt` qué tipo de tema y gancho funcionó mejor para repetirlo.
+
+Fuentes: [estudio de TikTok con datos donados](https://arxiv.org/abs/2301.04945), [vidIQ: algoritmo de Shorts 2026](https://vidiq.com/blog/post/youtube-shorts-algorithm/),
+[vidIQ: cortos en bucle](https://vidiq.com/blog/post/double-youtube-watch-time-looping-shorts/),
+[OpusClip: duración y formato para retención](https://www.opus.pro/blog/tiktok-length-format-retention-data),
+[Hook engineering, primeros 3 s](https://dev.to/bulkdl/hook-engineering-the-science-of-the-first-3-seconds-in-short-form-video-2026-2jp9).
+Las cifras de blogs de creadores son orientativas; el estudio de arXiv es el dato más sólido.
