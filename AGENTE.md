@@ -19,7 +19,7 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
 
 ## Pasos de cada día
 1. **Publicar el último corto terminado**
-   - Busca el release más reciente cuyo tag empiece con `v-corto-` y que NO esté en `publicados.txt`.
+   - Busca el release más reciente cuyo tag empiece con `v-corto-` y que NO esté en `publicados.txt` (ignora tags con `prueba`).
    - Comprueba que la URL del `.mp4` responde con `curl -s -o /dev/null -r 0-100 -L -w "%{http_code}"` → 200 o 206 (no uses HEAD: da 401 en el redireccionamiento).
    - Prográmalo en Metricool (`createScheduledPost`) para hoy a la mejor hora (`getBestTimeToPostByNetwork`),
      o 19:00 si no hay datos; si ya pasó, mañana.
@@ -47,7 +47,11 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
         y haz push. La nube del agente no puede bajar el mp3: GitHub Actions ("Voz de cortos") lo baja y escribe
         `voice.mp3` + `words.json` en ~1 min (la url firmada vence en ~2 h). Haz `git pull` hasta que estén.
      Cada corto de ~40 s gasta ~650 créditos de ElevenLabs; mantén el guion en 85–110 palabras.
-   - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo:
+   - **Look (pedido de martin, referencia RicksClips):** usa `export const LOOK = "suave"`, personajes 3D `K.Monito` (kit3d.js),
+     escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan
+     sin cortar del plano general al plano medio. Ejemplo del look: `cortos/_pruebas/look/story.js`. Guía: `cortos/MOTOR.md`.
+     Las escenas de prueba van en `cortos/_pruebas/` (nunca en `cortos/<slug>/`, porque eso se renderiza y se publica).
+   - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo de estructura y tiempos:
      un plano por frase, cada reacción 0–3 cuadros antes de su palabra (tiempos en `words.json`, cuadro = t × 30;
      no copies el bloque `WARP` del Riñihuazo, que solo existe porque ese corto se re-sincronizó a una voz nueva),
      `TOTAL` = duración de la voz × 30 redondeado, `CUES` de efectos y `MUSIC.stop` en la frase del remate.
