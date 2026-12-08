@@ -47,8 +47,10 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
         y haz push. La nube del agente no puede bajar el mp3: GitHub Actions ("Voz de cortos") lo baja y escribe
         `voice.mp3` + `words.json` en ~1 min (la url firmada vence en ~2 h). Haz `git pull` hasta que estén.
      Cada corto de ~40 s gasta ~650 créditos de ElevenLabs; mantén el guion en 85–110 palabras.
-   - **Look (pedido de martin, referencia RicksClips):** usa `export const LOOK = "suave"`, personajes 3D `K.Monito` (kit3d.js),
-     escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan
+   - **Look (pedido de martin, referencia RicksClips):** usa `export const LOOK = "suave"` con personajes **dibujados planos**
+     (cartas 2D en `actors`, estilo de dibujo "rick": cabeza blanca redonda, contorno negro, piernas y brazos de palo,
+     ropa con `pattern` rayas/puntos/cuadros, pelo dibujado `hairStyle` lado/chasquilla; es el estilo por defecto del look suave).
+     No uses `K.Monito` (personajes 3D): martin quiere mantener el dibujo plano. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan
      sin cortar del plano general al plano medio. Ejemplo del look: `cortos/_pruebas/look/story.js`. Guía: `cortos/MOTOR.md`.
      Las escenas de prueba van en `cortos/_pruebas/` (nunca en `cortos/<slug>/`, porque eso se renderiza y se publica).
    - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo de estructura y tiempos:

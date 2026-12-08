@@ -9,6 +9,9 @@ const V3 = THREE.Vector3, UP = new V3(0, 1, 0);
 const MAT = new Map();
 /** material mate cacheado (en LOOK suave es estándar; en toon, toon) */
 export const mate = (c, map = null, opts = {}) => E.toon(c, map, opts);
+/** material de personaje: sombreado de dibujo (3 tonos), igual en los dos looks */
+const CEL = (() => { const d = new Uint8Array([105, 175, 235, 255]); const t = new THREE.DataTexture(d, 4, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+export const cel = (c, map = null) => { const k = "cel" + c + (map ? map.uuid : ""); if (!MAT.has(k)) MAT.set(k, new THREE.MeshToonMaterial({ color: c, map, gradientMap: CEL })); return MAT.get(k); };
 const flatMat = (c) => { const k = "flat" + c; if (!MAT.has(k)) MAT.set(k, new THREE.MeshBasicMaterial({ color: c })); return MAT.get(k); };
 const shade = (hex, k) => E.shadeHex(hex, k);
 /** coloca un cilindro (alto 1, centrado) entre A y B */
@@ -24,12 +27,21 @@ function ik2(S, T, a, b, hint) {
 
 // ------------------------------------------------------------------ caras (textura sobre la cabeza)
 const FACES = new Map();
-function faceTex(expr, lid, look, skin, moustache, brim) {
-  const key = [expr, lid, look, skin, moustache, brim].join("|");
+function faceTex(expr, lid, look, skin, moustache, brim, hair) {
+  const key = [expr, lid, look, skin, moustache, brim, hair?.c, hair?.k].join("|");
   if (FACES.has(key)) return FACES.get(key);
   const S = 512, cv = document.createElement("canvas"); cv.width = cv.height = S;
   const g = cv.getContext("2d"); g.fillStyle = skin; g.fillRect(0, 0, S, S);
-  faceFront(new Pen(g), S / 2, S / 2 - 4, S * 1.22, expr, 0, look, lid, brim, skin, moustache, false);
+  if (hair) { // pelo dibujado: mancha plana con borde de tinta (la nuca toma el color de los bordes)
+    g.fillStyle = hair.c; g.strokeStyle = INK; g.lineWidth = 9; g.lineJoin = "round";
+    g.beginPath();
+    if (hair.k === "lado") { g.moveTo(0, 0); g.lineTo(S, 0); g.lineTo(S, S * 0.62); g.bezierCurveTo(S * 0.93, S * 0.6, S * 0.86, S * 0.48, S * 0.84, S * 0.36); g.bezierCurveTo(S * 0.7, S * 0.26, S * 0.45, S * 0.2, S * 0.12, S * 0.22); g.lineTo(0, S * 0.26); }
+    else if (hair.k === "chasquilla") { g.moveTo(0, 0); g.lineTo(S, 0); g.lineTo(S, S * 0.3); for (let i = 0; i <= 8; i++) { const x = S - (i * S) / 8, y = S * (0.24 + (i % 2 ? 0.05 : 0)); g.lineTo(x, y); } g.lineTo(0, S * 0.3); }
+    else { g.moveTo(0, 0); g.lineTo(S, 0); g.lineTo(S, S * 0.2); g.quadraticCurveTo(S / 2, S * 0.08, 0, S * 0.2); }
+    g.closePath(); g.fill(); g.stroke();
+    g.fillRect(0, 0, 3, S * 0.45); g.fillRect(S - 3, 0, 3, S * 0.45);
+  }
+  faceFront(new Pen(g), S / 2, S / 2 + 4, S * 1.38, expr, 0, look, lid, brim, skin, moustache, false);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   FACES.set(key, t); return t;
 }
@@ -53,41 +65,41 @@ const CYL = new THREE.CylinderGeometry(1, 1, 1, 12), BALL = new THREE.SphereGeom
 
 // ------------------------------------------------------------------ personaje 3D
 /** dimensiones (escala 1): alto total ~1,95 m */
-const D = { hip: 0.62, bodyY: 0.5, bodyH: 0.78, bodyR: 0.29, headA: 0.34, headB: 0.32, headC: 0.31, sh: 1.14, shX: 0.25, up: 0.3, low: 0.29, thigh: 0.33, shin: 0.32, limb: 0.042 };
+const D = { hip: 0.5, bodyY: 0.4, bodyH: 0.74, bodyR: 0.27, headA: 0.37, headB: 0.35, headC: 0.33, sh: 0.98, shX: 0.22, up: 0.27, low: 0.27, thigh: 0.27, shin: 0.26, limb: 0.024, arm: 0.034 };
 const PRESET = {
-  hang: (s) => [s * 0.37, 0.74, 0.06], hip: (s) => [s * 0.36, 0.86, -0.02], wave: (s) => [s * 0.5, 1.62, 0.12], up: (s) => [s * 0.28, 1.86, 0.08],
-  point: (s) => [s * 0.78, 1.2, 0.42], hold: (s) => [s * 0.22, 0.98, 0.38], cross: (s) => [-s * 0.12, 1.0, 0.3], wheel: (s) => [s * 0.2, 1.05, 0.5],
-  shrug: (s) => [s * 0.5, 1.12, 0.15], fist: (s) => [s * 0.3, 1.5, 0.25],
+  hang: (s) => [s * 0.36, 0.6, 0.06], hip: (s) => [s * 0.34, 0.72, -0.02], wave: (s) => [s * 0.64, 1.36, 0.22], up: (s) => [s * 0.4, 1.7, 0.16],
+  point: (s) => [s * 0.7, 1.05, 0.4], hold: (s) => [s * 0.2, 0.84, 0.36], cross: (s) => [-s * 0.1, 0.86, 0.28], wheel: (s) => [s * 0.18, 0.92, 0.46],
+  shrug: (s) => [s * 0.46, 0.98, 0.15], fist: (s) => [s * 0.28, 1.34, 0.24],
 };
 
 export class Monito {
   /** o: vestuario como en toonbase {jacket, pants, boots, hat, cap, hair, poncho, ponchoStripe, moustache, skin, vest}. seed: variación */
   constructor(o, seed = 1, s = 1) {
-    this.o = o; this.seed = seed; this.s = s; this.skin = o.skin ?? SKIN;
+    this.o = o; this.seed = seed; this.s = s; this.skin = o.skin ?? "#f8f5ef";
+    this.hairD = o.hat === "hair" || o.hairStyle ? { c: o.hair ?? "#5a3b2a", k: o.hairStyle ?? "lado" } : null;
     const g = (this.g = new THREE.Group()); g.scale.setScalar(s);
-    const OL = 5;
-    const mk = (geo, mat, ol = OL) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; if (ol) E.withOutline(m, ol); return m; };
+    const OL = 6.5, INKC = "#121014";
+    const mk = (geo, mat, ol = OL) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; if (ol) E.withOutline(m, ol, INKC); return m; };
     // tronco (pivote en la cadera)
     this.torso = new THREE.Group(); this.torso.position.y = D.hip; g.add(this.torso);
-    const jacket = mate(o.jacket), pants = mate(o.pants ?? "#3b4252"), boots = mate(o.boots ?? INK), skinM = mate(this.skin);
+    const jacket = cel(o.jacket), pants = cel(o.legs ?? "#1b1a1f"), boots = cel(o.boots ?? "#1b1a1f"), skinM = cel(this.skin);
     this.body = mk(bodyGeo(), jacket); this.body.scale.set(D.bodyR, D.bodyH, D.bodyR * 0.86); this.body.position.y = D.bodyY - D.hip; this.torso.add(this.body);
     if (o.poncho) {
       const t = E.ctex("poncho" + o.poncho + (o.ponchoStripe || ""), 64, 256, (c, w, h) => { c.fillStyle = o.poncho; c.fillRect(0, 0, w, h); if (o.ponchoStripe) { c.fillStyle = o.ponchoStripe; for (const y of [0.62, 0.74]) c.fillRect(0, h * y, w, h * 0.05); } }, false);
       const pts = []; for (let i = 0; i <= 16; i++) { const v = i / 16, y = 1 - 0.5 * v, r = Math.sin(Math.min(1, 0.25 + v) * Math.PI / 2) * (1.06 + 0.1 * v); pts.push(new THREE.Vector2(r, y)); }
-      const pg = new THREE.LatheGeometry(pts.reverse(), 40); const pm = mk(pg, mate("#ffffff", t)); pm.scale.copy(this.body.scale).multiply(new V3(1.04, 1, 1.04)); pm.position.copy(this.body.position); this.torso.add(pm);
+      const pg = new THREE.LatheGeometry(pts.reverse(), 40); const pm = mk(pg, cel("#ffffff", t)); pm.scale.copy(this.body.scale).multiply(new V3(1.04, 1, 1.04)); pm.position.copy(this.body.position); this.torso.add(pm);
     }
-    if (o.vest) { const vm = mk(bodyGeo(), mate(o.vest), 0); vm.scale.set(D.bodyR * 1.03, D.bodyH * 0.5, D.bodyR * 0.89); vm.position.y = D.bodyY - D.hip + D.bodyH * 0.38; this.torso.add(vm); }
+    if (o.vest) { const vm = mk(bodyGeo(), cel(o.vest), 0); vm.scale.set(D.bodyR * 1.03, D.bodyH * 0.5, D.bodyR * 0.89); vm.position.y = D.bodyY - D.hip + D.bodyH * 0.38; this.torso.add(vm); }
     // cabeza
     this.neck = new THREE.Group(); this.neck.position.y = D.bodyY + D.bodyH * 0.86 - D.hip; this.torso.add(this.neck);
-    this.faceMat = new THREE.MeshStandardMaterial({ color: "#ffffff", map: faceTex("neutral", 0, 0, this.skin, o.moustache || null, false), roughness: 0.85 });
-    if (E.LOOK !== "suave") this.faceMat = new THREE.MeshToonMaterial({ color: "#ffffff", map: this.faceMat.map });
-    this.head = mk(headGeo(), this.faceMat); this.head.scale.set(D.headA, D.headB, D.headC); this.head.position.y = D.headB * 0.78; this.neck.add(this.head);
+    this.faceMat = new THREE.MeshToonMaterial({ color: "#ffffff", map: faceTex("neutral", 0, 0, this.skin, o.moustache || null, false, this.hairD), gradientMap: CEL });
+    this.head = mk(headGeo(), this.faceMat, 7.5); this.head.scale.set(D.headA, D.headB, D.headC); this.head.position.y = D.headB * 0.78; this.neck.add(this.head);
     this.brim = this.#hat(o, mk);
     // brazos y piernas
-    this.arms = [-1, 1].map((side) => ({ side, up: mk(CYL, jacket, 4), low: mk(CYL, jacket, 4), el: mk(BALL, jacket, 0), hand: mk(BALL, skinM, 3.5) }));
-    this.legs = [-1, 1].map((side) => ({ side, th: mk(CYL, pants, 4), sh: mk(CYL, pants, 4), kn: mk(BALL, pants, 0), foot: mk(BALL, boots, 4) }));
-    for (const a of this.arms) { a.el.scale.setScalar(D.limb); a.hand.scale.setScalar(0.062); g.add(a.up, a.low, a.el, a.hand); }
-    for (const l of this.legs) { l.kn.scale.setScalar(D.limb * 1.05); l.foot.scale.set(0.075, 0.055, 0.12); g.add(l.th, l.sh, l.kn, l.foot); }
+    this.arms = [-1, 1].map((side) => ({ side, up: mk(CYL, jacket, 4.5), low: mk(CYL, jacket, 4.5), el: mk(BALL, jacket, 0), hand: mk(BALL, skinM, 4) }));
+    this.legs = [-1, 1].map((side) => ({ side, th: mk(CYL, pants, 0), sh: mk(CYL, pants, 0), kn: mk(BALL, pants, 0), foot: mk(BALL, boots, 4) }));
+    for (const a of this.arms) { a.el.scale.setScalar(D.arm); a.hand.scale.setScalar(0.058); g.add(a.up, a.low, a.el, a.hand); }
+    for (const l of this.legs) { l.kn.scale.setScalar(D.limb); l.foot.scale.set(0.07, 0.05, 0.115); g.add(l.th, l.sh, l.kn, l.foot); }
     this.blob = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#1a1020", transparent: true, opacity: 0.22, depthWrite: false }));
     this.blob.userData.nd = "hide"; this.blob.position.y = 0.015; g.add(this.blob);
     this.prop = null;
@@ -96,13 +108,15 @@ export class Monito {
   #hat(o, mk) {
     const n = this.neck, hy = D.headB * 0.78, c = o.cap ?? "#c0392b";
     const add = (m, y, sx = 1, sy = 1, sz = 1) => { m.position.y = hy + y; m.scale.set(sx, sy, sz); n.add(m); return m; };
+    const rayas = o.capStripes ? E.ctex("rayas" + c + o.capStripes, 256, 64, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = o.capStripes; for (let x = 0; x < w; x += 22) g.fillRect(x, 0, 9, h); }, true) : null;
+    const mate = (col) => cel(col, col === c ? rayas : null);
     const dome = (col, k = 1.07, cut = 0.5) => new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI * cut);
     switch (o.hat) {
       case "helmet": add(mk(dome(), mate(c)), D.headB * 0.28, D.headA * 1.08, D.headB * 0.8, D.headC * 1.1); add(mk(new THREE.CylinderGeometry(1, 1, 1, 32), mate(c)), D.headB * 0.3, D.headA * 1.26, 0.03, D.headC * 1.3); return true;
       case "cap": { add(mk(dome(), mate(c)), D.headB * 0.3, D.headA * 1.04, D.headB * 0.72, D.headC * 1.06); const v = add(mk(new THREE.CylinderGeometry(1, 1, 1, 24, 1, false, -Math.PI / 2, Math.PI), mate(shade(c, 0.85))), D.headB * 0.36, 0.26, 0.025, 0.22); v.position.z = D.headC * 0.9; v.rotation.x = 0.12; return true; }
-      case "chupalla": { const straw = o.cap ?? "#d9b45a"; add(mk(new THREE.CylinderGeometry(0.17, 0.2, 0.16, 28), mate(straw)), D.headB * 0.92, 1, 1, 1); add(mk(new THREE.CylinderGeometry(0.205, 0.205, 0.05, 28), mate(o.band ?? "#2b2b2b"), 0), D.headB * 0.86, 1, 1, 1); add(mk(new THREE.CylinderGeometry(0.5, 0.52, 0.025, 40), mate(straw)), D.headB * 0.8, 1, 1, 1); return true; }
-      case "kepi": { add(mk(new THREE.CylinderGeometry(0.29, 0.26, 0.17, 32), mate(c)), D.headB * 0.86, 1, 1, 1); add(mk(new THREE.CylinderGeometry(0.255, 0.255, 0.05, 32), mate(o.band ?? "#1f2a44"), 0), D.headB * 0.8, 1, 1, 1); const v = add(mk(new THREE.CylinderGeometry(1, 1, 1, 24, 1, false, -Math.PI / 2, Math.PI), mate("#1d1d1d")), D.headB * 0.74, 0.22, 0.02, 0.18); v.position.z = D.headC * 0.88; return true; }
-      case "hair": { const h = add(mk(dome(), mate(o.hair ?? "#3b2a20")), D.headB * 0.12, D.headA * 1.04, D.headB * 0.92, D.headC * 1.06); h.rotation.x = -0.45; return false; }
+      case "chupalla": { const straw = o.cap ?? "#d9b45a", A = D.headA; add(mk(new THREE.CylinderGeometry(A * 0.56, A * 0.64, 0.18, 28), mate(straw)), D.headB * 0.92, 1, 1, 1); add(mk(new THREE.CylinderGeometry(A * 0.655, A * 0.655, 0.05, 28), mate(o.band ?? "#2b2b2b"), 0), D.headB * 0.84, 1, 1, 1); add(mk(new THREE.CylinderGeometry(A * 1.55, A * 1.6, 0.03, 40), mate(straw)), D.headB * 0.78, 1, 1, 1); return true; }
+      case "kepi": { const A = D.headA; add(mk(new THREE.CylinderGeometry(A * 0.98, A * 0.86, 0.2, 32), mate(c)), D.headB * 0.86, 1, 1, 1); add(mk(new THREE.CylinderGeometry(A * 0.87, A * 0.87, 0.06, 32), mate(o.band ?? "#1f2a44"), 0), D.headB * 0.78, 1, 1, 1); const v = add(mk(new THREE.CylinderGeometry(1, 1, 1, 24, 1, false, -Math.PI / 2, Math.PI), mate("#1d1d1d")), D.headB * 0.72, A * 0.75, 0.02, A * 0.6); v.position.z = D.headC * 0.86; return true; }
+      case "hair": return false;
       case "beanie": add(mk(dome(0, 1, 0.55), mate(c)), D.headB * 0.3, D.headA * 1.05, D.headB * 0.78, D.headC * 1.07); return false;
       default: return false;
     }
@@ -134,16 +148,16 @@ export class Monito {
     const t = this.torso; t.position.y = hipY; t.rotation.set((p.lean ?? 0) + idl.tilt * 0.004, (p.twist ?? 0), idl.dx * 2 + (p.roll ?? 0));
     t.updateMatrix();
     this.legs.forEach((l, i) => {
-      const H = new V3(l.side * 0.12, hipY + 0.02, 0), F = feet[i];
+      const H = new V3(l.side * 0.1, hipY + 0.02, 0), F = feet[i];
       const [K, Fe] = ik2(H, F, D.thigh, D.shin, new V3(0, 0, 1));
-      seg(l.th, H, K); seg(l.sh, K, Fe); l.th.scale.x = l.th.scale.z = l.sh.scale.x = l.sh.scale.z = D.limb * 1.05;
+      seg(l.th, H, K); seg(l.sh, K, Fe); l.th.scale.x = l.th.scale.z = l.sh.scale.x = l.sh.scale.z = D.limb;
       l.kn.position.copy(K); l.foot.position.copy(Fe).add(new V3(0, -0.01, 0.04)); l.foot.rotation.set(0, 0, 0);
     });
     // cabeza
     const hd = p.head ?? {};
     this.neck.rotation.set((hd.pitch ?? 0) + idl.head * 0.004, (hd.yaw ?? 0) + idl.head * 0.01, (hd.roll ?? 0) + idl.tilt * 0.006);
     const blink = p.blink ?? E.blinkAt(f, this.seed);
-    this.faceMat.map = faceTex(p.expr ?? "neutral", Math.round((blink ?? 0) * 2) / 2, Math.round((p.look ?? 0) * 4) / 4, this.skin, this.o.moustache || null, this.brim);
+    this.faceMat.map = faceTex(p.expr ?? "neutral", Math.round((blink ?? 0) * 2) / 2, Math.round((p.look ?? 0) * 4) / 4, this.skin, this.o.moustache || null, this.brim, this.hairD);
     // brazos
     this.arms.forEach((a) => {
       const key = a.side < 0 ? "armL" : "armR"; let tgt = p[key] ?? "hang";
@@ -156,7 +170,7 @@ export class Monito {
       const Tw = T.clone(); Tw.y -= D.hip; Tw.applyMatrix4(t.matrix);
       const hint = new V3(a.side * 0.7, -0.4, -0.6);
       const [El, Ha] = ik2(S, Tw, D.up, D.low, hint);
-      seg(a.up, S, El); seg(a.low, El, Ha); for (const m of [a.up, a.low]) m.scale.x = m.scale.z = D.limb;
+      seg(a.up, S, El); seg(a.low, El, Ha); for (const m of [a.up, a.low]) m.scale.x = m.scale.z = D.arm;
       a.el.position.copy(El); a.hand.position.copy(Ha);
       if (this.prop && this.prop.hand === a.side) this.prop.place(Ha, El);
     });

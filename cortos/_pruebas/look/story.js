@@ -1,6 +1,7 @@
 // Prueba del look "suave" (más 3D): Valparaíso. Dron que baja del cerro a la calle y termina en un plano medio.
 import * as E from "/motor/web/engine.js";
 import * as K from "/motor/web/kit3d.js";
+export const DIBUJO = "rick";
 const { THREE } = E;
 
 export const LOOK = "suave";
@@ -55,13 +56,13 @@ export function build() {
   for (; n < 420; n++) casas.hide(n);
   for (let i = 0; i < 40; i++) { const x = 22 + E.hash(i, 11) * 120, z = -150 + E.hash(i, 12) * 180; E.tree(x, z, 0.9, i % 3 ? "redondo" : "pino", i, H(x, z) - 0.3); }
   for (let i = 0; i < 6; i++) E.cloud(-200 + i * 90, 120 + E.hash(i, 2) * 40, -420 + E.hash(i, 3) * 80, 120, i);
-  // personajes
-  W.heroe = new K.Monito({ jacket: "#e0503a", pants: "#2b3550", boots: "#2a2020", hat: "cap", cap: "#1f4f9a" }, 3);
-  W.vende = new K.Monito({ jacket: "#f3ead6", pants: "#4a4a50", boots: "#3a2a20", hat: "hair", hair: "#2a1d16", vest: "#2f7f5f", moustache: "#2a1d16", skin: "#f5c9a0" }, 7);
+  // personajes: dibujos planos (estilo "rick") dentro del mundo 3D
+  W.heroe = { jacket: "#2f9a8a", pattern: "rayas", patCol: "#24806f", hat: "hair", hair: "#5a3a22", hairStyle: "lado", hairSide: 1 };
+  W.vende = { jacket: "#f3ead6", pattern: "cuadros", patCol: "#c0453a", hat: "hair", hair: "#2a1d16", hairStyle: "chasquilla", moustache: "#2a1d16", build: "stout" };
   W.gente = [
-    { jacket: "#3f8f6a", pants: "#2f3440", hat: "hair", hair: "#5a3b2a" }, { jacket: "#f2c84b", pants: "#3b4252", hat: "beanie", cap: "#c0392b" },
-    { jacket: "#6a5acd", pants: "#2b2b30", hat: "hair", hair: "#1e1a18", skin: "#c99067" }, { jacket: "#e8e3d6", pants: "#5a4a3a", hat: "chupalla" },
-  ].map((o, i) => new K.Monito(o, 20 + i));
+    { jacket: "#3f6fb5", pattern: "puntos", patCol: "#f2f0ea", hat: "hair", hair: "#5a3b2a" }, { jacket: "#f2c84b", hat: "cap", cap: "#c0392b" },
+    { jacket: "#8c3b4a", pattern: "rayasH", patCol: "#6e2b38", hat: "hair", hair: "#1e1a18", hairStyle: "chasquilla" }, { jacket: "#e8e3d6", pattern: "rayas", patCol: "#7a9a5a", hat: "chupalla" },
+  ];
 }
 
 export function frame(f) {
@@ -75,25 +76,34 @@ export function frame(f) {
     { f: 0, pos: [-62, 58, 72], look: [40, 20, -40], fov: 44 },
     { f: 50, pos: [-14, 19, 40], look: [12, 4, 0], fov: 42, ease: "lin" },
     { f: 88, pos: [1.0, 2.6, 13.5], look: [5.4, 1.5, 2.2], fov: 36, ease: "out" },
-    { f: 150, pos: [7.1, 1.72, 7.6], look: [5.45, 1.45, 2.0], fov: 31 },
+    { f: 150, pos: [6.5, 1.45, 5.9], look: [5.5, 1.25, 2.1], fov: 30 },
   ];
   const cam = E.camFromKeys(keys, f, { creep: 0.01 });
   // héroe: mira el tráfico, se da vuelta a la cámara, sonríe y saluda
-  const turn = E.smooth((f - 96) / 14), happy = f > 112;
-  W.heroe.pose(f, {
-    x: 5.6, z: 2.2, yaw: -Math.PI / 2 + 0.2 + turn * 2.05, head: { yaw: -0.3 * (1 - turn), pitch: 0.04 },
-    expr: happy ? (f > 128 ? "laugh" : "grin") : "neutral", look: turn > 0.5 ? 0 : -0.5,
-    armR: happy ? "wave" : "hip", armL: "hip", lean: happy ? 0.04 * Math.sin(f / 5) : 0,
-  });
-  W.vende.pose(f, { x: 6.2, z: -4.6, face: [7.1, 7.6], expr: f > 120 ? "laugh" : "smile", armL: "hold", armR: f > 120 ? "fist" : "hold", lean: f > 120 ? -0.05 * Math.abs(Math.sin(f / 4)) : 0 });
-  W.gente.forEach((m, i) => {
+  const camR = (() => { const fx = cam.look[0] - cam.pos[0], fz = cam.look[2] - cam.pos[2]; return [-fz, fx]; })();
+  const actor = (o, x, z, seed, opts, extra = {}) => {
+    const id = E.idle(f, seed);
+    return { x: x + id.dx, y: 0.18, z, outfit: o, seed, s: 0.85, bob: id.bob, ...extra,
+      opts: { mode: "stand", blink: E.blinkAt(f, seed), tilt: id.tilt, headTilt: id.head, ...opts } };
+  };
+  const turn = E.smooth((f - 96) / 12), happy = f > 108, q4 = (v) => Math.round(v * 4) / 4;
+  const actors = [
+    actor(W.heroe, 5.6, 2.2, 3, {
+      facing: q4(-1 + turn), look: turn > 0.5 ? 0 : -1, expr: happy ? (f > 128 ? "laugh" : "grin") : "neutral",
+      ...(happy ? { wave: 0.5 + 0.5 * Math.sin(f / 2.6) } : {}), headTilt: E.idle(f, 3).head + (f > 128 ? 4 * Math.sin(f / 2.2) : 0),
+    }, { bob: E.idle(f, 3).bob + (f > 128 ? 0.012 * Math.abs(Math.sin(f / 2.2)) : 0) }),
+    actor(W.vende, 6.2, -4.6, 7, { facing: -1, look: -0.6, expr: f > 120 ? "laugh" : "smile" }),
+  ];
+  W.gente.forEach((o, i) => {
     const sp = 1.1 + i * 0.12, dir = i % 2 ? -1 : 1, z0 = [-30, 12, -60, 0][i], x = [-6.0, -5.2, 6.0, -6.6][i];
-    const z = z0 + dir * (f / 30) * sp;
-    m.pose(f, { x, z, yaw: dir > 0 ? 0 : Math.PI, walk: { phase: (f / 30) * sp / 0.95 }, expr: i === 3 ? "whistle" : "neutral" });
+    const dist = (f / 30) * sp, z = z0 + dir * dist;
+    const mirror = dir * camR[1] < 0; // avanza hacia la izquierda de la pantalla
+    actors.push({ x, y: 0.18, z, outfit: { ...o, boots: "#222" }, seed: 20 + i, s: 0.82 + 0.06 * E.hash(i, 4), side: true, mirror,
+      opts: { mode: "march", stride: 0.6, stomp: 0.55, phase: (dist / 0.85) % 1, expr: i === 3 ? "whistle" : "neutral", blink: E.blinkAt(f, 20 + i) } });
   });
   const close = E.smooth((f - 100) / 30);
   return {
     cam, light: { ...E.LIGHTS.day, sunAz: 300, sunEl: 40, sunI: 3.0, hemiI: 1.25, sat: 1.18 }, shadow: f < 70 ? [10, 0, -20, 90] : [5, 0, 4, 16],
-    dof: { at: [5.6, 1.55, 2.2], cInf: 9 * close },
+    dof: { at: [5.6, 1.35, 2.2], cInf: 10 * close }, actors,
   };
 }

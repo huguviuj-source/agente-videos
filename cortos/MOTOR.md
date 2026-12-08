@@ -17,7 +17,9 @@ Exporta `TOTAL` (cuadros), `CUES` (`[{t: s, k: tipo, d?, g?}]`), `MUSIC` (`{bpm,
 `frame` devuelve `{cam, light, actors, fx, dof, flash, shadow}`:
 - `cam`: `E.camFromKeys([{f, pos, look, fov, roll, ease: "glide"|"out"|"in"|"lin", via}], f, {kicks: [{f, amp}]})`.
 - `light`: `"day" | "golden" | "storm" | "night"` o mezcla `["day", "golden", t]`.
-- `actors`: `{x, y, z, outfit, seed, s, opts: {expr, mode, prop, wave, tilt, headTilt, blink, look}}`.
+- `actors`: `{x, y, z, outfit, seed, s, side, mirror, bob, opts: {expr, mode, prop, wave, tilt, headTilt, blink, look, facing}}`.
+  `y` = altura del suelo donde pisa (vereda de `K.calle`: 0.18). `side: true` = vista lateral (caminar de lado; `mirror` si va
+  hacia la izquierda de la pantalla, modo "march" con `stride` ~0.6). De frente: `facing` -1..1 (gira la cara), `look` mueve los ojos.
   Expresiones: neutral stern grin laugh whistle nervous shock relief dazed pained smile smile_closed.
   Modos: stand stroll march sit fall. Usa `E.idle(f, seed)` y `E.blinkAt(f, seed)` para que nunca se congelen.
 - `fx`: cartas 2D `{key, cw, ch, fx: (pen) => ..., x, y, z, w, h, soft, center, flat}`.
@@ -34,12 +36,17 @@ En la historia: `export const LOOK = "suave"` (y opcional `EXPO`, exposición, ~
 luz suave, oclusión ambiental y tono fílmico; la tinta queda solo en los contornos de los personajes 3D. Los movimientos
 rápidos de cámara llevan desenfoque de movimiento automático (`frame` puede forzar `blur: n` submuestras).
 `import * as K from "/motor/web/kit3d.js"`:
-- `new K.Monito(vestuario, seed, escala)` → personaje con cuerpo 3D y cara dibujada (mismas expresiones de toonbase).
+- **Personajes: cartas dibujadas, estilo "rick"** (por defecto en el look suave; `export const DIBUJO = "clasico"` vuelve al
+  dibujo antiguo de piel color durazno y contorno ciruela). Vestuario: `jacket`, `pattern` ("rayas" "rayasH" "puntos" "cuadros")
+  + `patCol`, `sleeves: true` (mangas del color de la ropa en vez de brazos de palo), `hat` ("hair" con `hairStyle` "lado" |
+  "chasquilla" | corto, `hair` color, `hairSide` ±1; "cap" con `cap` y `capPattern`; "chupalla"; "helmet"; "tophat"; "bonnet"),
+  `moustache`, `build` ("adult" "stout" "kid"), `shoes`. Escala `s` ~0.85 (1,6 m). Cada carta da sombra de su silueta completa.
+- `new K.Monito(vestuario, seed, escala)` → (en desuso: martin prefiere el dibujo plano) personaje con cuerpo 3D y cara dibujada (mismas expresiones de toonbase).
   Cada cuadro: `m.pose(f, {x, z, y, yaw | face: [x, z], lean, twist, head: {yaw, pitch, roll}, expr, look, blink,
   armL/armR: "hang" "hip" "wave" "up" "point" "hold" "cross" "wheel" "shrug" "fist" | [x, y, z], walk: {phase, stride}, sit: altura})`.
   Sombreros: helmet cap chupalla kepi hair beanie. `vest`, `poncho` (+`ponchoStripe`), `moustache`. `m.hold("pala" | "bandera")`.
 - Relleno barato con instancias: `K.autos(n, "auto" | "colectivo" | "micro" | "camioneta")`, `K.casasValpo(n)` (cerros de colores),
   `new K.Flota([[geo, mat, teñible]], n)`; cada cuadro `.set(i, x, y, z, yaw, color, sx, sy, sz)` para moverlos.
 - Ciudad chilena: `K.calle`, `K.edificio`, `K.postes` (con cables), `K.bandera` (flamea con `.userData.flap(f)`), `K.kiosco`,
-  `K.pare`, `K.mobiliario` (banca, basurero, árbol). Ejemplo completo: `cortos/_pruebas/look/story.js` (Valparaíso).
+  `K.pare`, `K.mobiliario` (banca, basurero, árbol). Ejemplo completo con cartas estilo "rick": `cortos/_pruebas/look/story.js` (Valparaíso).
 - Cámara tipo dron: un `camFromKeys` largo que baja del plano general a la calle sin cortar, y termina en plano medio con DOF.

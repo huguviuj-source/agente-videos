@@ -2,9 +2,9 @@
 // desenfoque de lente y cámaras que se deslizan. Todo es función pura del número de cuadro (f).
 // Pases: color (MSAA) -> normal+profundidad -> tinta + grado de color -> desenfoque (DOF) -> pantalla.
 import * as THREE from "three";
-import { Pen, bodyFront, bodySide, INK } from "./toonbase.js";
+import { Pen, bodyFront, bodySide, INK, setStyle, STYLE } from "./toonbase.js";
 
-export { THREE, Pen, bodyFront, bodySide, INK };
+export { THREE, Pen, bodyFront, bodySide, INK, setStyle, STYLE };
 export const FPS = 30;
 const Q = new URLSearchParams(location.search);
 export const SCALE = parseFloat(Q.get("scale") || "1");
@@ -282,18 +282,34 @@ const blank = (() => { const c = document.createElement("canvas"); c.width = c.h
 const blobTex = ctex("blob", 128, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, "rgba(20,10,30,0.55)"); gr.addColorStop(0.6, "rgba(20,10,30,0.35)"); gr.addColorStop(1, "rgba(20,10,30,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
 export const SU = 0.00225; // metros por unidad de diseño (600 x 1000, suelas en y = 975)
 
+/** sombra de las cartas: alfa ensanchado a lo ancho para que las piernas de palo también den sombra */
+const cardDepthMat = () => new THREE.ShaderMaterial({
+  uniforms: { map: { value: blank }, d: { value: 0.012 } }, side: THREE.DoubleSide,
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: `#include <packing>
+    uniform sampler2D map; uniform float d; varying vec2 vUv;
+    void main(){
+      float a = texture2D(map, vUv).a;
+      for (int i = 1; i <= 3; i++) { float o = d * float(i) / 3.0; a = max(a, max(texture2D(map, vUv + vec2(o, 0.0)).a, texture2D(map, vUv - vec2(o, 0.0)).a)); }
+      if (a < 0.5) discard;
+      gl_FragColor = packDepthToRGBA(gl_FragCoord.z);
+    }`,
+});
 class Card {
   constructor() {
     this.mat = new THREE.MeshBasicMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), this.mat);
-    this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
+    this.mesh.customDepthMaterial = cardDepthMat();
     this.mesh.userData.nd = "card"; this.mesh.renderOrder = 1; this.mesh.castShadow = true;
     this.soft = new THREE.MeshBasicMaterial({ map: blank, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     this.blob.userData.nd = "hide"; this.blob.renderOrder = 0.5;
-    scene.add(this.mesh, this.blob); CARDS.push(this);
+    // carta invisible girada hacia el sol: sólo da la sombra (la silueta completa, aunque la cámara la vea de canto)
+    this.sh = new THREE.Mesh(this.mesh.geometry, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
+    this.sh.customDepthMaterial = cardDepthMat(); this.sh.castShadow = true; this.sh.userData.nd = "hide";
+    scene.add(this.mesh, this.blob, this.sh); CARDS.push(this);
   }
-  hide() { this.mesh.visible = false; this.blob.visible = false; }
+  hide() { this.mesh.visible = false; this.blob.visible = false; this.sh.visible = false; }
 }
 const cardTex = (key, cw, ch, k, draw) => {
   const id = `${cw}x${ch}|${key}`;
@@ -331,23 +347,25 @@ function placeCards(actors, fxs) {
     if (Array.isArray(q.prop)) q.prop = [q.prop[0], qn(q.prop[1], 30), q.prop[2]];
     const key = JSON.stringify([a.outfit, q, !!a.side]);
     const tex = cardTex(key, cw, ch, k, (p) => (a.side ? bodySide(p, a.outfit, q) : bodyFront(p, a.outfit, q)));
-    c.mat.map = tex; c.mesh.customDepthMaterial.map = tex; c.mesh.material = c.mat;
+    c.mat.map = tex; c.mesh.customDepthMaterial.uniforms.map.value = tex; c.mesh.customDepthMaterial.uniforms.d.value = 0.012; c.mesh.material = c.mat;
     c.mesh.scale.set(600 * SU * s * (mirror ? -1 : 1), 1000 * SU * s, 1);
     const yb = (a.y ?? 0) - 25 * SU * s + (a.bob ?? 0);
     c.mesh.position.set(a.x, yb, a.z);
     c.mesh.rotation.set(0, a.yaw ?? Math.atan2(camera.position.x - a.x, camera.position.z - a.z), (a.roll ?? 0));
-    c.mesh.visible = true; c.mesh.castShadow = a.shadow ?? true;
+    c.mesh.visible = true; c.mesh.castShadow = false;
+    c.sh.visible = a.shadow ?? true; c.sh.customDepthMaterial.uniforms.map.value = tex; c.sh.customDepthMaterial.uniforms.d.value = 0.012;
+    c.sh.scale.copy(c.mesh.scale); c.sh.position.copy(c.mesh.position); c.sh.rotation.set(0, Math.atan2(SUNDIR.x, SUNDIR.z), 0);
     c.blob.visible = a.blob ?? true; c.blob.position.set(a.x, (a.y ?? 0) + 0.02, a.z); c.blob.scale.set(1.1 * s, 1, 0.8 * s);
   }
   for (const e of fxs) {
     const c = next(), k = e.k ?? 1;
     const tex = cardTex("fx|" + e.key, Math.round((e.cw ?? 512) * k), Math.round((e.ch ?? 512) * k), k, e.fx);
     const m = e.soft ? c.soft : c.mat; m.map = tex; c.mesh.material = m; m.color.set(e.tint ?? (e.lit === false ? "#ffffff" : LIGHT.card));
-    c.mesh.customDepthMaterial.map = tex; c.mesh.castShadow = !!e.shadow;
+    c.mesh.customDepthMaterial.uniforms.map.value = tex; c.mesh.customDepthMaterial.uniforms.d.value = 0; c.mesh.castShadow = !!e.shadow;
     c.mesh.scale.set(e.w, e.h, 1); c.mesh.position.set(e.x, e.y - (e.center ? e.h / 2 : 0), e.z);
     if (e.flat) c.mesh.rotation.set(-Math.PI / 2, 0, e.rot ?? 0);
     else c.mesh.rotation.set(0, e.yaw ?? Math.atan2(camera.position.x - e.x, camera.position.z - e.z), e.rot ?? 0);
-    c.mesh.visible = true; c.blob.visible = false; c.mesh.userData.nd = e.soft ? "hide" : "card";
+    c.mesh.visible = true; c.blob.visible = false; c.sh.visible = false; c.mesh.userData.nd = e.soft ? "hide" : "card";
   }
   for (; i < CARDS.length; i++) CARDS[i].hide();
 }
@@ -409,6 +427,7 @@ export const post = new THREE.ShaderMaterial({
     void main(){
       vec3 c = texture2D(tC, vUv).rgb;
       vec4 s0 = texture2D(tND, vUv);
+      bool card = isCard(s0);
       float ink = 0.0;
       if (inkOn > 0.5 && !isCard(s0) && s0.a < 0.999) {
         float z0 = iz(s0); vec3 n0 = s0.rgb * 2.0 - 1.0;
@@ -427,7 +446,7 @@ export const post = new THREE.ShaderMaterial({
         ink *= 1.0 - smoothstep(140.0, 520.0, dist);
       }
       float ao = 0.0;
-      if (aoOn > 0.5 && s0.a < 0.999) {
+      if (aoOn > 0.5 && s0.a < 0.999 && !card) {
         vec3 P = vpos(vUv, s0.a), N = normalize(s0.rgb * 2.0 - 1.0);
         float rpx = clamp(aoR / (2.0 * (-P.z) * tanH) / px.y, 2.0, 90.0);
         float j = rnd(vUv * 731.0) * 6.2832;
@@ -444,7 +463,7 @@ export const post = new THREE.ShaderMaterial({
       if (dbg > 3.5) { gl_FragColor = vec4(vec3(1.0 - ao), 1.0); return; }
       if (dbg > 2.5) { gl_FragColor = vec4(vec3(ink), 1.0); return; }
       c *= 1.0 - aoStr * ao;
-      if (tone > 0.5) c = aces(c * expo);
+      if (tone > 0.5 && !card) c = aces(c * expo);
       c = mix(c, inkCol * 0.25, ink * 0.92);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, sat);
@@ -508,6 +527,8 @@ export async function load(story) {
   STORY = story;
   LOOK = story.LOOK || "toon";
   if (LOOK === "suave") { post.uniforms.inkOn.value = 0; post.uniforms.aoOn.value = 1; post.uniforms.tone.value = 1; post.uniforms.expo.value = story.EXPO ?? 1.15; }
+  // estilo de los personajes: "rick" (cabeza blanca, contorno negro, piernas de palo) por defecto en el look suave
+  setStyle(story.DIBUJO ?? (LOOK === "suave" ? "rick" : "clasico"));
   applyLight("day");
   await story.build?.(ctx);
   window.TOTAL = story.TOTAL; window.CUES = story.CUES || []; window.MUSIC = story.MUSIC || {};
