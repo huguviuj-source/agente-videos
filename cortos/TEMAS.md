@@ -32,3 +32,12 @@ verificados con búsqueda web, y ordénalos de mayor a menor.
 - [ ] **22** ¿Por qué el 21 de mayo? El combate naval de Iquique contado desde el Huáscar
 - [ ] **22** We Tripantu: el año nuevo mapuche en la noche más larga del año (solsticio de invierno)
 - [ ] **22** La Tirana: la fiesta del norte con diablos danzantes y su leyenda de la princesa guerrera
+
+## Lo que la gente busca (Google Chile 2025: los "¿por qué...?" y los misterios están entre lo más buscado; verificar al hacerlo)
+- [ ] **27** El caso del cabo de Putre (1977): un soldado desapareció 15 minutos y volvió con barba de varios días (relato, sin nombre; "según contaron")
+- [ ] **26** ¿Por qué la "once" se llama once? (la teoría más famosa del aguardiente y sus once letras, y lo que dicen los historiadores)
+- [ ] **25** ¿Por qué comemos sopaipillas cuando llueve?
+- [ ] **25** ¿Por qué Chile es tan largo y flaco?
+- [ ] **24** ¿Por qué en Chile tiembla tanto? (las placas de Nazca y Sudamericana)
+- [ ] **24** La ruta ovni de San Clemente: el primer sendero oficial para ver ovnis de Chile
+- [ ] **23** ¿Por qué los chilenos decimos "po"?
