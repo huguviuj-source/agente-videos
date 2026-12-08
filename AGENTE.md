@@ -24,14 +24,17 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
    - Prográmalo en Metricool (`createScheduledPost`) para hoy a la mejor hora (`getBestTimeToPostByNetwork`),
      o 19:00 si no hay datos; si ya pasó, mañana.
      - media: `https://github.com/huguviuj-source/agente-videos/releases/download/<tag>/<slug>.mp4`
-     - text: `descripcion` del `<slug>.json` del release.
+     - text: `descripcion` de `cortos/<slug>/meta.json` en `main` (si no existe, la del `<slug>.json` del release).
      - tiktokData: `{"isAigc": true, "privacyOption": "PUBLIC_TO_EVERYONE", "title": <titulo>}`
      - youtubeData: `{"title": <titulo, máx 100 caracteres>, "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "EDUCATION"}`
    - Agrega el tag a `publicados.txt`, commit y push.
 2. **Hacer el corto siguiente**
    - Toma el primer tema pendiente de `cortos/TEMAS.md`. Verifica los hechos con búsqueda web. Si es leyenda, dilo ("cuenta la leyenda").
    - Crea `cortos/<slug>/guion.txt` (30–45 s ≈ 85–120 palabras; gancho en la primera frase, remate irónico al final;
-     números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion` con hashtags, `"motor": "elevenlabs"`).
+     números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion`, `"motor": "elevenlabs"`).
+     - `titulo`: corto y con gancho, máx ~60 caracteres, termina en `#shorts`.
+     - `descripcion` (regla de martin): SIEMPRE una sola frase corta (máx ~90 caracteres, con un emoji) seguida de
+       6–8 hashtags: `#chile #historiadechile` + 3–4 del tema + `#curiosidades #shorts` (o `#leyendas` si es leyenda).
    - Push. GitHub Actions ("Voz de cortos") genera `voice.mp3` y `words.json` con ElevenLabs en ~1 min. Haz `git pull` hasta que estén.
      Cada corto de ~40 s gasta ~650 créditos de ElevenLabs; mantén el guion en 85–110 palabras.
    - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo:
