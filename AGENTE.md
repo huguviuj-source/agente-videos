@@ -20,7 +20,7 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
 ## Pasos de cada día
 1. **Publicar el último corto terminado**
    - Busca el release más reciente cuyo tag empiece con `v-corto-` y que NO esté en `publicados.txt`.
-   - Comprueba que la URL del `.mp4` responde 200 (sigue redirecciones).
+   - Comprueba que la URL del `.mp4` responde con `curl -s -o /dev/null -r 0-100 -L -w "%{http_code}"` → 200 o 206 (no uses HEAD: da 401 en el redireccionamiento).
    - Prográmalo en Metricool (`createScheduledPost`) para hoy a la mejor hora (`getBestTimeToPostByNetwork`),
      o 19:00 si no hay datos; si ya pasó, mañana.
      - media: `https://github.com/huguviuj-source/agente-videos/releases/download/<tag>/<slug>.mp4`
