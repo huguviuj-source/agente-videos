@@ -35,7 +35,17 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      - `titulo`: corto y con gancho, máx ~60 caracteres, termina en `#shorts`.
      - `descripcion` (regla de martin): SIEMPRE una sola frase corta (máx ~90 caracteres, con un emoji) seguida de
        6–8 hashtags: `#chile #historiadechile` + 3–4 del tema + `#curiosidades #shorts` (o `#leyendas` si es leyenda).
-   - Push. GitHub Actions ("Voz de cortos") genera `voice.mp3` y `words.json` con ElevenLabs en ~1 min. Haz `git pull` hasta que estén.
+   - **Voz (con el conector de ElevenLabs, el camino normal):**
+     1. `creative_generate_speech` con el texto de `guion.txt`, `model_id: eleven_multilingual_v2`,
+        `voice_id: Ol36Ik3IUXEnXKMyM7Sr`, `generations_count: 1`. Antes revisa créditos con `account_get_usage`
+        (si no alcanzan, NO generes: avisa en el resumen).
+        Mejor: crea el nodo, pon `creative_update_node` con `model_parameters: {"voice_id": "Ol36Ik3IUXEnXKMyM7Sr",
+        "language_code": "es", "voice_settings": {"speed": 1.2, "stability": 0.45, "similarity_boost": 0.75, "style": 0, "use_speaker_boost": true}}`
+        y luego `creative_run_flow_nodes` (generations_count 1). Nunca repitas una generación para reintentar.
+     2. Espera con `creative_get_flow_run_status` hasta `all_completed`. Toma de `media[0]` el `url` y los `words`.
+     3. Escribe `cortos/<slug>/voz_eleven.json` = `{"url": <url>, "words": <words tal cual>, "voice_id": ..., "model_id": ..., "duracion": <duration_secs>}`
+        y haz push. La nube del agente no puede bajar el mp3: GitHub Actions ("Voz de cortos") lo baja y escribe
+        `voice.mp3` + `words.json` en ~1 min (la url firmada vence en ~2 h). Haz `git pull` hasta que estén.
      Cada corto de ~40 s gasta ~650 créditos de ElevenLabs; mantén el guion en 85–110 palabras.
    - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo:
      un plano por frase, cada reacción 0–3 cuadros antes de su palabra (tiempos en `words.json`, cuadro = t × 30;

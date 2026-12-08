@@ -2,7 +2,7 @@ name: Voz de cortos
 
 on:
   push:
-    paths: ["cortos/*/guion.txt", "cortos/*/meta.json"]
+    paths: ["cortos/*/guion.txt", "cortos/*/meta.json", "cortos/*/voz_eleven.json"]
   workflow_dispatch:
 
 permissions:
@@ -22,11 +22,18 @@ jobs:
         run: |
           set -e
           if [ -z "$ELEVENLABS_API_KEY" ]; then echo "::warning::Falta el secreto ELEVENLABS_API_KEY: solo se generan voces con motor edge."; fi
+          # voz hecha por el agente con el conector de ElevenLabs: bajar el mp3 (la nube del agente no puede)
+          for j in cortos/*/voz_eleven.json; do
+            [ -f "$j" ] || continue; d=$(dirname "$j")
+            if [ ! -f "$d/voice.mp3" ] || [ "$j" -nt "$d/voice.mp3" ] || ! grep -q '"fuente": "conector"' "$d/words.json" 2>/dev/null; then
+              python3 cortos/motor/tools/voz_conector.py "$d" && echo "voz del conector lista en $d"
+            fi
+          done
           for d in cortos/*/; do
             d=${d%/}; [ -f "$d/guion.txt" ] || continue
             h=$(cat "$d/guion.txt" "$d/meta.json" 2>/dev/null | sha1sum | cut -c1-12)
             motor=$(python3 -c "import json,sys; print(json.load(open('$d/meta.json')).get('motor','elevenlabs'))" 2>/dev/null || echo elevenlabs)
-            if grep -q '"fuente": "manual"' "$d/words.json" 2>/dev/null; then echo "omito $d (voz subida a mano)"; continue; fi
+            if grep -qE '"fuente": "(manual|conector)"' "$d/words.json" 2>/dev/null; then echo "omito $d (voz subida a mano)"; continue; fi
             if [ "$motor" = "elevenlabs" ] && [ -z "$ELEVENLABS_API_KEY" ]; then echo "omito $d (sin clave)"; continue; fi
             if [ ! -f "$d/voice.mp3" ] || [ "$(cat $d/.voz_hash 2>/dev/null)" != "$h" ]; then
               python cortos/motor/voz.py "$d"; echo "$h" > "$d/.voz_hash"
