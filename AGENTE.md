@@ -33,8 +33,10 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
    - Agrega el tag a `publicados.txt`, commit y push.
 2. **Hacer el corto siguiente**
    - **Lee y aplica `cortos/RETENCION.md`** (pedido de martin: historias que atrapen y retención hasta el final).
-   - Toma el tema pendiente con **más puntaje** de `cortos/TEMAS.md` (mínimo 22/30). Si quedan pocos buenos, busca y agrega
-     temas chilenos más entretenidos con su puntaje. Verifica los hechos con búsqueda web. Si es leyenda, dilo ("cuenta la leyenda").
+   - Toma el tema pendiente con **más puntaje total** de `cortos/TEMAS.md` (entretención + interés de la gente, mínimo 30/50;
+     los de fecha 📅 solo en las 3 semanas antes de su fecha y ahí van primero).
+   - **Cada lunes** (pedido de martin): busca qué temas le interesan a la gente (Google Trends Chile, preguntas "¿por qué…?",
+     fechas que se vienen), agrega 3–5 temas verificados con su puntaje a `cortos/TEMAS.md` y reordena la lista. Verifica los hechos con búsqueda web. Si es leyenda, dilo ("cuenta la leyenda").
    - Crea `cortos/<slug>/guion.txt` (25–35 s ≈ 85–110 palabras; gancho sin introducción en la primera frase, un re-gancho
      cada 6–8 s, remate irónico al final que empalme con la primera frase para el bucle; números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion`, `"motor": "elevenlabs"`).
      - `titulo`: corto y con gancho, máx ~60 caracteres, termina en `#shorts`.
