@@ -1,0 +1,83 @@
+name: Render corto animado
+
+on:
+  push:
+    paths: ["cortos/*/story.js"]
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Carpeta del corto en cortos/ (ej. rinihuazo)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: corto-${{ github.event.inputs.slug || github.sha }}
+
+jobs:
+  elegir:
+    runs-on: ubuntu-latest
+    outputs:
+      slug: ${{ steps.s.outputs.slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - id: s
+        run: |
+          if [ -n "${{ github.event.inputs.slug }}" ]; then echo "slug=${{ github.event.inputs.slug }}" >> $GITHUB_OUTPUT; exit 0; fi
+          s=$(git diff --name-only HEAD~1 HEAD | grep -E '^cortos/[^/]+/story.js$' | head -1 | cut -d/ -f2)
+          echo "slug=$s" >> $GITHUB_OUTPUT
+
+  cuadros:
+    needs: elegir
+    if: needs.elegir.outputs.slug != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix: { chunk: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Instalar motor
+        working-directory: cortos/motor
+        run: |
+          npm install --no-audit --no-fund three@0.160.0 playwright@1.49.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq fonts-dejavu-core
+      - name: Renderizar cuadros
+        working-directory: cortos/motor
+        run: node render.mjs ${{ needs.elegir.outputs.slug }} /tmp/frames chunk${{ matrix.chunk }}/8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.chunk }}
+          path: /tmp/frames
+          retention-days: 3
+
+  terminar:
+    needs: [elegir, cuadros]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: frames-*, path: /tmp/frames, merge-multiple: true }
+      - name: Sonido, mezcla y video
+        env:
+          SLUG: ${{ needs.elegir.outputs.slug }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q numpy scipy
+          cd cortos/motor
+          python3 audio.py /tmp/frames/cues.json /tmp/audio
+          python3 mix.py ../$SLUG/voice.mp3 /tmp/audio/music.wav /tmp/audio/sfx.wav /tmp/audio/mix.wav
+          mkdir -p /tmp/out
+          bash finish.sh /tmp/frames /tmp/audio/mix.wav /tmp/out/$SLUG.mp4
+          cp ../$SLUG/meta.json /tmp/out/$SLUG.json
+      - name: Publicar como release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ needs.elegir.outputs.slug }}
+        run: |
+          TAG="v-corto-$SLUG-$(date +%Y%m%d%H%M)"
+          gh release create "$TAG" /tmp/out/$SLUG.mp4 /tmp/out/$SLUG.json /tmp/out/${SLUG}_qa.jpg --title "Corto: $SLUG" --notes "Corto animado generado desde cortos/$SLUG"
