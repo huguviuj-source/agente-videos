@@ -659,7 +659,27 @@ export const bodyFront = (p     , o        , opts           ) => {
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
-    if (o.poncho) {
+    if (o.poncho && RK) { // chamanto: trapecio que se abre desde los hombros, bandas tejidas con rombos y flecos
+      const hemY = torsoBot + 0.2 * HH, nY = chin - 0.03 * HH, nx = 0.42 * T.a, hx = 1.62 * T.a, sy = chin + 0.16 * HH;
+      const side = (sg) => curve([tcx + sg * nx, nY], [tcx + sg * 1.08 * T.a, sy], [tcx + sg * hx, hemY], 12);
+      const L = side(-1), R = side(1), hem = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 12; hem.push([tcx + hx * (2 * t - 1), hemY + 5 * u * Math.sin(Math.PI * t)]); }
+      const pp = [...L, ...hem, ...R.reverse()];
+      const trim = o.ponchoTrim ?? "#2c2a6e", str = o.ponchoStripe ?? "#f2ece0";
+      p.stroke(hem.map(([x, y]) => [x, y + 7 * u]), 0, INK);
+      for (let i = 0; i <= 26; i++) { const x = tcx - hx * 0.97 + (2 * hx * 0.97 * i) / 26, y = hemY + 5 * u * Math.sin(Math.PI * (i / 26)); p.stroke([[x, y], [x + 0.6 * u, y + 9 * u]], 2.2 * u, INK); }
+      p.gradFill(pp, o.poncho, mul(o.poncho, SH_CLOTH), light);
+      p.clip(pp, () => {
+        const yb = hemY - 0.2 * HH;
+        p.band([[tcx - 2 * hx, yb - 0.075 * HH], [tcx + 2 * hx, yb - 0.075 * HH]], str, 0.03 * HH, 0);
+        p.band([[tcx - 2 * hx, yb], [tcx + 2 * hx, yb]], trim, 0.1 * HH, 0);
+        for (let x = tcx - 2 * hx; x < tcx + 2 * hx; x += 10 * u) p.poly([[x, yb], [x + 5 * u, yb - 3.6 * u], [x + 10 * u, yb], [x + 5 * u, yb + 3.6 * u]], str, 0);
+        p.band([[tcx - 2 * hx, yb + 0.075 * HH], [tcx + 2 * hx, yb + 0.075 * HH]], str, 0.03 * HH, 0);
+        for (const sg of [-1, 1]) for (const k of [0.62, 0.74]) p.stroke(curve([tcx + sg * nx * 1.1, nY], [tcx + sg * k * 1.05 * T.a, sy], [tcx + sg * k * hx, hemY], 10), 2.2 * u, str);
+      });
+      p.inkRing(pp, ow, thick);
+      p.poly([[tcx - 0.32 * T.a, nY + 2 * u], [tcx + 0.32 * T.a, nY + 2 * u], [tcx, nY + 0.15 * HH]], o.jacket, 0.7 * ow);
+    } else if (o.poncho) {
       const P = { a: T.a * 1.42, b: 0.5 * ((torsoBot + 0.18 * HH) - (chin - 0.08 * HH)), nTop: 1.7, nBot: 3.2, egg: -0.22, asym: 0.03 * facing, rot: 0, noise: 0.006, seed: seed + 11 };
       const pp = blobPts(tcx, chin - 0.08 * HH + P.b, P);
       p.gradFill(pp, o.poncho, mul(o.poncho, SH_CLOTH), light);
