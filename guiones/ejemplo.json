@@ -1,0 +1,13 @@
+{
+  "titulo": "El día que Napoleón perdió contra conejos",
+  "titulo_en_pantalla": "Napoleón vs. conejos",
+  "escenas": [
+    {"texto": "Napoleón conquistó media Europa, pero un día perdió una batalla contra conejos.", "imagen": "Napoleon Bonaparte portrait painting"},
+    {"texto": "En 1807, para celebrar un tratado de paz, pidió organizar una cacería de conejos.", "imagen": "Treaty of Tilsit painting"},
+    {"texto": "Su jefe de personal juntó cientos de conejos en jaulas. Cuando los soltaron, no huyeron.", "imagen": "rabbits 19th century illustration"},
+    {"texto": "Corrieron directo hacia Napoleón y lo atacaron hasta obligarlo a escapar en su carruaje.", "imagen": "Napoleon carriage painting"},
+    {"texto": "El error: eran conejos domésticos, y pensaron que él les traía comida. Síguenos para más historia rara.", "imagen": "domestic rabbit engraving"}
+  ],
+  "descripcion": "El emperador más temido de Europa… derrotado por conejos 🐇",
+  "hashtags": ["#historia", "#napoleon", "#curiosidades", "#datoscuriosos"]
+}

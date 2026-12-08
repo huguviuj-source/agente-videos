@@ -1,0 +1,52 @@
+name: Generar videos
+
+on:
+  push:
+    paths: ["guiones/**.json"]
+  workflow_dispatch:
+    inputs:
+      guion:
+        description: "Ruta del guion (vacío = todos los que no tienen video)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+      - name: Elegir guiones pendientes
+        id: pend
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT: ${{ github.event.inputs.guion }}
+        run: |
+          if [ -n "$INPUT" ]; then echo "lista=$INPUT" >> $GITHUB_OUTPUT; exit 0; fi
+          lista=""
+          for f in guiones/*.json; do
+            n=$(basename "$f" .json)
+            [ "$n" = "ejemplo" ] && continue
+            gh release view "v-$n" >/dev/null 2>&1 || lista="$lista $f"
+          done
+          echo "lista=$lista" >> $GITHUB_OUTPUT
+      - name: Renderizar y publicar como release
+        if: steps.pend.outputs.lista != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          for f in ${{ steps.pend.outputs.lista }}; do
+            n=$(basename "$f" .json)
+            python render.py "$f"
+            gh release create "v-$n" "salida/$n.mp4" "salida/$n.json" \
+              --title "$n" --notes "Video generado automáticamente desde $f"
+          done
