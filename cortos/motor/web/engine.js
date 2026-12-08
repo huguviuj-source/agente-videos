@@ -140,7 +140,7 @@ export const scene = new THREE.Scene();
 export const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, FAR);
 export const root = new THREE.Group(); scene.add(root);
 export const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 export const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x6a5a40, 1.1); scene.add(hemi);
 scene.fog = new THREE.Fog(0xcfe3f0, 60, 900);
@@ -231,14 +231,34 @@ export function cloud(x, y, z, s = 30, seed = 1) {
 
 // ------------------------------------------------------------------ cielo y luces
 const skyMat = new THREE.ShaderMaterial({
-  uniforms: { top: { value: new THREE.Color("#5aa0e0") }, hor: { value: new THREE.Color("#cfe3f0") } },
+  uniforms: { top: { value: new THREE.Color("#5aa0e0") }, hor: { value: new THREE.Color("#cfe3f0") }, sunDir: { value: new THREE.Vector3(0, 1, 0) },
+    sunCol: { value: new THREE.Color("#ffffff") }, disc: { value: 0 }, halo: { value: 0 }, stars: { value: 0 }, moon: { value: 0 } },
   vertexShader: "varying vec3 vW; void main(){ vW = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: "uniform vec3 top, hor; varying vec3 vW; void main(){ float t = pow(clamp(vW.y * 1.6 + 0.02, 0.0, 1.0), 0.7); gl_FragColor = vec4(mix(hor, top, t), 1.0); }",
+  fragmentShader: `uniform vec3 top, hor, sunDir, sunCol; uniform float disc, halo, stars, moon; varying vec3 vW;
+    void main(){
+      vec3 v = normalize(vW); float t = pow(clamp(v.y * 1.6 + 0.02, 0.0, 1.0), 0.7);
+      vec3 c = mix(hor, top, t);
+      float d = max(dot(v, sunDir), 0.0);
+      c += sunCol * halo * (pow(d, 6.0) * 0.35 * (1.0 - t * 0.7) + pow(d, 60.0) * 0.6);   // resplandor alrededor del sol
+      float r = mix(0.9995, 0.99965, moon);
+      float dk = smoothstep(r - 0.00012, r, d) * disc;
+      c = mix(c, mix(sunCol * 9.0, vec3(2.4, 2.45, 2.6), moon), dk);                      // disco del sol o la luna
+      if (stars > 0.0) { vec3 q = floor(v * 520.0); float h = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        c += vec3(1.6) * step(0.9982, h) * stars * smoothstep(0.02, 0.25, v.y) * (0.5 + 0.5 * fract(h * 97.0)); }
+      gl_FragColor = vec4(c, 1.0); }`,
   side: THREE.BackSide, depthWrite: false, fog: false,
 });
 export const sky = new THREE.Mesh(new THREE.SphereGeometry(FAR * 0.9, 32, 16), skyMat); sky.userData.nd = "hide"; sky.renderOrder = -10; scene.add(sky);
 
+/** momentos del día (los nombres en español son los nuevos): manana, mediodia, tarde, atardecer, noche (+ day golden storm night).
+ *  glow = cuánto se encienden faroles, ventanas y fuegos (0 de día, 1 de noche). bloom = brillo alrededor de lo luminoso. */
+const LDEF = { disc: 1, halo: 0.6, stars: 0, moon: 0, glow: 0, bloom: 0.25, bloomThr: 1.8 };
 export const LIGHTS = {
+  manana: { top: "#6aa3dc", hor: "#f4dcc2", fog: [250, 3500], sunAz: 95, sunEl: 14, sun: "#ffd6a8", sunI: 2.5, hemiSky: "#b5cdf0", hemiGround: "#7a6a55", hemiI: 1.0, card: "#fff1e2", sat: 1.1, lift: [0.01, 0.01, 0.02], gain: [1.02, 1.0, 0.96], disc: 1, halo: 0.9, stars: 0, moon: 0, glow: 0.05, bloom: 0.3, bloomThr: 1.6 },
+  mediodia: { top: "#3f8ad8", hor: "#cfe2f2", fog: [300, 4000], sunAz: 35, sunEl: 58, sun: "#fff3df", sunI: 3.0, hemiSky: "#b8d4ff", hemiGround: "#6f6046", hemiI: 1.15, card: "#ffffff", sat: 1.15, lift: [0.0, 0.0, 0.015], gain: [1.0, 1.0, 1.0], disc: 1, halo: 0.5, stars: 0, moon: 0, glow: 0, bloom: 0.22, bloomThr: 2.0 },
+  tarde: { top: "#5677b8", hor: "#f6c48c", fog: [200, 3000], sunAz: 290, sunEl: 15, sun: "#ffb46a", sunI: 3.1, hemiSky: "#a9b8e6", hemiGround: "#6a4a30", hemiI: 0.85, card: "#ffe0bd", sat: 1.18, lift: [0.02, 0.0, 0.01], gain: [1.05, 0.98, 0.9], disc: 1, halo: 1.1, stars: 0, moon: 0, glow: 0.15, bloom: 0.4, bloomThr: 1.4 },
+  atardecer: { top: "#33427e", hor: "#ff925a", fog: [150, 2500], sunAz: 285, sunEl: 3, sun: "#ff7440", sunI: 2.2, hemiSky: "#8481bf", hemiGround: "#4a3020", hemiI: 0.75, card: "#ffc6a2", sat: 1.22, lift: [0.02, 0.0, 0.03], gain: [1.05, 0.95, 0.95], disc: 1, halo: 1.6, stars: 0.15, moon: 0, glow: 0.75, bloom: 0.6, bloomThr: 1.0 },
+  noche: { top: "#050b20", hor: "#1b2b52", fog: [120, 2200], sunAz: 210, sunEl: 38, sun: "#9db4ff", sunI: 0.55, hemiSky: "#3b5190", hemiGround: "#141826", hemiI: 0.55, card: "#a9b5dc", sat: 1.05, lift: [0.0, 0.01, 0.035], gain: [0.9, 0.95, 1.12], disc: 0.8, halo: 0.35, stars: 1, moon: 1, glow: 1, bloom: 0.95, bloomThr: 0.55 },
   day: { top: "#4f97dd", hor: "#d3e6f2", fog: [70, 900], sunAz: 35, sunEl: 50, sun: "#fff4e0", sunI: 2.3, hemiSky: "#d2e6ff", hemiGround: "#6f6046", hemiI: 1.15, card: "#ffffff", sat: 1.12, lift: [0.0, 0.0, 0.01], gain: [1.0, 1.0, 1.0] },
   golden: { top: "#5d7fc0", hor: "#f2c890", fog: [60, 800], sunAz: 318, sunEl: 18, sun: "#ffc27a", sunI: 2.5, hemiSky: "#f4d2a8", hemiGround: "#5a4632", hemiI: 0.95, card: "#ffe6c8", sat: 1.15, lift: [0.02, 0.0, 0.0], gain: [1.04, 0.98, 0.9] },
   storm: { top: "#5e6d80", hor: "#a9b4be", fog: [40, 520], sunAz: 25, sunEl: 62, sun: "#e6ecf2", sunI: 1.1, hemiSky: "#c4cfdb", hemiGround: "#4b4a44", hemiI: 1.35, card: "#d8e0ea", sat: 0.92, lift: [0.0, 0.01, 0.02], gain: [0.95, 0.98, 1.03] },
@@ -255,20 +275,63 @@ const mixL = (a, b, t) => {
   }
   return o;
 };
+for (const k of Object.keys(LIGHTS)) LIGHTS[k] = { ...LDEF, ...LIGHTS[k] };
+LIGHTS.night = { ...LIGHTS.night, stars: 1, moon: 1, disc: 0.8, glow: 1, bloom: 0.9, bloomThr: 0.55 };
+LIGHTS.golden = { ...LIGHTS.golden, halo: 1.1, glow: 0.15, bloom: 0.4, bloomThr: 1.4 };
 export let LIGHT = LIGHTS.day;
 /** aplica un preset de luz, o una mezcla: applyLight("day", "golden", 0.3) */
 export function applyLight(a, b, t = 0) {
-  const L = b ? mixL(LIGHTS[a] || a, LIGHTS[b] || b, t) : (LIGHTS[a] || a);
+  const full = (x) => ({ ...LDEF, ...(LIGHTS[x] || x) });
+  const L = b ? mixL(full(a), full(b), t) : full(a);
   LIGHT = L;
   skyMat.uniforms.top.value.set(L.top); skyMat.uniforms.hor.value.set(L.hor);
   scene.fog.color.set(L.hor); scene.fog.near = L.fog[0]; scene.fog.far = L.fog[1];
   sun.color.set(L.sun); sun.intensity = L.sunI; hemi.color.set(L.hemiSky); hemi.groundColor.set(L.hemiGround); hemi.intensity = L.hemiI;
   const az = THREE.MathUtils.degToRad(L.sunAz), el = THREE.MathUtils.degToRad(L.sunEl);
   SUNDIR.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).normalize();
+  const su = skyMat.uniforms; su.sunDir.value.copy(SUNDIR); su.sunCol.value.set(L.sun); su.disc.value = L.disc; su.halo.value = L.halo; su.stars.value = L.stars; su.moon.value = L.moon;
   for (const c of CARDS) c.mat.color.set(L.card);
   post.uniforms.sat.value = L.sat; post.uniforms.lift.value.set(...L.lift); post.uniforms.gain.value.set(...L.gain);
 }
 const SUNDIR = new THREE.Vector3(0, 1, 0);
+
+// ------------------------------------------------------------------ luces locales (faroles, ventanas, fuego)
+const LUCES = [], BRILLOS = [], EMISIVOS = [], tmpC = new THREE.Color();
+/** luz puntual (farol, fogata, vela). I ~ 25-60, alcance en m. opts: {flicker (fuego), siempre (encendida también de día)}.
+ *  Tiñe también a los personajes cercanos. */
+export function luz(x, y, z, color = "#ffb35a", I = 30, dist = 16, opts = {}) {
+  const l = new THREE.PointLight(color, 0, dist, 2); l.position.set(x, y, z); root.add(l);
+  const e = { l, I, col: new THREE.Color(color), flicker: !!opts.flicker, siempre: !!opts.siempre, seed: LUCES.length * 7 + 3, k: 0 };
+  LUCES.push(e); return l;
+}
+/** material que brilla (ampolleta, fuego, vitral): k = intensidad (2-8). De día se ve apagado (color `dia`, p. ej. vidrio
+ *  oscuro) salvo siempre=true. Se enciende solo al atardecer y de noche. */
+export function brillo(color = "#fff2cc", k = 5, siempre = false, dia = null) {
+  const m = new THREE.MeshBasicMaterial({ color }); BRILLOS.push({ m, base: new THREE.Color(color), dia: new THREE.Color(dia ?? color), k, siempre }); return m;
+}
+/** registra un MeshStandardMaterial con emissive (ventanas iluminadas): intensidad = k × glow */
+export function emisivo(mat, k = 1.5) { EMISIVOS.push({ m: mat, k }); return mat; }
+function updateLuces(f) {
+  const g = LIGHT.glow ?? 0;
+  for (const e of LUCES) {
+    const fl = e.flicker ? 0.8 + 0.13 * noise1(f / 2.3, e.seed) + 0.07 * noise1(f / 0.9, e.seed + 1) : 1;
+    e.k = (e.siempre ? 1 : g) * fl; e.l.intensity = e.I * e.k;
+  }
+  for (const b of BRILLOS) { if (b.siempre) b.m.color.copy(b.base).multiplyScalar(b.k); else b.m.color.copy(b.dia).lerp(tmpC.copy(b.base).multiplyScalar(b.k), g); }
+  for (const e of EMISIVOS) e.m.emissiveIntensity = e.k * g;
+}
+/** color de las cartas cerca de luces: se acerca al color de la luz (no lo suma), como una cara iluminada por el fuego */
+const cardTint = (x, y, z, out) => {
+  let W = 0; tmpC.setRGB(0, 0, 0);
+  for (const e of LUCES) {
+    if (e.k <= 0.01) continue;
+    const d2 = (e.l.position.x - x) ** 2 + (e.l.position.y - y - 1) ** 2 + (e.l.position.z - z) ** 2, r = e.l.distance;
+    const w = (e.I * e.k * 0.07) / (1 + d2 * 0.5) * Math.max(0, 1 - Math.sqrt(d2) / r);
+    tmpC.r += e.col.r * w; tmpC.g += e.col.g * w; tmpC.b += e.col.b * w; W += w;
+  }
+  if (W > 0.001) { const a = Math.min(0.8, W); tmpC.multiplyScalar(1.15 / W); out.lerp(tmpC, a); }
+  return out;
+};
 /** centra la sombra del sol en la acción del plano */
 export function shadowFocus(x, y, z, r = 25) {
   sun.target.position.set(x, y, z); sun.position.set(x + SUNDIR.x * 200, y + SUNDIR.y * 200, z + SUNDIR.z * 200);
@@ -347,6 +410,7 @@ function placeCards(actors, fxs) {
     if (Array.isArray(q.prop)) q.prop = [q.prop[0], qn(q.prop[1], 30), q.prop[2]];
     const key = JSON.stringify([a.outfit, q, !!a.side]);
     const tex = cardTex(key, cw, ch, k, (p) => (a.side ? bodySide(p, a.outfit, q) : bodyFront(p, a.outfit, q)));
+    c.mat.color.set(LIGHT.card); cardTint(a.x, a.y ?? 0, a.z, c.mat.color);
     c.mat.map = tex; c.mesh.customDepthMaterial.uniforms.map.value = tex; c.mesh.customDepthMaterial.uniforms.d.value = 0.012; c.mesh.material = c.mat;
     c.mesh.scale.set(600 * SU * s * (mirror ? -1 : 1), 1000 * SU * s, 1);
     const yb = (a.y ?? 0) - 25 * SU * s + (a.bob ?? 0);
@@ -382,6 +446,8 @@ const rtOpts = { type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpa
 const rtColor = new THREE.WebGLRenderTarget(W, H, { ...rtOpts, samples: 4 });
 const rtND = new THREE.WebGLRenderTarget(W, H, { ...rtOpts, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 const rtPost = new THREE.WebGLRenderTarget(W, H, rtOpts);
+const BW = Math.round(W / 4), BH = Math.round(H / 4);
+const rtB1 = new THREE.WebGLRenderTarget(BW, BH, rtOpts), rtB2 = new THREE.WebGLRenderTarget(BW, BH, rtOpts);
 
 const ndVert = `varying vec3 vN; varying float vD; varying vec2 vUv;
   void main(){ vec4 p = vec4(position, 1.0); vec3 nn = normal;
@@ -408,16 +474,41 @@ const qScene = new THREE.Scene(); qScene.add(quad);
 const qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const qVert = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 
+// brillo (bloom): lo más luminoso de la imagen (ampolletas, fuego, sol, ventanas) se difumina alrededor
+const brightMat = new THREE.ShaderMaterial({ uniforms: { tC: { value: rtColor.texture }, tND: { value: rtND.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, thr: { value: 1.5 } },
+  vertexShader: qVert, fragmentShader: `uniform sampler2D tC, tND; uniform vec2 px; uniform float thr; varying vec2 vUv;
+    void main(){
+      vec3 c = vec3(0.0);
+      for (int i = 0; i < 4; i++) { vec2 o = vec2(i == 0 || i == 2 ? -1.5 : 1.5, i < 2 ? -1.5 : 1.5) * px;
+        vec4 s = texture2D(tND, vUv + o); vec3 n = s.rgb * 2.0 - 1.0; if (dot(n, n) < 0.1 && s.a < 0.999) continue; // las cartas no brillan
+        vec3 x = texture2D(tC, vUv + o).rgb; float l = max(x.r, max(x.g, x.b)); c += x * max(l - thr, 0.0) / max(l, 1e-3); }
+      gl_FragColor = vec4(min(c * 0.25, vec3(30.0)), 1.0); }` });
+const blurMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: qVert,
+  fragmentShader: `uniform sampler2D t; uniform vec2 dir; varying vec2 vUv;
+    void main(){ vec3 c = texture2D(t, vUv).rgb * 0.227;
+      c += (texture2D(t, vUv + dir * 1.385).rgb + texture2D(t, vUv - dir * 1.385).rgb) * 0.316;
+      c += (texture2D(t, vUv + dir * 3.231).rgb + texture2D(t, vUv - dir * 3.231).rgb) * 0.070;
+      gl_FragColor = vec4(c, 1.0); }` });
+function bloomPass() {
+  brightMat.uniforms.thr.value = LIGHT.bloomThr ?? 1.8;
+  quad.material = brightMat; renderer.setRenderTarget(rtB1); renderer.render(qScene, qCam);
+  quad.material = blurMat;
+  for (const k of [1, 2.5, 5]) {
+    blurMat.uniforms.t.value = rtB1.texture; blurMat.uniforms.dir.value.set(k / BW, 0); renderer.setRenderTarget(rtB2); renderer.render(qScene, qCam);
+    blurMat.uniforms.t.value = rtB2.texture; blurMat.uniforms.dir.value.set(0, k / BH); renderer.setRenderTarget(rtB1); renderer.render(qScene, qCam);
+  }
+}
+
 export const post = new THREE.ShaderMaterial({
   uniforms: {
     tC: { value: rtColor.texture }, tND: { value: rtND.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, inkR: { value: 2.4 * SCALE },
     inkCol: { value: new THREE.Color("#241726") }, far: { value: FAR }, sat: { value: 1.1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
     vign: { value: 0.28 }, flash: { value: 0 }, flashCol: { value: new THREE.Color("#ffffff") }, inkOn: { value: 1 }, dbg: { value: +(Q.get("view") || 0) },
-    aoOn: { value: 0 }, aoR: { value: 0.9 }, aoStr: { value: 0.75 }, tanH: { value: 0.364 }, aspect: { value: W / H }, tone: { value: 0 }, expo: { value: 1.0 },
+    tBloom: { value: rtB1.texture }, bloomStr: { value: 0 }, aoOn: { value: 0 }, aoR: { value: 0.9 }, aoStr: { value: 0.75 }, tanH: { value: 0.364 }, aspect: { value: W / H }, tone: { value: 0 }, expo: { value: 1.0 },
   },
   vertexShader: qVert,
   fragmentShader: `
-    uniform sampler2D tC, tND; uniform vec2 px; uniform float inkR, far, sat, vign, flash, inkOn, dbg, aoOn, aoR, aoStr, tanH, aspect, tone, expo; uniform vec3 inkCol, lift, gain, flashCol;
+    uniform sampler2D tC, tND, tBloom; uniform float bloomStr; uniform vec2 px; uniform float inkR, far, sat, vign, flash, inkOn, dbg, aoOn, aoR, aoStr, tanH, aspect, tone, expo; uniform vec3 inkCol, lift, gain, flashCol;
     varying vec2 vUv;
     vec3 vpos(vec2 uv, float a){ float d = a * far; vec2 n = uv * 2.0 - 1.0; return vec3(n.x * d * tanH * aspect, n.y * d * tanH, -d); }
     float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -463,7 +554,8 @@ export const post = new THREE.ShaderMaterial({
       if (dbg > 3.5) { gl_FragColor = vec4(vec3(1.0 - ao), 1.0); return; }
       if (dbg > 2.5) { gl_FragColor = vec4(vec3(ink), 1.0); return; }
       c *= 1.0 - aoStr * ao;
-      if (tone > 0.5 && !card) c = aces(c * expo);
+      vec3 bl = bloomStr > 0.0 ? texture2D(tBloom, vUv).rgb * bloomStr : vec3(0.0);
+      if (tone > 0.5 && !card) c = aces((c + bl) * expo); else c = c + bl * 0.7;
       c = mix(c, inkCol * 0.25, ink * 0.92);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, sat);
@@ -572,6 +664,8 @@ function renderOnce(f, target) {
   const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); post.uniforms.tanH.value = tanH;
   for (const m of OUTLINES) m.uniforms.k.value = m.uniforms.px.value * 2 * tanH / 1920;
   if (st.light) Array.isArray(st.light) ? applyLight(...st.light) : applyLight(st.light);
+  updateLuces(f);
+  post.uniforms.bloomStr.value = LOOK === "suave" ? (st.bloom ?? LIGHT.bloom ?? 0) : (st.bloom ?? 0);
   const sf = st.shadow || [cam.look[0], cam.look[1], cam.look[2], 30]; shadowFocus(...sf);
   sky.position.copy(camera.position);
   root.traverse((o) => { if (o.userData.billboard) o.quaternion.copy(camera.quaternion); });
@@ -586,6 +680,7 @@ function renderOnce(f, target) {
   renderer.setClearColor(0x000000, 1);
   renderer.setRenderTarget(rtColor); renderer.clear(); renderer.render(scene, camera);
   ndPass();
+  if (post.uniforms.bloomStr.value > 0) bloomPass();
   quad.material = post; renderer.setRenderTarget(rtPost); renderer.render(qScene, qCam);
   quad.material = dof; renderer.setRenderTarget(target); renderer.render(qScene, qCam);
 }

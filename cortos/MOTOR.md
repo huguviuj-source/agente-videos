@@ -16,7 +16,9 @@ Pases: color MSAA → normales+profundidad → tinta (bordes de silueta y pliegu
 Exporta `TOTAL` (cuadros), `CUES` (`[{t: s, k: tipo, d?, g?}]`), `MUSIC` (`{bpm, stop: s, drone}`), `build()` y `frame(f)`.
 `frame` devuelve `{cam, light, actors, fx, dof, flash, shadow}`:
 - `cam`: `E.camFromKeys([{f, pos, look, fov, roll, ease: "glide"|"out"|"in"|"lin", via}], f, {kicks: [{f, amp}]})`.
-- `light`: `"day" | "golden" | "storm" | "night"` o mezcla `["day", "golden", t]`.
+- `light`: momento del día `"manana" | "mediodia" | "tarde" | "atardecer" | "noche"` (también `"day" "golden" "storm" "night"`)
+  o mezcla `["tarde", "atardecer", t]` para que la luz avance dentro del video. Cada uno trae cielo (sol, luna, estrellas),
+  color del sol y de las sombras, y cuánto se encienden las luces (`glow`). `bloom: n` en el cuadro fuerza el brillo.
 - `actors`: `{x, y, z, outfit, seed, s, side, mirror, bob, opts: {expr, mode, prop, wave, tilt, headTilt, blink, look, facing}}`.
   `y` = altura del suelo donde pisa (vereda de `K.calle`: 0.18). `side: true` = vista lateral (caminar de lado; `mirror` si va
   hacia la izquierda de la pantalla, modo "march" con `stride` ~0.6). De frente: `facing` -1..1 (gira la cara), `look` mueve los ojos.
@@ -49,4 +51,12 @@ rápidos de cámara llevan desenfoque de movimiento automático (`frame` puede f
   `new K.Flota([[geo, mat, teñible]], n)`; cada cuadro `.set(i, x, y, z, yaw, color, sx, sy, sz)` para moverlos.
 - Ciudad chilena: `K.calle`, `K.edificio`, `K.postes` (con cables), `K.bandera` (flamea con `.userData.flap(f)`), `K.kiosco`,
   `K.pare`, `K.mobiliario` (banca, basurero, árbol). Ejemplo completo con cartas estilo "rick": `cortos/_pruebas/look/story.js` (Valparaíso).
+- **Luces y cosas que brillan** (solo look suave): `E.luz(x, y, z, color, I, alcance, {flicker, siempre})` = luz puntual
+  (máx. ~10 por escena, cada una cuesta), `E.brillo(color, k, siempre, colorDia)` = material luminoso con halo (ampolletas,
+  vitrales, pantallas), `E.emisivo(mat, k)` para MeshStandardMaterial con `emissive`. Se encienden solas al atardecer y de noche;
+  los personajes cerca de una luz toman su color. `K.farol(x, z, alto, globos)`, `K.fuego(x, z, escala, brasero)`
+  (llamar `fuego.userData.anim(f)` cada cuadro). Si la historia pasa de noche, pon faroles, ventanas y algún fuego.
+- `K.edificio(x, z, w, d, h, color, {frente: "+x"|"-x"|"+z"|"-z", tiendas, balcones, seed})`: fachada con cortinas y
+  persianas variadas, cornisas; en la cara `frente`, locales con letrero (ALMACÉN, FARMACIA…), toldos a rayas y balcones.
+  De noche se encienden ventanas y vitrinas al azar. Ejemplo día→noche: `cortos/_pruebas/santiago/story.js`.
 - Cámara tipo dron: un `camFromKeys` largo que baja del plano general a la calle sin cortar, y termina en plano medio con DOF.

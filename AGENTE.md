@@ -53,7 +53,10 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      No uses `K.Monito` (personajes 3D): martin quiere mantener el dibujo plano.
    - **Personaje fijo del canal: Don Pancho** (elegido por martin). Aparece en TODOS los cortos como narrador/presentador
      (por ejemplo abre el video con el gancho y vuelve en el remate): `{ outfit: E.DON_PANCHO, seed: 4, s: 0.85 }`.
-     No le cambies la ropa ni los colores; sí sus expresiones y gestos. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan
+     No le cambies la ropa ni los colores; sí sus expresiones y gestos.
+   - **Luz según la hora de la historia** (pedido de martin): elige `light` según cuándo pasa cada escena (mañana, mediodía,
+     tarde, atardecer, noche) y, si hay faroles, velas, fuego o ventanas, que se vean encendidos (`K.farol`, `K.fuego`,
+     `E.luz`, `E.brillo`; ver MOTOR.md). Edificios con `frente` hacia la calle para que tengan locales y balcones. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan
      sin cortar del plano general al plano medio. Ejemplo del look: `cortos/_pruebas/look/story.js`. Guía: `cortos/MOTOR.md`.
      Las escenas de prueba van en `cortos/_pruebas/` (nunca en `cortos/<slug>/`, porque eso se renderiza y se publica).
    - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo de estructura y tiempos:

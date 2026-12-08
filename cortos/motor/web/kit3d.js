@@ -299,12 +299,130 @@ export function mobiliario(x, z, yaw = 0, seed = 1) {
   E.tree(x + Math.sin(yaw) * 0 - 0.0, z - 2.4, 0.75, "redondo", seed, 0.18);
   return gr;
 }
-/** edificios de ciudad con ventanas a escala real (piso = 3 m) */
-export function edificio(x, z, w, d, h, wall = "#c9b79c", yaw = 0) {
-  const m = new THREE.Mesh(E.tboxGeo(w, h, d, 3), [mate("#ffffff", edificioTex(wall)), mate("#ffffff", edificioTex(wall)), mate(shade(wall, 0.8)), mate(wall), mate("#ffffff", edificioTex(wall)), mate("#ffffff", edificioTex(wall))]);
-  m.position.set(x, h / 2, z); m.rotation.y = yaw; E.add(m);
-  const p = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.5, d + 0.3), mate(shade(wall, 0.85))); p.position.set(x, h + 0.25, z); p.rotation.y = yaw; E.add(p);
-  return m;
+/** fachada de 4 × 4 pisos-módulo (cada módulo 3 m, dos ventanas) con cortinas, persianas y alféizares variados.
+ *  Su mapa de emisión enciende ventanas al azar de noche. */
+const fachadaTex = (wall, noche) => E.ctex((noche ? "fachN" : "fach") + wall, 1024, 1024, (g, w, h) => {
+  const R = E.rng(parseInt(wall.slice(1), 16) % 997 + 3);
+  if (!noche) { g.fillStyle = wall; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { g.fillStyle = R() < 0.5 ? shade(wall, 0.96) : shade(wall, 1.04); g.fillRect(R() * w, R() * h, 3, 3); } }
+  else { g.fillStyle = "#000000"; g.fillRect(0, 0, w, h); }
+  const CORT = ["#c94f4f", "#e8d6a8", "#6f8fb8", "#d9a441", "#8a6aa8", "#f2efe6"];
+  for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) {
+    const ox = tx * 256, oy = ty * 256;
+    if (!noche) { g.fillStyle = shade(wall, 0.9); g.fillRect(ox, oy, 256, 10); g.fillStyle = shade(wall, 0.82); g.fillRect(ox, oy + 10, 256, 3); }
+    for (const x0 of [34, 146]) {
+      const x = ox + x0, y = oy + 66, ww = 76, hh = 124, k = R();
+      if (noche) {
+        if (k < 0.42) { const c = ["#ffd58a", "#ffc46b", "#ffe2b0", "#bfe0ff"][Math.floor(R() * 4)]; g.fillStyle = c; g.fillRect(x, y, ww, hh); if (R() < 0.5) { g.fillStyle = "rgba(0,0,0,0.55)"; g.fillRect(x, y, ww * (0.2 + 0.3 * R()), hh); } }
+        continue;
+      }
+      g.fillStyle = shade(wall, 1.15); g.fillRect(x - 9, y - 9, ww + 18, hh + 14);          // marco
+      g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(x - 9, y + hh + 5, ww + 18, 8);         // sombra del alféizar
+      g.fillStyle = shade(wall, 1.22); g.fillRect(x - 13, y + hh, ww + 26, 7);             // alféizar
+      const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, "#8fb2cf"); gr.addColorStop(0.45, "#3d5672"); gr.addColorStop(1, "#22344a");
+      g.fillStyle = gr; g.fillRect(x, y, ww, hh);
+      if (k < 0.3) { g.fillStyle = CORT[Math.floor(R() * CORT.length)]; const cw = ww * (0.25 + 0.2 * R()); g.fillRect(x, y, cw, hh); g.fillRect(x + ww - cw * 0.8, y, cw * 0.8, hh); }
+      else if (k < 0.5) { g.fillStyle = "#e9e4d8"; const bh = hh * (0.3 + 0.5 * R()); g.fillRect(x, y, ww, bh); g.fillStyle = "rgba(0,0,0,0.15)"; for (let yy = y + 5; yy < y + bh; yy += 7) g.fillRect(x, yy, ww, 1.5); }
+      else if (k < 0.58) { g.fillStyle = "#3f7d3a"; for (let m = 0; m < 5; m++) { g.beginPath(); g.arc(x + 10 + m * 14, y + hh - 6, 9, 0, 7); g.fill(); } }
+      g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.moveTo(x + 8, y); g.lineTo(x + 30, y); g.lineTo(x + 6, y + 50); g.lineTo(x, y + 50); g.fill(); // reflejo
+      g.fillStyle = shade(wall, 1.15); g.fillRect(x + ww / 2 - 2.5, y, 5, hh); g.fillRect(x, y + hh * 0.38, ww, 4);                     // palillaje
+    }
+  }
+}, true);
+const MATF = new Map();
+const fachadaMat = (wall) => {
+  if (MATF.has(wall)) return MATF.get(wall);
+  const map = fachadaTex(wall, false), em = fachadaTex(wall, true);
+  map.repeat.set(0.25, 0.25); em.repeat.set(0.25, 0.25);
+  const m = E.LOOK === "suave" ? E.emisivo(new THREE.MeshStandardMaterial({ map, emissive: "#ffffff", emissiveMap: em, emissiveIntensity: 0, roughness: 0.92 }), 1.7) : mate("#ffffff", map);
+  MATF.set(wall, m); return m;
+};
+const LETREROS = ["ALMACÉN", "FARMACIA", "PANADERÍA", "BAZAR", "FUENTE DE SODA", "ZAPATERÍA", "FERRETERÍA", "PELUQUERÍA", "LIBRERÍA", "EMPANADAS"];
+const LCOL = ["#c0392b", "#1f6f8b", "#2f7f4f", "#d98a1c", "#6a3d8a", "#b0472a", "#1d4f9a"];
+/** franja de locales comerciales (vitrinas, letreros) para el primer piso; n locales */
+const tiendaTex = (seed, n, noche) => E.ctex((noche ? "tiendaN" : "tienda") + seed + "_" + n, 256 * n, 256, (g, w, h) => {
+  const R = E.rng(seed * 31 + 7);
+  for (let i = 0; i < n; i++) {
+    const x = i * 256, col = LCOL[Math.floor(R() * LCOL.length)], txt = LETREROS[Math.floor(R() * LETREROS.length)];
+    if (noche) { g.fillStyle = "#000"; g.fillRect(x, 0, 256, h); if (R() < 0.8) { g.fillStyle = "#ffd690"; g.fillRect(x + 22, 92, 140, 150); g.fillStyle = "#ffe9b8"; g.fillRect(x + 20, 30, 216, 48); } continue; }
+    g.fillStyle = "#d9d2c4"; g.fillRect(x, 0, 256, h);
+    g.fillStyle = col; g.fillRect(x + 12, 26, 232, 56); g.fillStyle = "#ffffff"; g.font = `bold ${txt.length > 9 ? 26 : 34}px DejaVu Sans, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, x + 128, 55);
+    g.fillStyle = "#3b3a38"; g.fillRect(x + 16, 88, 154, 160); const gr = g.createLinearGradient(0, 92, 0, 244); gr.addColorStop(0, "#9ab4c8"); gr.addColorStop(1, "#2a3646"); g.fillStyle = gr; g.fillRect(x + 22, 92, 140, 150);
+    g.fillStyle = "rgba(255,255,255,0.2)"; g.fillRect(x + 30, 92, 18, 150);
+    g.fillStyle = "#4a3426"; g.fillRect(x + 180, 100, 58, 148); g.fillStyle = "#e0c26a"; g.fillRect(x + 226, 170, 5, 5);
+  }
+}, false);
+const toldoTex = (col) => E.ctex("toldo" + col, 128, 64, (g, w, h) => { for (let x = 0; x < w; x += 16) { g.fillStyle = (x / 16) % 2 ? "#f4efe2" : col; g.fillRect(x, 0, 16, h); } g.fillStyle = "rgba(0,0,0,0.15)"; g.fillRect(0, h - 10, w, 10); }, true);
+/** edificios de ciudad con ventanas a escala real (piso = 3 m). opts (o un número = yaw antiguo):
+ *  {frente: "+x" | "-x" | "+z" | "-z" (cara que da a la calle), tiendas: true (locales con letrero y toldo en el primer piso),
+ *   balcones: true, seed}. De noche se encienden ventanas y vitrinas solas. */
+export function edificio(x, z, w, d, h, wall = "#c9b79c", opts = {}) {
+  if (typeof opts === "number") opts = {};
+  const fr = opts.frente, yaw = { "+z": 0, "+x": Math.PI / 2, "-z": Math.PI, "-x": -Math.PI / 2 }[fr] ?? 0;
+  const wf = fr === "+x" || fr === "-x" ? d : w, df = fr === "+x" || fr === "-x" ? w : d, seed = opts.seed ?? Math.round(Math.abs(x * 13 + z * 7 + h));
+  const gr = new THREE.Group(); gr.position.set(x, 0, z); gr.rotation.y = yaw;
+  const fm = fachadaMat(wall), tm = mate(shade(wall, 0.8)), cm = mate(shade(wall, 0.86));
+  const m = new THREE.Mesh(E.tboxGeo(wf, h, df, 3), [fm, fm, tm, tm, fm, fm]); m.position.y = h / 2; gr.add(m);
+  const cor = [box(wf + 0.5, 0.45, df + 0.5, 0, h), box(wf + 0.25, 0.22, df + 0.25, 0, h - 0.6)];
+  if (h > 7) cor.push(box(wf + 0.2, 0.18, df + 0.2, 0, 3.15));
+  gr.add(new THREE.Mesh(merge(cor), cm));
+  if (fr && opts.tiendas !== false) {
+    const n = Math.max(1, Math.round(wf / 5.5)), t = tiendaTex(seed % 50, n, false), tn = tiendaTex(seed % 50, n, true);
+    const sm = E.LOOK === "suave" ? E.emisivo(new THREE.MeshStandardMaterial({ map: t, emissive: "#ffffff", emissiveMap: tn, emissiveIntensity: 0, roughness: 0.7 }), 1.6) : mate("#ffffff", t);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(wf - 0.2, 3.1), sm); pl.position.set(0, 1.55, df / 2 + 0.04); gr.add(pl);
+    const R = E.rng(seed);
+    for (let i = 0; i < n; i++) {
+      if (R() < 0.3) continue;
+      const sw = (wf - 0.2) / n, cx = -wf / 2 + 0.1 + sw * (i + 0.5) - sw * 0.14, col = LCOL[Math.floor(R() * LCOL.length)];
+      const tg = new THREE.BoxGeometry(sw * 0.62, 0.06, 1.25); tg.translate(0, 0, 0.62); tg.rotateX(0.38);
+      const to = new THREE.Mesh(tg, mate("#ffffff", toldoTex(col))); to.position.set(cx, 3.0, df / 2); gr.add(to);
+    }
+  }
+  if (fr && opts.balcones !== false && h > 8) {
+    const pisos = Math.floor(h / 3), sl = [], rl = [];
+    for (let p = 2; p < pisos; p += 2) for (let xx = -wf / 2; xx < wf / 2 - 1; xx += 3) for (const o of [0.28, 0.72]) {
+      const bx = xx + o * 3; if (Math.abs(bx) > wf / 2 - 0.7) continue;
+      sl.push(box(1.15, 0.1, 0.6, bx, p * 3 + 0.02, df / 2 + 0.3)); rl.push(box(1.15, 0.55, 0.04, bx, p * 3 + 0.12, df / 2 + 0.58));
+      for (const sx of [-0.55, 0.55]) rl.push(box(0.04, 0.55, 0.56, bx + sx, p * 3 + 0.12, df / 2 + 0.3));
+    }
+    if (sl.length) { gr.add(new THREE.Mesh(merge(sl), cm)); gr.add(new THREE.Mesh(merge(rl), mate("#2a2a2e"))); }
+  }
+  E.add(gr); return gr;
+}
+/** farol de plaza: poste negro ornamentado con 1-2 globos que se encienden solos al atardecer y de noche */
+export function farol(x, z, alto = 4.2, globos = 2, color = "#ffd08a") {
+  const gr = new THREE.Group(); gr.position.set(x, 0, z);
+  const neg = mate("#1b1d21", null, { roughness: 0.5, metalness: 0.3 });
+  const parts = [new THREE.CylinderGeometry(0.22, 0.28, 0.6, 10).translate(0, 0.3, 0), new THREE.CylinderGeometry(0.06, 0.1, alto, 10).translate(0, alto / 2, 0),
+    new THREE.TorusGeometry(0.14, 0.03, 6, 14).rotateX(Math.PI / 2).translate(0, 0.9, 0)];
+  if (globos > 1) parts.push(new THREE.BoxGeometry(1.0, 0.05, 0.05).translate(0, alto - 0.15, 0), ...[-1, 1].map((s) => new THREE.CylinderGeometry(0.03, 0.03, 0.2, 6).translate(s * 0.48, alto - 0.05, 0)));
+  gr.add(new THREE.Mesh(merge(parts), neg));
+  const bm = E.brillo(color, 7, false, "#efe9dc");
+  for (const s of globos > 1 ? [-1, 1] : [0]) {
+    const gb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), bm); gb.position.set(s * 0.48, alto + 0.17, 0); gb.userData.nd = "world"; gr.add(gb);
+    const tp = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.12, 10), neg); tp.position.set(s * 0.48, alto + 0.42, 0); gr.add(tp);
+  }
+  E.add(gr); gr.children.forEach((c) => { if (c.material === bm) c.castShadow = false; });
+  E.luz(x, alto + 0.1, z, color, 38, 15);
+  return gr;
+}
+/** fogata o brasero: llamas que se mueven, brasas que brillan y luz que parpadea (tiñe a quien esté cerca). anim(f) cada cuadro */
+export function fuego(x, z, s = 1, brasero = true, y = 0) {
+  const gr = new THREE.Group(); gr.position.set(x, y, z); gr.scale.setScalar(s);
+  if (brasero) {
+    gr.add(new THREE.Mesh(merge([new THREE.CylinderGeometry(0.42, 0.3, 0.3, 16).translate(0, 0.75, 0), ...[0, 1, 2].map((i) => new THREE.CylinderGeometry(0.03, 0.03, 0.75, 6).translate(0.3 * Math.cos(i * 2.1), 0.37, 0.3 * Math.sin(i * 2.1)))]), mate("#2b2522", null, { roughness: 0.6, metalness: 0.4 })));
+  } else for (let i = 0; i < 7; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.9, 6), mate("#5a3a22")); p.rotation.set(Math.PI / 2 - 0.25, i * 0.9, 0); p.position.set(0, 0.12, 0); gr.add(p); }
+  const by = brasero ? 0.92 : 0.15;
+  const brasas = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), E.brillo("#ff5a1e", 3.5, true)); brasas.scale.y = 0.25; brasas.position.y = by - 0.04; gr.add(brasas);
+  const llamas = [];
+  for (let i = 0; i < 8; i++) {
+    const hh = 0.45 + 0.35 * E.hash(i, 5), out = new THREE.Mesh(new THREE.ConeGeometry(0.09 + 0.04 * E.hash(i, 6), hh, 7).translate(0, hh / 2, 0), E.brillo(["#ff6a1a", "#ff8a2a", "#ffa43a"][i % 3], 3.2, true));
+    const a = i * 0.8, r = i ? 0.1 + 0.12 * E.hash(i, 7) : 0; out.position.set(r * Math.cos(a), by, r * Math.sin(a)); out.rotation.set(0.15 * Math.cos(a), 0, 0.15 * Math.sin(a)); gr.add(out); llamas.push(out);
+    if (i < 3) { const inn = new THREE.Mesh(new THREE.ConeGeometry(0.06, hh * 0.55, 7).translate(0, hh * 0.27, 0), E.brillo("#ffe7a0", 4.5, true)); inn.position.copy(out.position); inn.position.y += 0.02; gr.add(inn); llamas.push(inn); }
+  }
+  E.add(gr); llamas.forEach((l) => { l.castShadow = false; l.receiveShadow = false; }); brasas.castShadow = false;
+  E.luz(x, y + (by + 0.95) * s, z, "#ff9440", 30 * s, 12 * s, { flicker: true, siempre: true });
+  gr.userData.anim = (f) => llamas.forEach((l, i) => { const k = 0.75 + 0.35 * (0.5 + 0.5 * Math.sin(f * 0.9 + i * 1.7)) + 0.15 * E.noise1(f / 3 + i, i); l.scale.set(1 - 0.15 * Math.sin(f * 1.3 + i), k, 1 - 0.15 * Math.cos(f * 1.1 + i)); l.rotation.z = 0.15 * E.noise1(f / 4, i + 9); });
+  return gr;
 }
 /** calle recta a lo largo de z: asfalto con líneas, veredas y soleras. Devuelve {x0, x1} de las veredas */
 export function calle(x, z, len, ancho = 9, vereda = 3.2) {
