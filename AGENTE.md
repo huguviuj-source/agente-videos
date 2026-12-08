@@ -9,7 +9,10 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
   cámaras que se deslizan, música y efectos al 50 % de la voz). El kit de esa skill NO viene en su carpeta:
   el motor está en `cortos/motor/` (ver `cortos/MOTOR.md`). Usa la skill como guía de guion y planos.
 - Tema: **siempre de Chile** (historia, curiosidades, leyendas chilenas). Lista en `cortos/TEMAS.md`.
-- Voz: IA chilena (edge-tts `es-CL-LorenzoNeural`), la genera GitHub Actions.
+- Voz: **ElevenLabs, "Rodrigo - Spanish Entertainment Host"** (`Ol36Ik3IUXEnXKMyM7Sr`), Multilingual v2, velocidad 1.2,
+  estabilidad 0.45, similitud 0.75, estilo 0, speaker boost. La genera GitHub Actions con el secreto `ELEVENLABS_API_KEY`
+  (`cortos/motor/voz.py`, devuelve tiempos por palabra). Si `words.json` no dice `"motor": "elevenlabs"`, la voz está
+  pendiente: NO renderices ni publiques ese corto y avisa en el resumen (falta la clave o créditos).
 
 ## Pasos de cada día
 1. **Publicar el último corto terminado**
@@ -25,8 +28,9 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
 2. **Hacer el corto siguiente**
    - Toma el primer tema pendiente de `cortos/TEMAS.md`. Verifica los hechos con búsqueda web. Si es leyenda, dilo ("cuenta la leyenda").
    - Crea `cortos/<slug>/guion.txt` (30–45 s ≈ 85–120 palabras; gancho en la primera frase, remate irónico al final;
-     números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion` con hashtags, `voz`, `velocidad`).
-   - Push. GitHub Actions ("Voz de cortos") genera `voice.mp3` y `words.json` en ~1 min. Haz `git pull` hasta que estén.
+     números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion` con hashtags, `"motor": "elevenlabs"`).
+   - Push. GitHub Actions ("Voz de cortos") genera `voice.mp3` y `words.json` con ElevenLabs en ~1 min. Haz `git pull` hasta que estén.
+     Cada corto de ~40 s gasta ~650 créditos de ElevenLabs; mantén el guion en 85–110 palabras.
    - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo:
      un plano por frase, cada reacción 0–3 cuadros antes de su palabra (tiempos en `words.json`, cuadro = t × 30),
      `TOTAL` = duración de la voz × 30 redondeado, `CUES` de efectos y `MUSIC.stop` en la frase del remate.

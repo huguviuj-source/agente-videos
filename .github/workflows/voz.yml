@@ -17,11 +17,16 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install edge-tts==7.4.2
       - name: Generar voces que falten o cuyo guion cambió
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           set -e
+          if [ -z "$ELEVENLABS_API_KEY" ]; then echo "::warning::Falta el secreto ELEVENLABS_API_KEY: solo se generan voces con motor edge."; fi
           for d in cortos/*/; do
             d=${d%/}; [ -f "$d/guion.txt" ] || continue
             h=$(cat "$d/guion.txt" "$d/meta.json" 2>/dev/null | sha1sum | cut -c1-12)
+            motor=$(python3 -c "import json,sys; print(json.load(open('$d/meta.json')).get('motor','elevenlabs'))" 2>/dev/null || echo elevenlabs)
+            if [ "$motor" = "elevenlabs" ] && [ -z "$ELEVENLABS_API_KEY" ]; then echo "omito $d (sin clave)"; continue; fi
             if [ ! -f "$d/voice.mp3" ] || [ "$(cat $d/.voz_hash 2>/dev/null)" != "$h" ]; then
               python cortos/motor/voz.py "$d"; echo "$h" > "$d/.voz_hash"
             fi
