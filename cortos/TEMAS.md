@@ -22,3 +22,13 @@ verificados con búsqueda web, y ordénalos de mayor a menor.
 - [ ] **19** El terremoto de 2010 que acortó el día (estimación de la NASA) — bajo el mínimo
 - [ ] **19** El desierto florido: el desierto más seco del mundo que florece — bajo el mínimo
 - [ ] **15** Las iglesias de Chiloé armadas con tarugos de madera en vez de clavos — bajo el mínimo
+
+## Leyendas y festividades (pedido de martin; mismo puntaje, verificar al hacerlo)
+- [ ] **25** La Pincoya: la sirena de Chiloé que, según baile mirando al mar o a la tierra, trae o se lleva los peces (leyenda)
+- [ ] **24** El Cuero: el monstruo de los lagos del sur con forma de cuero de vaca (leyenda)
+- [ ] **24** ¿Por qué el 18 se celebra el 18? La Primera Junta de 1810 y por qué Chile tiene "Fiestas Patrias" y no un solo día
+- [ ] **23** La Añañuca: la flor roja del norte que nace de un amor trágico (leyenda)
+- [ ] **23** El Calafate: "quien come calafate, vuelve a la Patagonia" (leyenda tehuelche)
+- [ ] **22** ¿Por qué el 21 de mayo? El combate naval de Iquique contado desde el Huáscar
+- [ ] **22** We Tripantu: el año nuevo mapuche en la noche más larga del año (solsticio de invierno)
+- [ ] **22** La Tirana: la fiesta del norte con diablos danzantes y su leyenda de la princesa guerrera
