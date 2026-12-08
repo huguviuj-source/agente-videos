@@ -1,0 +1,29 @@
+{
+ "motor": "elevenlabs",
+ "fuente": "conector",
+ "voz": "Ol36Ik3IUXEnXKMyM7Sr",
+ "model": "eleven_multilingual_v2",
+ "duracion": 1.02,
+ "words": [
+  {
+   "w": "Hola",
+   "t": 0,
+   "d": 0.255
+  },
+  {
+   "w": "prueba",
+   "t": 0.302,
+   "d": 0.197
+  },
+  {
+   "w": "de",
+   "t": 0.522,
+   "d": 0.05
+  },
+  {
+   "w": "voz",
+   "t": 0.592,
+   "d": 0.43
+  }
+ ]
+}
