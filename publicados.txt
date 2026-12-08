@@ -3,3 +3,4 @@ v-corto-rinihuazo-202612080242  # voz antigua (edge), no publicar
 v-corto-rinihuazo-202612080309  # sin subtítulos, reemplazado; no publicar
 v-corto-selkirk-*  # lo programa a mano el hilo de martin para el 2026-12-09 en Metricool; el agente diario NO lo publica
 v-corto-selkirk-202612081836  # programado en Metricool para el 2026-12-09 18:00 Santiago (TikTok + YouTube, post 459751263)
+v-corto-rinihuazo-202612081604  # programado en Metricool para el 2026-12-08 18:00 Santiago (TikTok + YouTube, post 459763971)
