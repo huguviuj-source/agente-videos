@@ -315,7 +315,7 @@ function updateLuces(f) {
   const g = LIGHT.glow ?? 0;
   for (const e of LUCES) {
     const fl = e.flicker ? 0.8 + 0.13 * noise1(f / 2.3, e.seed) + 0.07 * noise1(f / 0.9, e.seed + 1) : 1;
-    e.k = (e.siempre ? 1 : g) * fl; e.l.intensity = e.I * e.k;
+    e.k = (e.siempre ? 1 : g) * fl * (e.l.userData.dim ?? 1); e.l.intensity = e.I * e.k;
   }
   for (const b of BRILLOS) { if (b.siempre) b.m.color.copy(b.base).multiplyScalar(b.k); else b.m.color.copy(b.dia).lerp(tmpC.copy(b.base).multiplyScalar(b.k), g); }
   for (const e of EMISIVOS) e.m.emissiveIntensity = e.k * g;

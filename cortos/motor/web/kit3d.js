@@ -420,7 +420,7 @@ export function fuego(x, z, s = 1, brasero = true, y = 0) {
     if (i < 3) { const inn = new THREE.Mesh(new THREE.ConeGeometry(0.06, hh * 0.55, 7).translate(0, hh * 0.27, 0), E.brillo("#ffe7a0", 4.5, true)); inn.position.copy(out.position); inn.position.y += 0.02; gr.add(inn); llamas.push(inn); }
   }
   E.add(gr); llamas.forEach((l) => { l.castShadow = false; l.receiveShadow = false; }); brasas.castShadow = false;
-  E.luz(x, y + (by + 0.95) * s, z, "#ff9440", 30 * s, 12 * s, { flicker: true, siempre: true });
+  gr.userData.luz = E.luz(x, y + (by + 0.95) * s, z, "#ff9440", 30 * s, 12 * s, { flicker: true, siempre: true }); // .userData.dim 0..1 para encenderlo
   gr.userData.anim = (f) => llamas.forEach((l, i) => { const k = 0.75 + 0.35 * (0.5 + 0.5 * Math.sin(f * 0.9 + i * 1.7)) + 0.15 * E.noise1(f / 3 + i, i); l.scale.set(1 - 0.15 * Math.sin(f * 1.3 + i), k, 1 - 0.15 * Math.cos(f * 1.1 + i)); l.rotation.z = 0.15 * E.noise1(f / 4, i + 9); });
   return gr;
 }
@@ -453,7 +453,7 @@ export function postes(x, z0, z1, paso = 14, h = 8) {
 export function bandera(x, y, z, alto = 6, ancho = 1.8) {
   const asta = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, alto, 8), mate("#e6e2da")); asta.position.set(x, y + alto / 2, z); E.add(asta);
   const g = new THREE.PlaneGeometry(ancho, ancho * 2 / 3, 16, 8), base = g.attributes.position.array.slice();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide, roughness: 0.85 })); m.position.set(x + ancho / 2, y + alto - ancho / 3, z); m.castShadow = true; E.root.add(m);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide, roughness: 0.85 })); m.position.set(x + ancho / 2, y + alto - ancho / 3, z); m.castShadow = true; E.root.add(m); m.userData.asta = asta;
   m.userData.flap = (f) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const bx = base[i * 3], k = (bx + ancho / 2) / ancho; p.setZ(i, 0.18 * k * Math.sin(f / 4 - k * 5) ); p.setY(i, base[i * 3 + 1] - 0.05 * k * k); } p.needsUpdate = true; g.computeVertexNormals(); };
   return m;
 }

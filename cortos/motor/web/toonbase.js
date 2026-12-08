@@ -498,6 +498,15 @@ const hatOn = (p     , o        , hp      , H      , cx        , hc        , lig
     p.poly(body, null, ow);
     const [bx, by] = R([[cx, yb + 1 * u]])[0];
     p.ell(bx, by, 0.45 * W, 0.05 * HH, "#1d1b22", ow, 0, 360, (a * 180) / Math.PI);
+  } else if (o.hat === "tricornio") { // sombrero de tres picos (capitán, 1700s), ribete dorado
+    const col = o.cap || "#1f1c24", gold = o.trim || "#e3b64a", yb = crown + 0.27 * HH;
+    const bot = [], top = [];
+    for (let i = 0; i <= 16; i++) { const t = i / 16, x = 2 * t - 1; bot.push([cx + 0.7 * W * x, yb - 0.24 * HH * x * x + 0.05 * HH * (1 - x * x)]); }
+    for (let i = 0; i <= 16; i++) { const t = i / 16, x = 1 - 2 * t; top.push([cx + 0.62 * W * x, yb - 0.24 * HH * x * x - 0.06 * HH - 0.4 * HH * Math.max(0, 1 - Math.abs(x) / 0.55) ** 0.6]); }
+    const body = R([...bot, ...top]);
+    p.shadedFill(body, col, mul(col, SH_FELT), light, 0.6 * W, 0.4);
+    p.stroke(R(bot), 3.2 * u, gold);
+    p.poly(body, null, ow);
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);
@@ -726,6 +735,13 @@ export const bodyFront = (p     , o        , opts           ) => {
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
+  if (o.beard) { // barba desordenada (náufrago): cubre mejillas y mentón, con mechones bajo la barbilla
+    const bpts = [], fx0 = 300 + 5 * u * facing;
+    for (let i = 0; i <= 22; i++) { const th = Math.PI * (i / 22), r = i % 2 ? 1.13 : 1.0;
+      bpts.push([fx0 - H.a * 0.99 * Math.cos(th) * (i % 2 ? 1.04 : 1), hc - 0.12 * H.b + (H.b * 1.12 * r) * Math.sin(th) ** 0.9]); }
+    for (let i = 0; i <= 10; i++) { const x = 1 - 2 * i / 10; bpts.push([fx0 + H.a * 0.97 * x, hc + 0.3 * H.b - 0.42 * H.b * x * x + (i % 2 ? 3 * u : 0)]); }
+    p.poly(bpts, o.beard, 2.4 * u);
+  }
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
@@ -857,6 +873,12 @@ export const bodySide = (p     , o        , opts          ) => {
   const hp = blobPts(hx, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
+  if (o.beard) { // barba de perfil: mandíbula y mentón hacia el frente
+    const bp = [];
+    for (let i = 0; i <= 16; i++) { const th = -0.12 + (Math.PI * 0.8) * (i / 16), r = i % 2 ? 1.12 : 1.0; bp.push([hx + H.a * Math.cos(th) * r, hc + H.b * Math.sin(th) * r]); }
+    bp.push([hx - 0.3 * H.a, hc + 0.42 * H.b], [hx + 0.25 * H.a, hc + 0.3 * H.b], [hx + 0.9 * H.a, hc + 0.02 * H.b]);
+    p.poly(bp, o.beard, 2.4 * u);
+  }
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
   faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout");

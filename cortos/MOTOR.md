@@ -60,3 +60,8 @@ rápidos de cámara llevan desenfoque de movimiento automático (`frame` puede f
   persianas variadas, cornisas; en la cara `frente`, locales con letrero (ALMACÉN, FARMACIA…), toldos a rayas y balcones.
   De noche se encienden ventanas y vitrinas al azar. Ejemplo día→noche: `cortos/_pruebas/santiago/story.js`.
 - Cámara tipo dron: un `camFromKeys` largo que baja del plano general a la calle sin cortar, y termina en plano medio con DOF.
+- **Cortes de plano:** elige el plano con el cuadro redondeado (`Math.round(f)`), porque el desenfoque de movimiento pide
+  `frame(f ± 0.5)` y, si no, en cada corte mezcla los dos planos (y en el cuadro 0 mezcla el último plano). Ver `cortos/selkirk/story.js`.
+- Más vestuario: `hat: "tricornio"` (capitán de 1700, `cap` color, `trim` ribete) y `beard: color` (barba de náufrago, de frente y de perfil).
+- `K.fuego(...).userData.luz.userData.dim = 0..1` apaga/enciende la luz del fuego (para que prenda en una palabra);
+  `K.bandera(...).userData.asta` es el asta (para esconder la bandera en escenas de otra época).
