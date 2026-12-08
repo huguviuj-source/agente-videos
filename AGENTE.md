@@ -50,7 +50,10 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
    - **Look (pedido de martin, referencia RicksClips):** usa `export const LOOK = "suave"` con personajes **dibujados planos**
      (cartas 2D en `actors`, estilo de dibujo "rick": cabeza blanca redonda, contorno negro, piernas y brazos de palo,
      ropa con `pattern` rayas/puntos/cuadros, pelo dibujado `hairStyle` lado/chasquilla; es el estilo por defecto del look suave).
-     No uses `K.Monito` (personajes 3D): martin quiere mantener el dibujo plano. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan
+     No uses `K.Monito` (personajes 3D): martin quiere mantener el dibujo plano.
+   - **Personaje fijo del canal: Don Pancho** (elegido por martin). Aparece en TODOS los cortos como narrador/presentador
+     (por ejemplo abre el video con el gancho y vuelve en el remate): `{ outfit: E.DON_PANCHO, seed: 4, s: 0.85 }`.
+     No le cambies la ropa ni los colores; sí sus expresiones y gestos. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan
      sin cortar del plano general al plano medio. Ejemplo del look: `cortos/_pruebas/look/story.js`. Guía: `cortos/MOTOR.md`.
      Las escenas de prueba van en `cortos/_pruebas/` (nunca en `cortos/<slug>/`, porque eso se renderiza y se publica).
    - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo de estructura y tiempos:

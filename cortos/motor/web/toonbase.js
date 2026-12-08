@@ -72,6 +72,8 @@ export const RIFLEMAN         = { jacket: "#357650", pants: "#3d4440", boots: IN
 export const OFFICER         = { ...RIFLEMAN, hat: "shako_tall", buttons: "#e8c45a", sash: "#c0353a", sword: true, moustache: "#4a3020", rifle: false, belt: null, build: "stout" };
 export const KID         = { jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "cap", cap: "#e2453c", build: "kid" };
 export const PARENT         = { jacket: "#7b5ac9", pants: "#3b3f52", boots: "#5a3b2a", hat: "hair", hair: "#5a3b2a" };
+/** personaje fijo del canal (elegido por martin): huaso con chupalla, chamanto rojo con banda azul y bigote. Usar seed 4. */
+export const DON_PANCHO = { jacket: "#f2ece0", hat: "chupalla", cap: "#3a2a22", poncho: "#b8322e", ponchoStripe: "#f2ece0", ponchoTrim: "#23305e", moustache: "#3a2a1e", build: "stout" };
 export const SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
 
 export const soldier = (v = 0, extra                  = {})         => {

@@ -2,9 +2,9 @@
 // desenfoque de lente y cámaras que se deslizan. Todo es función pura del número de cuadro (f).
 // Pases: color (MSAA) -> normal+profundidad -> tinta + grado de color -> desenfoque (DOF) -> pantalla.
 import * as THREE from "three";
-import { Pen, bodyFront, bodySide, INK, setStyle, STYLE } from "./toonbase.js";
+import { Pen, bodyFront, bodySide, INK, setStyle, STYLE, DON_PANCHO } from "./toonbase.js";
 
-export { THREE, Pen, bodyFront, bodySide, INK, setStyle, STYLE };
+export { THREE, Pen, bodyFront, bodySide, INK, setStyle, STYLE, DON_PANCHO };
 export const FPS = 30;
 const Q = new URLSearchParams(location.search);
 export const SCALE = parseFloat(Q.get("scale") || "1");
