@@ -1,0 +1,30 @@
+# Motor de cortos animados (`cortos/motor`)
+
+three.js r160 en Chromium (WebGL por CPU). Todo es función pura del cuadro `f` (30 fps), 1080×1920.
+Pases: color MSAA → normales+profundidad → tinta (bordes de silueta y pliegues) + grado de color → desenfoque de lente → pantalla.
+
+## Archivos
+- `web/engine.js` — motor (importar como `import * as E from "/motor/web/engine.js"`).
+- `web/toonbase.js` — personajes 2D (Pen, `bodyFront`, `bodySide`, efectos `fxPuff`, `fxBurst`, `fxCreak`, `fxRing`, `fxSplash`, `fxStars`).
+  Basado en toon.ts de mromidev/claude-animated-shorts (MIT). Añadidos: sombreros `helmet` (casco, color en `cap`) y `chupalla`,
+  `poncho` (+ `ponchoStripe`) y la herramienta `prop: ["shovel", k, conTierra]` (k 0 arriba .. 1 clavada).
+- `render.mjs <slug> <salida> <"0-99" | "5,40" | chunkI/N> [--scale 0.5]` — escribe `fNNNN.jpg` y `cues.json`.
+- `audio.py cues.json carpeta` — música (marcha) + efectos sintetizados. `mix.py` — niveles fijos. `finish.sh` — video final + QA.
+- `tools/sheet.py carpeta hoja.jpg` — hoja de contacto.
+
+## Historia (`cortos/<slug>/story.js`)
+Exporta `TOTAL` (cuadros), `CUES` (`[{t: s, k: tipo, d?, g?}]`), `MUSIC` (`{bpm, stop: s, drone}`), `build()` y `frame(f)`.
+`frame` devuelve `{cam, light, actors, fx, dof, flash, shadow}`:
+- `cam`: `E.camFromKeys([{f, pos, look, fov, roll, ease: "glide"|"out"|"in"|"lin", via}], f, {kicks: [{f, amp}]})`.
+- `light`: `"day" | "golden" | "storm" | "night"` o mezcla `["day", "golden", t]`.
+- `actors`: `{x, y, z, outfit, seed, s, opts: {expr, mode, prop, wave, tilt, headTilt, blink, look}}`.
+  Expresiones: neutral stern grin laugh whistle nervous shock relief dazed pained smile smile_closed.
+  Modos: stand stroll march sit fall. Usa `E.idle(f, seed)` y `E.blinkAt(f, seed)` para que nunca se congelen.
+- `fx`: cartas 2D `{key, cw, ch, fx: (pen) => ..., x, y, z, w, h, soft, center, flat}`.
+- `dof`: `{at: [x,y,z], cInf: px}` (8–14 en primeros planos, 0–3 en generales). `shadow`: `[x, y, z, radio]`.
+
+Mundo con `E.terrain`, `E.water`, `E.house`, `E.tree` (pino/redondo/alerce/arbusto), `E.mountain`, `E.hill`, `E.cloud`,
+`E.tbox`, `E.gable`, `E.toon(color, E.PAINT.xxx())` (grass dirt mud stone planks plaster roof shingles water bark leaves snow rock).
+
+Trampas del cuadro vertical: a 4 m con fov 40 solo caben ±0,8 m de ancho; escalona personajes en profundidad.
+No metas la cámara dentro de cerros, casas o árboles. Texto diegético en la cara +z de una caja (se lee bien desde +z).

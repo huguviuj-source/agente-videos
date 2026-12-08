@@ -1,35 +1,44 @@
-# Instrucciones del agente diario
+# Instrucciones del agente diario (cortos animados de Chile)
 
 Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
 
 ## Canal
 - Marca Metricool: `8450782` (sketchyhistory12), zona horaria `America/Santiago`.
 - Redes: TikTok + YouTube Shorts.
-- Tema: historia curiosa, oscura o absurda, contada en 30–55 segundos, en español neutro.
+- Formato: **corto animado** con la skill `cartoon-audio-short` (personajes 2D cartoon en un mundo 3D toon,
+  cámaras que se deslizan, música y efectos al 50 % de la voz). El kit de esa skill NO viene en su carpeta:
+  el motor está en `cortos/motor/` (ver `cortos/MOTOR.md`). Usa la skill como guía de guion y planos.
+- Tema: **siempre de Chile** (historia, curiosidades, leyendas chilenas). Lista en `cortos/TEMAS.md`.
+- Voz: IA chilena (edge-tts `es-CL-LorenzoNeural`), la genera GitHub Actions.
 
 ## Pasos de cada día
-1. **Publicar el video de ayer**
-   - Busca el release más reciente `v-*` que NO aparezca en `publicados.txt`.
-   - Si existe, prográmalo en Metricool (`createScheduledPost`) para hoy, a la mejor hora
-     (`getBestTimeToPostByNetwork`), o 19:00 si no hay datos. Si la hora ya pasó, al día siguiente.
-     - media: `https://github.com/huguviuj-source/agente-videos/releases/download/v-<nombre>/<nombre>.mp4`
-     - text: descripción + hashtags del `<nombre>.json` del release.
+1. **Publicar el último corto terminado**
+   - Busca el release más reciente cuyo tag empiece con `v-corto-` y que NO esté en `publicados.txt`.
+   - Comprueba que la URL del `.mp4` responde 200 (sigue redirecciones).
+   - Prográmalo en Metricool (`createScheduledPost`) para hoy a la mejor hora (`getBestTimeToPostByNetwork`),
+     o 19:00 si no hay datos; si ya pasó, mañana.
+     - media: `https://github.com/huguviuj-source/agente-videos/releases/download/<tag>/<slug>.mp4`
+     - text: `descripcion` del `<slug>.json` del release.
      - tiktokData: `{"isAigc": true, "privacyOption": "PUBLIC_TO_EVERYONE", "title": <titulo>}`
-     - youtubeData: `{"title": <titulo, máx 100 caracteres, con #shorts>, "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "EDUCATION"}`
-   - Agrega `<nombre>` a `publicados.txt` y haz commit.
-2. **Escribir el guion de mañana**
-   - Lee `temas_usados.txt` y elige un hecho histórico REAL y verificable que no esté ahí.
-     Verifica el hecho con una búsqueda web antes de escribirlo. Nada de mitos presentados como hechos.
-   - Crea `guiones/AAAA-MM-DD-slug.json` (fecha de mañana) con 6–8 escenas:
-     - Escena 1 = gancho en menos de 3 segundos (pregunta o dato impactante).
-     - Cada escena 1–2 frases cortas, `imagen` = búsqueda en inglés para Wikimedia Commons
-       (nombre del personaje, cuadro, lugar o grabado de la época).
-     - Última escena: cierre + "Síguenos para más historia".
-   - Agrega el tema a `temas_usados.txt`, haz commit y push a `main`.
-   - El push dispara GitHub Actions, que genera el video y lo sube como release.
-3. Revisa que la última ejecución de Actions haya terminado bien. Si falló, anótalo en el resumen.
+     - youtubeData: `{"title": <titulo, máx 100 caracteres>, "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "EDUCATION"}`
+   - Agrega el tag a `publicados.txt`, commit y push.
+2. **Hacer el corto siguiente**
+   - Toma el primer tema pendiente de `cortos/TEMAS.md`. Verifica los hechos con búsqueda web. Si es leyenda, dilo ("cuenta la leyenda").
+   - Crea `cortos/<slug>/guion.txt` (30–45 s ≈ 85–120 palabras; gancho en la primera frase, remate irónico al final;
+     números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion` con hashtags, `voz`, `velocidad`).
+   - Push. GitHub Actions ("Voz de cortos") genera `voice.mp3` y `words.json` en ~1 min. Haz `git pull` hasta que estén.
+   - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo:
+     un plano por frase, cada reacción 0–3 cuadros antes de su palabra (tiempos en `words.json`, cuadro = t × 30),
+     `TOTAL` = duración de la voz × 30 redondeado, `CUES` de efectos y `MUSIC.stop` en la frase del remate.
+   - Revisa el look: `cd cortos/motor && npm install && node render.mjs <slug> /tmp/st "<cuadros>" --scale 0.5`
+     y `python3 tools/sheet.py /tmp/st /tmp/hoja.jpg`. Mira la hoja y corrige encuadres (cámara dentro de cerros o casas,
+     personajes fuera del cuadro vertical, texto espejado).
+   - Push de `story.js`: GitHub Actions ("Render corto animado") renderiza en paralelo y publica el release `v-corto-<slug>-<fecha>` (~15 min).
+   - Marca el tema como hecho en `cortos/TEMAS.md`.
+3. Revisa que la última ejecución de "Render corto animado" haya terminado bien; si falló, revisa el log y corrige.
 
 ## Reglas
-- Nunca publicar algo que no tenga release (video ya generado).
+- Nunca publicar algo que no tenga release.
 - Siempre marcar contenido IA (TikTok `isAigc`, YouTube `isAiGeneratedContent`).
-- Nada de temas que promuevan odio, violencia gráfica o desinformación.
+- Historias originales; nada de personas vivas con nombre, marcas, violencia gráfica ni política.
+- Usa solo la API REST de GitHub (`gh api`). Para bajar assets: `repos/{owner}/{repo}/releases/assets/{id}` con `Accept: application/octet-stream`.
