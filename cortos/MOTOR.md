@@ -28,3 +28,18 @@ Mundo con `E.terrain`, `E.water`, `E.house`, `E.tree` (pino/redondo/alerce/arbus
 
 Trampas del cuadro vertical: a 4 m con fov 40 solo caben ±0,8 m de ancho; escalona personajes en profundidad.
 No metas la cámara dentro de cerros, casas o árboles. Texto diegético en la cara +z de una caja (se lee bien desde +z).
+
+## Look "suave" (más 3D) y kit 3D (`web/kit3d.js`)
+En la historia: `export const LOOK = "suave"` (y opcional `EXPO`, exposición, ~1.35). Cambia el mundo a materiales mate con
+luz suave, oclusión ambiental y tono fílmico; la tinta queda solo en los contornos de los personajes 3D. Los movimientos
+rápidos de cámara llevan desenfoque de movimiento automático (`frame` puede forzar `blur: n` submuestras).
+`import * as K from "/motor/web/kit3d.js"`:
+- `new K.Monito(vestuario, seed, escala)` → personaje con cuerpo 3D y cara dibujada (mismas expresiones de toonbase).
+  Cada cuadro: `m.pose(f, {x, z, y, yaw | face: [x, z], lean, twist, head: {yaw, pitch, roll}, expr, look, blink,
+  armL/armR: "hang" "hip" "wave" "up" "point" "hold" "cross" "wheel" "shrug" "fist" | [x, y, z], walk: {phase, stride}, sit: altura})`.
+  Sombreros: helmet cap chupalla kepi hair beanie. `vest`, `poncho` (+`ponchoStripe`), `moustache`. `m.hold("pala" | "bandera")`.
+- Relleno barato con instancias: `K.autos(n, "auto" | "colectivo" | "micro" | "camioneta")`, `K.casasValpo(n)` (cerros de colores),
+  `new K.Flota([[geo, mat, teñible]], n)`; cada cuadro `.set(i, x, y, z, yaw, color, sx, sy, sz)` para moverlos.
+- Ciudad chilena: `K.calle`, `K.edificio`, `K.postes` (con cables), `K.bandera` (flamea con `.userData.flap(f)`), `K.kiosco`,
+  `K.pare`, `K.mobiliario` (banca, basurero, árbol). Ejemplo completo: `cortos/_pruebas/look/story.js` (Valparaíso).
+- Cámara tipo dron: un `camFromKeys` largo que baja del plano general a la calle sin cortar, y termina en plano medio con DOF.

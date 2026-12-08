@@ -147,7 +147,7 @@ scene.fog = new THREE.Fog(0xcfe3f0, 60, 900);
 
 /** añade una malla con sombras */
 export function add(obj, parent = root, { cast = true, receive = true } = {}) {
-  obj.traverse((o) => { if (o.isMesh) { o.castShadow = cast; o.receiveShadow = receive; } });
+  obj.traverse((o) => { if (o.isMesh) { const skip = o.userData.nd === "outline" || o.userData.nd === "hide"; o.castShadow = cast && !skip; o.receiveShadow = receive && !skip; } });
   parent.add(obj); return obj;
 }
 /** caja con UV a escala del mundo (texel constante): tile = metros por repetición */
@@ -365,7 +365,12 @@ const rtColor = new THREE.WebGLRenderTarget(W, H, { ...rtOpts, samples: 4 });
 const rtND = new THREE.WebGLRenderTarget(W, H, { ...rtOpts, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 const rtPost = new THREE.WebGLRenderTarget(W, H, rtOpts);
 
-const ndVert = "varying vec3 vN; varying float vD; varying vec2 vUv; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vD = -mv.z; vUv = uv; gl_Position = projectionMatrix * mv; }";
+const ndVert = `varying vec3 vN; varying float vD; varying vec2 vUv;
+  void main(){ vec4 p = vec4(position, 1.0); vec3 nn = normal;
+  #ifdef USE_INSTANCING
+    p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn;
+  #endif
+    vec4 mv = modelViewMatrix * p; vN = normalize(normalMatrix * nn); vD = -mv.z; vUv = uv; gl_Position = projectionMatrix * mv; }`;
 const ndWorld = new THREE.ShaderMaterial({ vertexShader: ndVert, fragmentShader: `uniform float far; varying vec3 vN; varying float vD; void main(){ gl_FragColor = vec4(normalize(vN) * 0.5 + 0.5, vD / far); }`, uniforms: { far: { value: FAR } }, side: THREE.DoubleSide });
 const ndWater = new THREE.ShaderMaterial({ vertexShader: ndVert, fragmentShader: `uniform float far; uniform vec3 up; varying float vD; void main(){ gl_FragColor = vec4(up * 0.5 + 0.5, vD / far); }`, uniforms: { far: { value: FAR }, up: { value: new THREE.Vector3() } } });
 const ndCard = new THREE.ShaderMaterial({ vertexShader: ndVert, fragmentShader: `uniform float far; uniform sampler2D map; varying float vD; varying vec2 vUv; void main(){ if (texture2D(map, vUv).a < 0.5) discard; gl_FragColor = vec4(0.5, 0.5, 0.5, vD / far); }`, uniforms: { far: { value: FAR }, map: { value: null } }, side: THREE.DoubleSide });
