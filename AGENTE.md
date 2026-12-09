@@ -58,7 +58,7 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      (cartas 2D en `actors`, estilo de dibujo "rick": cabeza blanca redonda, contorno negro, piernas y brazos de palo,
      ropa con `pattern` rayas/puntos/cuadros, pelo dibujado `hairStyle` lado/chasquilla; es el estilo por defecto del look suave).
      No uses `K.Monito` (personajes 3D): martin quiere mantener el dibujo plano.
-   - **Cada oficio con su ropa** (regla de martin, 2026-12-09): si el guion menciona a alguien por su oficio (arqueólogo, minero, soldado, marinero, médico, pescador, huaso, carabinero, cura...), su carta lleva la vestimenta reconocible de ese oficio (sombrero, casco, uniforme, delantal, bata, herramientas en la mano). Si toonbase no tiene la prenda, se dibuja.
+   - **Cada oficio con su ropa** (regla de martin, 2026-12-09): si el guion menciona a alguien por su oficio (arqueólogo, minero, soldado, marinero, médico, pescador, huaso, carabinero, cura...), su carta lleva la vestimenta reconocible de ese oficio (sombrero, casco, uniforme, delantal, bata, herramientas en la mano). La ropa va con detalle (costuras, bolsillos, insignias, cinturón, botas, texturas y accesorios del oficio), no una polera lisa de otro color. Si toonbase no tiene la prenda, se dibuja con ese nivel de detalle.
    - **Personaje fijo del canal: Don Pancho** (elegido por martin). Aparece en TODOS los cortos como narrador/presentador
      (por ejemplo abre el video con el gancho y vuelve en el remate): `{ outfit: E.DON_PANCHO, seed: 4, s: 0.85 }`.
      No le cambies la ropa ni los colores; sí sus expresiones y gestos.
