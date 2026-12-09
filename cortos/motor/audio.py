@@ -17,6 +17,7 @@ rng = np.random.default_rng(7)
 def t_(d): return np.arange(int(d * SR)) / SR
 def env(n, a, r, curve=3.0):
     e = np.ones(n); ai = int(a * SR); ri = int(r * SR)
+    if ai + ri > n: k = n / max(1, ai + ri); ai = int(ai * k); ri = n - ai  # efectos cortos: ataque y caída caben en la duración
     if ai: e[:ai] = np.linspace(0, 1, ai) ** 1.5
     if ri: e[-ri:] *= np.linspace(1, 0, ri) ** curve
     return e
