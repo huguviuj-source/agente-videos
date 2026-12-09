@@ -41,7 +41,7 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      cada 6–8 s, remate irónico al final que empalme con la primera frase para el bucle; números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion`, `"motor": "elevenlabs"`).
      - `titulo`: corto y con gancho, máx ~60 caracteres, termina en `#shorts`.
      - `descripcion` (regla de martin): SIEMPRE una sola frase corta (máx ~90 caracteres, con un emoji) seguida de
-       6–8 hashtags: `#chile #historiadechile` + 3–4 del tema + `#curiosidades #shorts` (o `#leyendas` si es leyenda).
+       6–8 hashtags: `#chile #historiadechile` + 3–4 del tema + `#curiosidades #shorts #parati` (o `#leyendas` si es leyenda). **Siempre `#parati`** (pedido de martin 2026-12-09).
    - **Voz (con el conector de ElevenLabs, el camino normal):**
      1. `creative_generate_speech` con el texto de `guion.txt`, `model_id: eleven_multilingual_v2`,
         `voice_id: Ol36Ik3IUXEnXKMyM7Sr`, `generations_count: 1`. Antes revisa créditos con `account_get_usage`
