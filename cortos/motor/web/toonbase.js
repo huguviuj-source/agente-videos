@@ -616,6 +616,9 @@ export const bodyFront = (p     , o        , opts           ) => {
     } else if (wave !== undefined) {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.1 * T.a + 10 * u + 3 * u * wave, S[1] - 0.22 * HH], [tcx + 1.18 * T.a + 16 * u + 12 * u * wave, S[1] - 0.6 * HH]], front: false });
+    } else if (prop === "copa" || prop === "colt") { // brazo en alto para brindar
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.2 * T.a + 12 * u, S[1] + 0.1 * HH], [tcx + 1.1 * T.a + 14 * u, S[1] - 0.32 * HH]], front: true });
     } else if (prop === "icecream") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
@@ -713,6 +716,19 @@ export const bodyFront = (p     , o        , opts           ) => {
       p.band(Rh([[hx - 7 * u, hy - 16 * u], [hx + 7 * u, hy - 16 * u]]), "#9a6a3e", 4 * u, 1.4 * u, "round");
       p.poly(Rh([[hx - 13 * u, hy + 88 * u], [hx + 13 * u, hy + 88 * u], [hx + 12 * u, hy + 112 * u], [hx, hy + 124 * u], [hx - 12 * u, hy + 112 * u]]), "#8b939b", 2.2 * u);
       if (prop[2]) p.ell(...Rh([[hx, hy + 96 * u]])[0], 16 * u, 9 * u, "#6b4a2e", 2 * u);
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "copa") { // vaso de cola de mono (café con leche), en alto para brindar
+      p.poly([[hx - 13 * u, hy - 46 * u], [hx + 13 * u, hy - 46 * u], [hx + 10 * u, hy + 4 * u], [hx - 10 * u, hy + 4 * u]], "#eef4f6", 2.2 * u);
+      p.poly([[hx - 12 * u, hy - 34 * u], [hx + 12 * u, hy - 34 * u], [hx + 10 * u, hy + 2 * u], [hx - 10 * u, hy + 2 * u]], "#b98a5c", 0);
+      p.ell(hx, hy - 34 * u, 12 * u, 3.2 * u, "#d8b48a", 1.2 * u);
+      p.stroke([[hx - 6 * u, hy - 40 * u], [hx - 5 * u, hy - 4 * u]], 2.2 * u, "rgba(255,255,255,0.8)");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "colt") { // revólver Colt en alto, cañón hacia arriba
+      p.band([[hx + 2 * u, hy - 30 * u], [hx + 2 * u, hy - 74 * u]], "#6f7780", 6 * u, 1.6 * u, "round");
+      p.poly([[hx - 9 * u, hy - 38 * u], [hx + 13 * u, hy - 38 * u], [hx + 13 * u, hy - 14 * u], [hx - 9 * u, hy - 14 * u]], "#8a929a", 2 * u);
+      p.stroke([[hx - 9 * u, hy - 30 * u], [hx + 13 * u, hy - 30 * u]], 1.4 * u); p.stroke([[hx - 9 * u, hy - 22 * u], [hx + 13 * u, hy - 22 * u]], 1.4 * u);
+      p.poly([[hx - 9 * u, hy - 14 * u], [hx + 6 * u, hy - 14 * u], [hx + 10 * u, hy + 16 * u], [hx - 4 * u, hy + 18 * u]], "#8a5a34", 2 * u);
+      p.ell(hx + 16 * u, hy - 8 * u, 6 * u, 7 * u, "#6f7780", 1.6 * u, 90, 270);
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop)) {
       const ang = rad(-70 + 105 * clamp(prop[1], 0, 1));
