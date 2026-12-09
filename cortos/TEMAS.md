@@ -16,9 +16,9 @@ van primero. Mínimo para hacerse: 30.
 - [x] Alejandro Selkirk, el verdadero Robinson Crusoe — `selkirk` (programado 2026-12-09)
 - [x] Los moai que "caminaron" en Rapa Nui — `moai`
 - [x] "Estamos bien en el refugio los 33" (lo hizo martin)
+- [x] ¿Por qué en Chile tiembla tanto? — `temblores` (hecho a pedido de martin el 2026-12-09)
 
 ## Pendientes, en orden (total = entretención + interés)
-- [ ] **44** (26+18) ¿Por qué en Chile tiembla tanto? (las placas de Nazca y Sudamericana; sin repetir el Riñihuazo)
 - [ ] **43** (27+16) El caso del cabo de Putre (1977): desapareció 15 minutos y volvió con barba de varios días (relato, sin nombre; "según contaron")
 - [ ] **42** (23+19) 📅 antes del 24 de diciembre: ¿De dónde salió la cola de mono? (la historia más famosa y lo que se sabe)
 - [ ] **41** (29+12) Mocha Dick: la ballena blanca de la isla Mocha que inspiró *Moby Dick* ("según contaban los balleneros")
