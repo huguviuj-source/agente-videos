@@ -82,6 +82,8 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
    - Push de `story.js`: GitHub Actions ("Render corto animado") renderiza en paralelo y publica el release `v-corto-<slug>-<fecha>` (~15 min).
    - Marca el tema como hecho en `cortos/TEMAS.md`.
 3. Revisa que la última ejecución de "Render corto animado" haya terminado bien; si falló, revisa el log y corrige.
+   Si fallaron solo el sonido o el video final (job "terminar") y los cuadros salieron bien, no renderices de nuevo: corrige y sube
+   `cortos/<slug>/terminar.txt` con el id de esa ejecución; "Terminar corto (reusar cuadros)" arma el video y el release (los cuadros duran 3 días).
 
 ## Reglas
 - Nunca publicar algo que no tenga release.
