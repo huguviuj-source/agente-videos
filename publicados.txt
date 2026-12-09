@@ -6,3 +6,4 @@ v-corto-selkirk-202612081836  # programado en Metricool para el 2026-12-09 18:00
 v-corto-rinihuazo-202612081604  # programado en Metricool para el 2026-12-08 18:00 Santiago (TikTok + YouTube, post 459763971)
 v-corto-moai-202612081918  # primera versión, reemplazada por la de retención (RETENCION.md); no publicar
 v-corto-temblores-202612091744  # programado en Metricool para el 2026-12-10 18:00 Santiago (TikTok + YouTube, post 461240939)
+v-corto-moai-202612081958  # programado en Metricool para el 2026-12-11 18:00 Santiago (TikTok + YouTube, post 461318145)
