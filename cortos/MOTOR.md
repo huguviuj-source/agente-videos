@@ -65,3 +65,22 @@ rápidos de cámara llevan desenfoque de movimiento automático (`frame` puede f
 - Más vestuario: `hat: "tricornio"` (capitán de 1700, `cap` color, `trim` ribete) y `beard: color` (barba de náufrago, de frente y de perfil).
 - `K.fuego(...).userData.luz.userData.dim = 0..1` apaga/enciende la luz del fuego (para que prenda en una palabra);
   `K.bandera(...).userData.asta` es el asta (para esconder la bandera en escenas de otra época).
+
+## Suelos y objetos con detalle (`web/suelos.js`, pedido de martin 2026-12-09, referencia RicksClips)
+`import * as S from "/motor/web/suelos.js"` (solo look suave). Todo con texturas procedurales con relieve y miles de
+instancias; el pasto y las hojas se mecen solos con el viento (no hay que animar nada). Prueba con los 6 escenarios:
+`cortos/_pruebas/suelos/story.js`. Parches: `x, z` = centro, `w` a lo largo de x, `d` a lo largo de z.
+- **Suelos:** `S.pasto(x, z, w, d, {alto 0.32 | 0.12 césped, densidad 22, foco: [x, z, r], flores, piedras, color})`
+  (usa `foco` en parches grandes: tupido solo cerca de la acción), `S.tierra(..., {color, huellas, matas})`,
+  `S.adoquines(...)`, `S.arena(..., {orilla: "+z" | "-z", dunas})`, `S.vereda(..., {y: 0.16, baldosa})` (solera hacia +z),
+  `S.asfalto(..., {linea, alcantarilla})`, `S.tablas(..., {y, pilotes})` (muelle/terraza), `S.pedregal(...)`.
+- **Caminos:** `S.camino(x, z, largo, ancho 7, {centro: "doble" | false})` carretera a lo largo de x con bermas de grava,
+  líneas blancas y pasto en el borde. `S.via(x, z, largo, {y, trocha 1.676})` vía de tren con balasto, durmientes y rieles.
+- **Paredes:** `S.paredRoca(x, z, w, h, {color, estratos: [colores], yaw, prof})` mina, quebrada o cañón (con `estratos`
+  = franjas como los cerros del norte); mira a +z, `yaw: Math.PI` para la pared del frente.
+- **Objetos:** `S.arbol(x, z, escala, seed, {alto, copa, hojas, color})` (tronco con raíces y corteza, ramas y cientos de
+  hojas), `S.arbusto`, `S.rocas([[x, z, r], ...], seed, musgo, color)`, `S.roca`, `S.cerco(x0, z0, x1, z1, {tipo: "alambre"})`
+  (alambre de púas de campo) o de tablas, `S.barril(x, z, s, yaw, y)`, `S.caja(x, z, s, yaw, y, color, "DINAMITA")` (letras
+  estampadas), `S.tronco`, `S.charco`, `S.linterna(x, y, z, {s, siempre})` (farol a parafina que brilla y alumbra).
+- `E.tree(..., "redondo" | "arbusto")` en el look suave ya usa estas versiones con hojas (lo registra kit3d).
+- Costo: un parche de pasto de 40×14 m con `foco` + un árbol grande renderiza a ~3 s/cuadro a escala 0.75.

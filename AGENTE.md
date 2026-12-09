@@ -65,6 +65,11 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      algo cambia cada 2–4 s (10–14 planos o golpes en 30 s), caras fuera de la franja central de los subtítulos, y
      **estructuras y objetos con detalle en todos los videos** (nada de cajas lisas: ventanas, molduras, tablas, tejas,
      letreros, plantas, vida al fondo).
+   - **Suelos y objetos con calidad tipo RicksClips** (pedido de martin 2026-12-09): todo suelo que la cámara vea de cerca
+     se hace con `cortos/motor/web/suelos.js` (`S.pasto` tupido que se mece, `S.camino`, `S.via`, `S.tierra`, `S.arena`,
+     `S.adoquines`, `S.vereda`, `S.tablas`, `S.pedregal`) y los objetos con `S.arbol` (cientos de hojas), `S.rocas`,
+     `S.cerco` (alambre o tablas), `S.paredRoca` (minas, quebradas, cañones con estratos), `S.caja` con letras, `S.barril`,
+     `S.linterna`. Nunca un plano liso de color bajo los personajes. Ver MOTOR.md y el ejemplo `cortos/_pruebas/suelos/story.js`.
    - **Luz según la hora de la historia** (pedido de martin): elige `light` según cuándo pasa cada escena (mañana, mediodía,
      tarde, atardecer, noche) y, si hay faroles, velas, fuego o ventanas, que se vean encendidos (`K.farol`, `K.fuego`,
      `E.luz`, `E.brillo`; ver MOTOR.md). Edificios con `frente` hacia la calle para que tengan locales y balcones. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan

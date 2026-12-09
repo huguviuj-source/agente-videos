@@ -1,6 +1,7 @@
 // Kit 3D: personajes con cuerpo 3D (cara dibujada) y objetos chilenos para llenar escenas.
 // Pensado para LOOK "suave" (luz suave + oclusión ambiental), funciona también en "toon".
 import * as E from "./engine.js";
+import "./suelos.js"; // registra árboles/arbustos con hojas para E.tree en el look suave
 import { faceFront, SKIN, INK } from "./toonbase.js";
 const { THREE, Pen } = E;
 const V3 = THREE.Vector3, UP = new V3(0, 1, 0);

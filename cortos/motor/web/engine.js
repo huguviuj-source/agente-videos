@@ -183,7 +183,10 @@ export function mountain(x, z, r, h, rockMat, snow = 0.32, seed = 1) {
   return add(gr, root, { cast: false });
 }
 /** árboles: "pino" (conos), "redondo" (copa esférica), "alerce" (alto y angosto), "arbusto" */
+/** versiones con más detalle que registran otros módulos (suelos.js: árbol frondoso y arbusto con hojas en el look suave) */
+export const MEJORAS = {};
 export function tree(x, z, s = 1, kind = "pino", seed = 1, y = 0) {
+  if (LOOK === "suave" && MEJORAS.tree) { const r = MEJORAS.tree(x, z, s, kind, seed, y); if (r) return r; }
   const gr = new THREE.Group(); gr.position.set(x, y, z); gr.rotation.y = hash(seed, 2) * 6; gr.scale.setScalar(s * (0.85 + 0.3 * hash(seed, 5)));
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 2, 6), toon("#ffffff", PAINT.bark())); trunk.position.y = 1; gr.add(trunk);
   const green = ["#3f7d3a", "#4b8a3c", "#356b37", "#5a9440"][Math.floor(hash(seed, 9) * 4)], lm = toon("#ffffff", PAINT.leaves(green));
@@ -462,6 +465,7 @@ const cardNdMats = new Map();
 const ndOutline = new THREE.ShaderMaterial({ vertexShader: olVert, fragmentShader: "uniform float far; varying float vD; void main(){ gl_FragColor = vec4(0.5, 0.5, 1.0, vD / far); }",
   uniforms: { k: { value: 0 }, maxD: { value: 40 }, far: { value: FAR } }, side: THREE.BackSide });
 const ndFor = (o) => {
+  if (o.userData.ndMat) return o.userData.ndMat; // material propio para el pase normal/profundidad (p. ej. pasto que se mece)
   const t = o.userData.nd;
   if (t === "outline") { let m = ndOutlineMats.get(o.material); if (!m) { m = ndOutline.clone(); m.uniforms.k = o.material.uniforms.k; m.uniforms.maxD = o.material.uniforms.maxD; ndOutlineMats.set(o.material, m); } return m; }
   if (t === "card") { const map = o.material.map; let m = cardNdMats.get(map); if (!m) { m = ndCard.clone(); m.uniforms.map.value = map; cardNdMats.set(map, m); } return m; }
@@ -654,8 +658,11 @@ export function renderFrame(f) {
   plainCopy.uniforms.t.value = rtAcc.texture; quad.material = plainCopy; renderer.setRenderTarget(null); renderer.render(qScene, qCam);
   gc(); return true;
 }
+/** funciones que se llaman en cada (sub)cuadro antes de dibujar, p. ej. el viento de suelos.js */
+export const TICKS = [];
 function renderOnce(f, target) {
   FRAME = Math.round(f); resetCardNd();
+  for (const fn of TICKS) fn(f);
   const st = STORY.frame(f, ctx) || {};
   const cam = st.cam;
   camera.position.set(...cam.pos); camera.fov = cam.fov ?? 40; camera.up.set(0, 1, 0); camera.lookAt(...cam.look);
