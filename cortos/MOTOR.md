@@ -82,5 +82,10 @@ instancias; el pasto y las hojas se mecen solos con el viento (no hay que animar
   hojas), `S.arbusto`, `S.rocas([[x, z, r], ...], seed, musgo, color)`, `S.roca`, `S.cerco(x0, z0, x1, z1, {tipo: "alambre"})`
   (alambre de púas de campo) o de tablas, `S.barril(x, z, s, yaw, y)`, `S.caja(x, z, s, yaw, y, color, "DINAMITA")` (letras
   estampadas), `S.tronco`, `S.charco`, `S.linterna(x, y, z, {s, siempre})` (farol a parafina que brilla y alumbra).
-- `E.tree(..., "redondo" | "arbusto")` en el look suave ya usa estas versiones con hojas (lo registra kit3d).
+- `E.tree(..., "redondo" | "arbusto")` y `E.house(...)` en el look suave ya usan las versiones con detalle (lo registra kit3d):
+  `S.casa(x, z, w, d, h, muro, techo, yaw, y, seed, {tipo: "tablas" | "estuco", chimenea})` = casa de pueblo con tablas
+  traslapadas o estuco, zócalo, esquineros, ventanas con marco y postigos, jardineras, puerta con peldaño y farolito, alero,
+  cumbrera, canaleta y chimenea; de noche se encienden ventanas.
+- `S.girado(x, z, yaw, () => { ...S.* en coordenadas locales... }, y)` arma suelos en un grupo girado (p. ej. una calle a lo
+  largo de z con `yaw = Math.PI / 2`); devuelve el grupo para moverlo o esconderlo.
 - Costo: un parche de pasto de 40×14 m con `foco` + un árbol grande renderiza a ~3 s/cuadro a escala 0.75.

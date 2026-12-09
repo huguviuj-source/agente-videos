@@ -4,6 +4,7 @@
 // Dos mundos: la maqueta cortada de Chile (placas, manto, volcán, pueblo, Andes) en x = 6000 y la calle de Concepción en el origen.
 import * as E from "/motor/web/engine.js";
 import * as K from "/motor/web/kit3d.js";
+import * as S from "/motor/web/suelos.js";
 import { fxPuff, fxBurst, fxCreak, fxRing } from "/motor/web/toonbase.js";
 const { THREE } = E;
 
@@ -232,6 +233,15 @@ function buildMaqueta() {
     E.add(gr); W.mov.push([gr, fx, fz, 0]); W.luzFaro = E.luz(XD + fx, 9, fz + 1, "#fff0b0", 40, 30); }
   // bandera chilena junto a Don Pancho
   W.flag = K.bandera(XD + 19.5, 0, -6.5, 7, 2.2); W.flagY0 = W.flag.position.y; W.astaY0 = W.flag.userData.asta.position.y;
+  // suelo con detalle alrededor de Don Pancho (suelos.js): pasto tupido que se mece, rocas con musgo, arbustos y cerco de
+  // alambre. Sigue la altura de la maqueta y se esconde mientras se dobla (solo se ve de cerca en los planos 1, 3 y 14).
+  W.pastoG = S.girado(XD, 0, 0, () => {
+    S.pasto(13.4, -7.1, 15.6, 13.6, { foco: [14, -3, 8], color: "#6a9e44", seed: 3, alto: 0.12, densidad: 30 });
+    S.pasto(33.4, -7.1, 13.6, 13.6, { foco: [30, -3, 6], color: "#6a9e44", seed: 4, densidad: 16, alto: 0.12 });
+    S.rocas([[10.4, -1.5, 0.3], [11.0, -1.1, 0.18], [18.4, -3.6, 0.35]], 6, true);
+    S.arbusto(7.6, -5.5, 0.8, 3); S.arbusto(20.2, -10.5, 0.7, 5, { flores: false });
+    S.cerco(5.8, -13.4, 21, -13.4, { tipo: "alambre" });
+  }, LAND + 0.02);
   // árboles del pueblo y bosque de la precordillera
   W.arb = [];
   for (let i = 0; i < 26; i++) { const x = 6 + E.hash(i, 3) * 52, z = -12 - E.hash(i, 4) * 90; if (Math.abs(x - 24) < 3.5 || Math.abs(x - 4) < 2.5) continue; W.arb.push([E.tree(XD + x, z, 0.8 + E.hash(i, 5) * 0.4, "redondo", i, 0), x, z]); }
@@ -270,6 +280,7 @@ function setMaqueta(amt, kA) {
   // objetos sobre la superficie
   for (const [o, x, z, dy] of W.mov) o.position.y = yTop(x, z) + dy;
   for (const [o, x, z] of W.arb) o.position.y = yTop(x, z) - 0.2;
+  W.pastoG.position.y = yTop(14, -3) + 0.02; W.pastoG.visible = amt < 0.02;
   const dF = disp(19.5); W.flag.position.y = W.flagY0 + dF; W.flag.userData.asta.position.y = W.astaY0 + dF;
   // volcán y su chimenea crecen con los Andes
   const vt = low(VX) + kA * mount(VX, VZ); W.crater.position.set(XD + VX, vt - 6.5 * kA + 0.3, VZ); W.crater.scale.setScalar(Math.max(0.05, kA));
@@ -281,6 +292,10 @@ function setMaqueta(amt, kA) {
 function buildCiudad() {
   E.tbox(3000, 0.2, 3000, M("#ffffff", E.PAINT.dirt("#8f8a7e")), 0, -0.16, -600, 0, 40);
   K.calle(0, -60, 420, 10, 3.2);
+  // tramo cercano con más detalle (suelos.js): asfalto con grietas, parches, alcantarilla y charcos; veredas de baldosas con solera
+  S.girado(0, -10, Math.PI / 2, () => { S.asfalto(0, 0, 100, 10, { seed: 6 }); S.charco(-12, 2.6, 1.0, 2); S.charco(16, -2.4, 0.8, 5); S.charco(-30, -1.6, 0.9, 7); }, 0.014);
+  S.girado(-6.6, -10, Math.PI / 2, () => S.vereda(0, 0, 100, 3.2, { y: 0.19, seed: 7 }));
+  S.girado(6.6, -10, -Math.PI / 2, () => S.vereda(0, 0, 100, 3.2, { y: 0.19, seed: 8 }));
   const EC = ["#d8cbb0", "#b9b2a7", "#c9b79c", "#e3d6bd", "#a8b3bd", "#cdb89a", "#f0e4cc", "#c7a98a", "#9fb0a2"];
   for (let i = 0; i < 22; i++) {
     const z = 36 - i * 11;

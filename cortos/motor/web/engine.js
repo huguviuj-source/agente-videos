@@ -201,6 +201,7 @@ export function tree(x, z, s = 1, kind = "pino", seed = 1, y = 0) {
 }
 /** casa simple con techo a dos aguas, puerta y ventanas pintadas */
 export function house(x, z, w = 6, d = 5, h = 3.2, wall = "#f1e4c8", roof = "#b4533a", yaw = 0, y = 0, seed = 1) {
+  if (LOOK === "suave" && MEJORAS.house) return MEJORAS.house(x, z, w, d, h, wall, roof, yaw, y, seed);
   const gr = new THREE.Group(); gr.position.set(x, y, z); gr.rotation.y = yaw;
   const wt = ctex(`fach${wall}${seed}`, 256, 128, (g, cw, ch) => {
     g.fillStyle = wall; g.fillRect(0, 0, cw, ch); speckle(g, cw, ch, [shadeHex(wall, 0.94), shadeHex(wall, 1.03)], 60, 2, 8, rng(seed));
