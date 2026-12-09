@@ -88,4 +88,18 @@ instancias; el pasto y las hojas se mecen solos con el viento (no hay que animar
   cumbrera, canaleta y chimenea; de noche se encienden ventanas.
 - `S.girado(x, z, yaw, () => { ...S.* en coordenadas locales... }, y)` arma suelos en un grupo girado (p. ej. una calle a lo
   largo de z con `yaw = Math.PI / 2`); devuelve el grupo para moverlo o esconderlo.
-- Costo: un parche de pasto de 40×14 m con `foco` + un árbol grande renderiza a ~3 s/cuadro a escala 0.75.
+- **Terreno con relieve:** `S.sobre(hG, () => { ... })` = todo lo S.* de adentro se apoya en el `E.terrain` (hG = la misma
+  función de alto); funciona también con `S.girado` adentro. Para pasto sobre el terreno usa `S.pasto(..., {base: false,
+  evitar: [[x, z, r]]})` y pinta el terreno con la misma textura: `S.util.T.pastoD(color)` (ver `cortos/moai/story.js`).
+- **Fuego:** `S.fogata(x, z, s, {y, humo})` = anillo de piedras, troncos en tipi carbonizados, brasas que laten, llamas
+  aditivas que cambian de forma, lenguas, chispas, humo, resplandor en el suelo y luz que parpadea. Misma API que `K.fuego`
+  (`userData.anim(f)` en cada cuadro, `userData.luz.userData.dim`). Úsala en vez de K.fuego para fogatas de campamento.
+- **Palmera:** `S.palmera(x, z, altoTronco, seed, {y, inclina, pencas})` cocotera con tronco anillado curvo y pencas con
+  folíolos (se mece sola).
+- **Efectos 2D suaves** (cartas `{fx: (p, g) => ..., soft: true}`): `S.fxPolvo(p, g, t, seed)` (lienzo 400×300, base abajo al
+  centro: polvo de pasos y golpes), `S.fxDestello(p, g, t, [r, g, b])` (500×500, `center: true, lit: false`: brillo con rayos,
+  anillo y estrellitas), `S.fxMana(p, g, k)` (200×200, brillo mágico que gira), `S.fxAura(p, g, a)` (300×300, aura suave).
+- `S.util` expone las piezas internas (texPar, fbmT, cajaRed, rocaGeo, inst, mat, std, T...) para esculturas propias con el
+  mismo estilo (ej.: los moai tallados con toba porosa y líquenes de `cortos/moai/story.js`).
+- Costo: un parche de pasto de 40×14 m con `foco` + un árbol grande renderiza a ~3 s/cuadro a escala 0.75. La isla del moai
+  (5 parches, 30 palmeras, 40 moai) ~6 s/cuadro a escala 1.

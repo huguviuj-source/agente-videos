@@ -3,8 +3,10 @@
 // 7 planos sincronizados con la voz de Rodrigo (words.json, 31,67 s). Look suave, cartas estilo "rick", Don Pancho al inicio y al final.
 import * as E from "/motor/web/engine.js";
 import * as K from "/motor/web/kit3d.js";
-import { fxPuff, fxBurst } from "/motor/web/toonbase.js";
+import * as S from "/motor/web/suelos.js";
+import { mergeGeometries } from "/motor/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js";
 const { THREE } = E;
+const U = S.util;
 
 export const LOOK = "suave";
 export const EXPO = 1.3;
@@ -50,46 +52,117 @@ const EQ = [ // equipo de 2012 (gorros y poleras)
 
 // ---------------------------------------------------------------- terreno: pradera de Rapa Nui que baja al mar (hacia -z)
 const hLand = (x, z) => 1.4 + 0.9 * Math.sin(x / 27) * Math.cos(z / 33) + 0.35 * Math.sin(x / 11 + z / 13);
-const hG = (x, z) => E.lerp(-3.5, hLand(x, z), E.smooth((z + 66) / 20));
+// costa recortada (hacia -z), con una playa de arena tendida entre x 40 y 76 (como Anakena)
+const zc = (x) => -61 + 6 * Math.sin(x / 21 + 0.5) + 3.5 * Math.sin(x / 8.3 + 2);
+const playa = (x) => E.smooth((x - 40) / 6) * E.smooth((76 - x) / 6);
+const hG = (x, z) => E.lerp(-3.2, hLand(x, z), E.smooth((z - zc(x) + 2 + 4 * playa(x)) / E.lerp(8, 20, playa(x))));
+/** z de la orilla (alto 0) para cada x */
+const orilla = (x) => { let a = zc(x) - 12, b = zc(x) + 24; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (hG(x, m) > 0) b = m; else a = m; } return (a + b) / 2; };
 const g = (x, z) => [x, hG(x, z), z];
 const W = {};
 const M = (c, map, o) => K.mate(c, map, o);
 
-/** moai: cuerpo y cabeza alargada de toba volcánica, mira hacia +z. Devuelve {o (base), r (pivote que se mece)} */
-function moai(x, y, z, h, col = "#7c7160", seed = 1, yaw = 0, pukao = false) {
+// ---------------------------------------------------------------- piedra: toba de Rano Raraku, basalto y escoria roja
+/** textura de toba volcánica: gris amarillenta, porosa, con chorreados verticales y líquenes naranjos y blancos */
+const tobaT = (key, base, lique = 1, poros = 1) => U.texPar(key, 512, (u, v) => {
+  const c0 = U.hex(base), n = U.fbmT(u, v, 4, 5, 201), m = U.fbmT(u, v, 2, 4, 202);
+  let c = U.mix(U.mix(c0, [c0[0] * 1.14, c0[1] * 1.08, c0[2] * 0.9], m), [c0[0] * 0.66, c0[1] * 0.64, c0[2] * 0.62], n * 0.85);
+  const st = U.vnP(u * 48, 0.5, 48, 204) * U.fbmT(u, v, 2, 2, 205); c = U.mix(c, [c[0] * 0.7, c[1] * 0.7, c[2] * 0.72], Math.max(0, st - 0.3) * 1.3);
+  let h = 0.5 * n + 0.3 * m;
+  // poros redondos: en cada celda, a veces un hoyito circular (más chicos y muchos; pocos grandes)
+  const poro = (N, prob, s0) => { const cx = Math.floor(u * N), cy = Math.floor(v * N), q = U.h2(cx, cy, s0); if (q > prob) return 0;
+    const ox = 0.3 + 0.4 * U.h2(cx, cy, s0 + 1), oy = 0.3 + 0.4 * U.h2(cx, cy, s0 + 2), r = 0.18 + 0.22 * U.h2(cx, cy, s0 + 3), d = Math.hypot(u * N - cx - ox, v * N - cy - oy) / r; return d < 1 ? 1 - d * d : 0; };
+  const pp = Math.max(poro(160, 0.22 * poros, 203), poro(60, 0.06 * poros, 207));
+  if (pp > 0) { c = U.mix(c, [36, 32, 28], Math.min(1, pp * 1.6) * 0.8); h -= 0.6 * pp; }
+  if (lique) { const lo = U.fbmT(u, v, 6, 3, 206), lb = U.fbmT(u, v, 5, 3, 208);
+    if (lo > 0.66) { c = U.mix(c, [206, 138, 60], Math.min(1, (lo - 0.66) * 6) * 0.7 * lique); h += 0.08; }
+    if (lb > 0.67) { c = U.mix(c, [214, 214, 198], Math.min(1, (lb - 0.67) * 6) * 0.55 * lique); h += 0.05; } }
+  return [...c, h];
+});
+const piedraMat = (key, base, tint = "#ffffff", lique = 1, poros = 1, bump = 2.6) => U.mat("pm" + key + tint, () => { const t = tobaT(key, base, lique, poros); return U.std({ map: t.map, bumpMap: t.bump, bumpScale: bump, vertexColors: true, color: tint, roughness: 0.96 }); });
+const TINTE = { "#7c7160": "#ffffff", "#6e6656": "#e4dfd6", "#837562": "#fff2e2", "#756a58": "#efe7da" };
+/** parte de la escultura: geometría con base en y=0 -> trasladada, deformada (def(v)), con color por vértice (col(v) 0..1) */
+function parte(geo, x, y, z, def = null, col = null) {
+  const g = geo.index ? geo : geo, p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.set(p.getX(i) + x, p.getY(i) + y, p.getZ(i) + z); if (def) def(v);
+    v.x += 0.022 * (U.vn(v.y * 2.6, v.z * 2.6, 1) - 0.5); v.z += 0.022 * (U.vn(v.x * 2.6, v.y * 2.6, 2) - 0.5); v.y += 0.012 * (U.vn(v.x * 3, v.z * 3, 3) - 0.5);
+    p.setXYZ(i, v.x, v.y, v.z); }
+  if (!g.attributes.uv) g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(p.count * 2), 2));
+  g.computeVertexNormals();
+  const c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i), p.getZ(i)); const k = (col ? col(v) : 1) * (0.72 + 0.28 * E.smooth(v.y / 0.5)); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = k; }
+  g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g;
+}
+/** UV triplanares (según la normal) para que la textura tenga la misma escala en todas las caras */
+function uvTri(g, T = 1.7) {
+  const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)), x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (ay > ax && ay > az) uv.setXY(i, x / T, z / T); else if (ax > az) uv.setXY(i, z / T + 0.37, y / T); else uv.setXY(i, x / T, y / T); }
+  return g;
+}
+/** color por vértice (los materiales de piedra lo usan): un poco más oscuro abajo */
+const conColor = (g, k = 1) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = k * (0.78 + 0.22 * E.clamp01(p.getY(i) * 2)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; };
+const gauss = (a, b) => Math.exp(-a * a - b * b);
+let MOAI_GEO = null;
+/** escultura de diseño (alto 4,6, mira hacia +z): torso con barriga, brazos en relieve y manos de dedos largos sobre el vientre,
+ *  cabeza alargada con ceja pesada, cuencas hundidas, nariz larga con aletas, labios en puchero, mentón saliente y orejas largas */
+function moaiGeo() {
+  if (MOAI_GEO) return MOAI_GEO;
+  const cr = U.cajaRed, P = [];
+  P.push(parte(cr(2.0, 2.0, 1.32, 0.36, 7), 0, 0, -0.04, (v) => { const t = v.y / 2; v.x *= E.lerp(0.9, 1.0, t); if (v.z > 0) v.z += 0.1 * Math.sin(Math.PI * E.clamp01(t * 1.15)) * Math.max(0, 1 - (v.x / 1.0) ** 2); }));
+  P.push(parte(cr(1.15, 0.5, 0.95, 0.18, 3), 0, 1.85, -0.04));
+  P.push(parte(cr(1.36, 2.3, 1.1, 0.22, 12), 0, 2.05, -0.05, (v) => { const t = (v.y - 2.05) / 2.3; v.x *= E.lerp(0.95, 1.0, t); if (v.z > 0) v.z += 0.1 * (1 - t);
+      if (t > 0.86 && v.z < 0.2) v.y -= (t - 0.86) * 1.3 * (0.2 - v.z) * 0.6;
+      if (v.z > 0.25) v.z -= 0.12 * gauss((Math.abs(v.x) - 0.3) / 0.17, (v.y - 3.44) / 0.14); },
+    (v) => v.z > 0.25 ? 1 - 0.62 * gauss((Math.abs(v.x) - 0.3) / 0.22, (v.y - 3.45) / 0.18) : 1));
+  P.push(parte(cr(1.22, 0.24, 0.36, 0.11, 4), 0, 3.55, 0.43, (v) => { v.y += 0.05 * Math.cos(v.x * 2.4) - 0.03; v.z -= 0.13 * (v.x / 0.61) ** 2; }, (v) => (v.y < 3.6 ? 0.8 : 1)));
+  P.push(parte(cr(0.36, 0.95, 0.34, 0.1, 4), 0, 2.66, 0.5, (v) => { const k = E.clamp01((v.y - 2.66) / 0.95); v.x *= E.lerp(1.05, 0.5, k); v.z = 0.5 + (v.z - 0.5) * E.lerp(1, 0.55, k) + E.lerp(0.06, -0.06, k); }, (v) => (v.y < 2.72 ? 0.7 : 1)));
+  for (const sx of [-1, 1]) P.push(parte(new THREE.SphereGeometry(0.1, 10, 8).scale(1.15, 0.75, 1), sx * 0.17, 2.74, 0.6, null, () => 0.9));
+  // boca en puchero: un solo bloque redondeado con la línea de los labios; mentón grande y saliente debajo
+  P.push(parte(cr(0.58, 0.26, 0.22, 0.1, 4), 0, 2.35, 0.565, (v) => { v.z += 0.05 * (1 - (v.x / 0.29) ** 2) * Math.sin(Math.PI * E.clamp01((v.y - 2.35) / 0.26)); v.x *= 1 - 0.18 * E.clamp01((2.48 - v.y) / 0.13); },
+    (v) => 1 - 0.55 * Math.exp(-(((v.y - 2.475) / 0.018) ** 2)) * (v.z > 0.6 ? 1 : 0)));
+  P.push(parte(cr(0.92, 0.36, 0.28, 0.16, 4), 0, 1.98, 0.46, (v) => { v.z += 0.04 * Math.sin(Math.PI * E.clamp01((v.y - 1.98) / 0.36)); v.x *= 1 - 0.15 * E.clamp01((v.y - 2.1) / 0.24); }, (v) => (v.y > 2.28 ? 0.85 : 1)));
+  for (const sx of [-1, 1]) {
+    P.push(parte(cr(0.16, 1.3, 0.36, 0.07, 3), sx * 0.68, 2.72, -0.02, (v) => { const t = (v.y - 2.72) / 1.3; v.z *= E.lerp(1.25, 0.9, t); }, (v) => (Math.abs(v.x) > 0.72 && Math.abs(v.z + 0.02) < 0.1 && v.y > 2.9 && v.y < 3.8 ? 0.6 : 1)));
+    P.push(parte(cr(0.2, 1.15, 0.34, 0.08, 3), sx * 0.93, 0.62, 0.12));
+    P.push(parte(cr(0.75, 0.17, 0.16, 0.07, 3), sx * 0.62, 0.5, 0.7, (v) => { v.z += 0.04 * (1 - (Math.abs(v.x) - 0.62) ** 2 * 4); }));
+    for (let j = 0; j < 4; j++) P.push(parte(cr(0.36, 0.045, 0.07, 0.02, 1), sx * 0.2, 0.4 + j * 0.05, 0.74, (v) => { v.z += 0.03 * (1 - (v.x / 0.4) ** 2); }, () => 0.92));
+  }
+  MOAI_GEO = uvTri(mergeGeometries(P)); return MOAI_GEO;
+}
+let PUKAO_GEO = null;
+const pukaoGeo = () => { if (PUKAO_GEO) return PUKAO_GEO;
+  const a = parte(new THREE.CylinderGeometry(0.55, 0.6, 0.62, 24, 4).translate(0, 0.31, 0), 0, 0, 0, (v) => { const t = v.y / 0.62, k = 1 + 0.07 * Math.sin(Math.PI * t); v.x *= k; v.z *= k; });
+  const b = parte(new THREE.CylinderGeometry(0.3, 0.36, 0.14, 20, 1).translate(0, 0.07, 0), 0, 0.6, 0);
+  return (PUKAO_GEO = uvTri(mergeGeometries([a.toNonIndexed(), b.toNonIndexed()]), 1.2)); };
+
+/** moai: escultura de toba que mira hacia +z. Devuelve el grupo base con userData.r (pivote que se mece) */
+function moai(x, y, z, h, col = "#7c7160", seed = 1, yaw = 0, pukao = false, replica = false) {
   const o = new THREE.Group(); o.position.set(x, y, z); o.rotation.y = yaw;
   const r = new THREE.Group(); o.add(r); r.scale.setScalar(h / 4.6);
-  const piedra = M("#ffffff", E.PAINT.rock(col)), oscuro = M(E.shadeHex(col, 0.45)), claro = M("#ffffff", E.PAINT.rock(E.shadeHex(col, 1.08)));
-  const caja = (w, hh, d, px, py, pz, mat = piedra, rx = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), mat); m.position.set(px, py, pz); m.rotation.x = rx; r.add(m); return m; };
-  const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.06, 2.0, 4, 1), piedra); cuerpo.rotation.y = Math.PI / 4; cuerpo.scale.set(1, 1, 0.68); cuerpo.position.y = 1.0; r.add(cuerpo);
-  const cabeza = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.72, 2.25, 4, 1), piedra); cabeza.rotation.y = Math.PI / 4; cabeza.scale.set(1, 1, 0.8); cabeza.position.set(0, 3.12, -0.03); r.add(cabeza);
-  caja(1.0, 0.24, 0.32, 0, 3.72, 0.38, claro); // ceja
-  for (const sx of [-1, 1]) caja(0.3, 0.16, 0.05, sx * 0.25, 3.52, 0.46, oscuro); // cuencas
-  caja(0.3, 1.0, 0.36, 0, 3.08, 0.46, claro, -0.08); // nariz
-  caja(0.52, 0.1, 0.12, 0, 2.47, 0.5, oscuro); // boca
-  caja(0.7, 0.32, 0.3, 0, 2.2, 0.36, claro); // mentón
-  for (const sx of [-1, 1]) { caja(0.13, 1.05, 0.32, sx * 0.55, 3.1, 0.0, claro); caja(0.1, 1.3, 0.07, sx * 0.72, 1.15, 0.1, claro); caja(0.55, 0.08, 0.06, sx * 0.4, 0.6, 0.53, claro); } // orejas, brazos, manos
-  if (pukao) { const pk = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 0.55, 14), M("#ffffff", E.PAINT.rock("#9a4a32"))); pk.position.set(0, 4.5, -0.05); r.add(pk); }
+  const m = replica ? piedraMat("hormigon", "#a29e95", "#ffffff", 0, 0.4, 1.4) : piedraMat("toba", "#8f8270", TINTE[col] ?? "#ffffff");
+  r.add(new THREE.Mesh(moaiGeo(), m));
+  if (pukao) { const pk = new THREE.Mesh(pukaoGeo(), piedraMat("escoria", "#9c4a34", "#ffffff", 0.25, 2.2)); pk.position.set(0, 4.32, -0.05); r.add(pk); }
   E.add(o); o.userData.r = r; return o;
 }
-/** palma chonta de Juan Fernández: tronco delgado y anillado, copa de hojas arqueadas */
-function palmera(x, z, y, h, seed) {
-  const gr = new THREE.Group(); gr.position.set(x, y - 0.1, z); gr.rotation.y = E.hash(seed, 1) * 6;
-  const lean = (E.hash(seed, 2) - 0.5) * 0.16, tron = M("#ffffff", E.PAINT.bark("#7d7a5e"));
-  const n = 5; for (let i = 0; i < n; i++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.2 - i * 0.015, 0.24 - i * 0.015, h / n + 0.05, 8), tron); t.position.set(lean * i * h / n, h / n * (i + 0.5), 0); gr.add(t); }
-  const top = new THREE.Vector3(lean * h, h, 0), hoja = M("#ffffff", E.PAINT.leaves("#3f7a2f"));
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2 + E.hash(seed, i) * 0.3, up = i % 2 ? 0.3 : -0.3;
-    const f = new THREE.Mesh(new THREE.ConeGeometry(0.4, 2.8, 4, 1), hoja); f.scale.set(0.2, 1, 1.2);
-    f.geometry.translate(0, 1.4, 0); f.position.copy(top); f.rotation.set(0, -a, 0); f.rotateZ(-(Math.PI / 2 - up)); gr.add(f);
-  }
-  return E.add(gr);
-}
-/** ahu: plataforma de piedra */
-function ahu(x0, x1, z, d, hgt) {
-  const y = Math.min(hG(x0, z), hG(x1, z), hG((x0 + x1) / 2, z)) - 0.6;
-  E.tbox(x1 - x0, hgt + 0.6, d, M("#ffffff", E.PAINT.stone("#8b8478")), (x0 + x1) / 2, y, z, 0, 2);
-  return y + hgt + 0.6;
+/** ahu: plataforma de bloques grandes de basalto encajados, piso de lajas arriba y piedras de playa (poro) al pie */
+function ahu(x0, x1, z, d, hgt, seed = 1) {
+  const y = Math.min(hG(x0, z), hG(x1, z), hG((x0 + x1) / 2, z)) - 0.6, H = hgt + 0.6, cx = (x0 + x1) / 2, rr = U.R(seed);
+  const bas = piedraMat("basalto", "#615c57", "#ffffff", 0.45, 1.6, 2.2);
+  const nucleo = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, H - 0.04, d), bas); nucleo.position.set(cx, y + H / 2 - 0.02, z);
+  { const g = nucleo.geometry, c = new Float32Array(g.attributes.position.count * 3).fill(0.55); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); }
+  E.add(nucleo);
+  const cols = ["#ffffff", "#e6e2dc", "#d4cfc8", "#f0ebe2", "#c9c4bd"], bl = [];
+  const fila = (a0, a1, fixed, eje, sgn) => { let a = a0 + 0.04; while (a < a1 - 0.15) { const w = Math.min(a1 - 0.04 - a, 0.8 + rr() * 1.3), c = cols[Math.floor(rr() * cols.length)];
+    const put = (yy, hh) => bl.push(eje === "x" ? { x: a + w / 2, y: yy, z: fixed + sgn * 0.02, sx: w - 0.05, sy: hh, sz: 0.4, c, ry: (rr() - 0.5) * 0.02 } : { x: fixed + sgn * 0.02, y: yy, z: a + w / 2, sx: 0.4, sy: hh, sz: w - 0.05, c, ry: (rr() - 0.5) * 0.02 });
+    if (rr() < 0.45) { const h1 = H * (0.38 + rr() * 0.24); put(y, h1 - 0.04); put(y + h1, H - h1 - 0.03); } else put(y, H - 0.03);
+    a += w; } };
+  fila(x0, x1, z + d / 2, "x", 1); fila(x0, x1, z - d / 2, "x", -1); fila(z - d / 2, z + d / 2, x0, "z", -1); fila(z - d / 2, z + d / 2, x1, "z", 1);
+  U.inst(conColor(U.cajaRed(1, 1, 1, 0.07, 2)), bas, bl);
+  const lajas = []; for (let px = x0 + 0.35; px < x1 - 0.3; px += 0.78) for (let pz = z - d / 2 + 0.35; pz < z + d / 2 - 0.3; pz += 0.72)
+    lajas.push({ x: px + (rr() - 0.5) * 0.1, y: y + H - 0.08, z: pz + (rr() - 0.5) * 0.1, sx: 0.66 + rr() * 0.1, sy: 1, sz: 0.6 + rr() * 0.1, ry: (rr() - 0.5) * 0.2, c: cols[Math.floor(rr() * cols.length)] });
+  U.inst(conColor(U.cajaRed(1, 0.12, 1, 0.04, 1), 0.85), bas, lajas, { sombra: false });
+  S.sobre(hG, () => S.rocas(U.sembrar(cx, z + d / 2 + 0.9, x1 - x0, 1.2, Math.round((x1 - x0) * 2.2), seed + 5).map(([px, pz, q]) => [px, pz, 0.12 + q() * 0.22]), seed + 5, false, "#8d8780"));
+  return y + H;
 }
 /** letrero de madera con texto (se lee desde +z) */
 function letrero(x, y, z, lines, yaw = 0, w = 2.3, h = 1.7, key = "l") {
@@ -108,7 +181,8 @@ function letrero(x, y, z, lines, yaw = 0, w = 2.3, h = 1.7, key = "l") {
   return E.add(gr);
 }
 /** cuerda: cilindro delgado entre dos puntos (se actualiza cada cuadro) */
-function cuerda() { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 6), M("#c9a46a")); E.add(m); return m; }
+const cuerdaT = () => { const t = E.ctex("cuerda", 64, 64, (gg, w, h) => { gg.fillStyle = "#c9a46a"; gg.fillRect(0, 0, w, h); gg.strokeStyle = "#8a6a3a"; gg.lineWidth = 7; for (let k = -2; k < 3; k++) { gg.beginPath(); gg.moveTo(k * 32, 0); gg.lineTo(k * 32 + 64, h); gg.stroke(); } gg.strokeStyle = "#e6c88e"; gg.lineWidth = 3; for (let k = -2; k < 3; k++) { gg.beginPath(); gg.moveTo(k * 32 + 12, 0); gg.lineTo(k * 32 + 76, h); gg.stroke(); } }, true); t.repeat.set(1, 90); return t; };
+function cuerda() { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 8), U.mat("cuerdaM", () => U.std({ map: cuerdaT(), roughness: 0.9 }))); E.add(m); return m; }
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 function tender(m, a, b) {
   _a.set(...a); _b.set(...b); const d = _b.clone().sub(_a), L = d.length();
@@ -133,54 +207,113 @@ function poseMoai(m, base, st, hW = 0.75) {
 
 // ---------------------------------------------------------------- mundo
 const AZ = -40, RX = 30, RZ0 = 30; // ahu principal (z), camino de la réplica (x, z inicial)
+const PASTO_COL = ["#7fa83e", "#8fb447", "#9cbc52", "#a8c25c", "#76a03a", "#b4c66c"];
+/** espuma de la rompiente: cinta blanca que sigue la orilla y va y viene */
+function espuma(x0, x1) {
+  const t = E.ctex("espuma", 1024, 128, (g, w, h) => { const rr = E.rng(5); g.clearRect(0, 0, w, h);
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(0.18, "rgba(255,255,255,0.55)"); gr.addColorStop(0.5, "rgba(255,255,255,0.12)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) { const y = Math.pow(rr(), 1.8) * h, x = rr() * w, a = 0.25 + 0.6 * (1 - y / h); g.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; g.beginPath(); g.ellipse(x, y, 4 + rr() * 22, 1.5 + rr() * 3, 0, 0, 7); g.fill(); } }, true);
+  const pos = [], uv = [], idx = []; let n = 0;
+  for (let x = x0; x <= x1; x += 1.5) { const zo = orilla(x); pos.push(x, 0.05, zo + 0.4, x, 0.05, zo - 4.0); uv.push(x / 24, 0, x / 24, 1); if (n) idx.push(2 * n - 2, 2 * n - 1, 2 * n, 2 * n - 1, 2 * n + 1, 2 * n); n++; }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const mk = (op) => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, transparent: true, opacity: op, depthWrite: false, roughness: 0.5, side: THREE.DoubleSide })); m.userData.nd = "hide"; m.receiveShadow = false; E.root.add(m); return m; };
+  const a = mk(0.95), b = mk(0.5);
+  E.TICKS.push((f) => { const s = f / E.FPS; a.position.z = 0.5 * Math.sin(s * 0.8); b.position.z = -1.2 + 0.9 * Math.sin(s * 0.8 + 1.4); t.offset.x = s * 0.004; });
+}
+/** islote rocoso (motu) con pasto arriba */
+function motu(x, z, sx, sy, sz, seed) {
+  const g = U.rocaGeo(seed, 3, 0.95), p = g.attributes.position, c = g.attributes.color;
+  g.computeVertexNormals(); const n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) { const verde = n.getY(i) > (sy > sx ? 0.85 : 0.55) && p.getY(i) > 0.15; const k = 0.75 + 0.25 * U.vn(p.getX(i) * 3, p.getZ(i) * 3, seed);
+    if (verde) c.setXYZ(i, 0.3 * k, 0.42 * k, 0.16 * k); else c.setXYZ(i, 0.11 * k, 0.1 * k, 0.095 * k); }
+  const m = new THREE.Mesh(g, U.mat("motu", () => U.std({ vertexColors: true, flatShading: true }))); m.scale.set(sx, sy, sz); m.position.set(x, -0.25 * sy, z); m.rotation.y = seed;
+  E.add(m, E.root, { cast: false });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.25, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.5, depthWrite: false })); ring.scale.set(sx * 0.95, 1, sz * 0.95); ring.position.set(x, 0.06, z); ring.userData.nd = "hide"; E.root.add(ring);
+}
+
 export function build() {
   W.mar = E.water(6000, 6000, 0, 0, -2600, "#2a86b4");
-  E.terrain(700, 230, hG, M("#ffffff", E.PAINT.grass("#7aa64a")), 6, 0, 40);
-  // Rano Raraku: el volcán cantera, con cabezas de moai en la ladera
-  E.hill(-120, -60, 70, 38, M("#ffffff", E.PAINT.grass("#6f9a44")), 0);
+  // pradera de Rapa Nui: pasto verde amarillento con manchas grandes (color por vértice) y orilla de roca oscura
+  const tp = U.T.pastoD("#74923f"), ter = E.terrain(700, 330, hG, U.std({ map: tp.map, bumpMap: tp.bump, bumpScale: 0.6, vertexColors: true }), 2.2, 0, 40);
+  { const p = ter.geometry.attributes.position, c = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = U.vn(x / 30, z / 30, 7), m = U.vn(x / 11, z / 11, 8);
+      let col = [0.74 + 0.36 * n, 0.78 + 0.3 * n, 0.74 + 0.2 * m]; if (m > 0.6) col = [col[0] * 1.14, col[1] * 1.05, col[2] * 0.78]; else if (m < 0.3) col = col.map((q) => q * 0.86);
+      // senderos de tierra que cruzan la pradera (se ven desde el aire)
+      const sen = Math.min(Math.abs(x - (-6 + 9 * Math.sin(z / 19))), Math.abs(z - (20 + 12 * Math.sin(x / 23))) + (x < RX - 3 || x > 90 ? 0 : 99), Math.abs(x - RX) + (z > RZ0 + 22 && z < 120 ? 0 : 99));
+      if (z > -36 && sen < 1.3) col = col.map((q, j) => E.lerp(q, [1.25, 0.95, 0.62][j], (1 - E.smooth((sen - 0.5) / 0.8)) * 0.85));
+      const roca = 1 - E.smooth((y - 0.1) / 0.9); col = col.map((q, j) => E.lerp(q, [0.36, 0.34, 0.33][j], roca * (1 - playa(x))));
+      c.set([col[0] * 0.8, col[1] * 0.86, col[2] * 0.8], i * 3); }
+    ter.geometry.setAttribute("color", new THREE.BufferAttribute(c, 3)); }
+  // Rano Raraku: el volcán cantera, con moai a medio enterrar en la ladera
+  { const th = tp.map.clone(), bh = tp.bump.clone(); th.repeat.set(90, 30); bh.repeat.set(90, 30); th.needsUpdate = bh.needsUpdate = true;
+    E.hill(-120, -60, 70, 38, U.std({ map: th, bumpMap: bh, bumpScale: 0.6, color: "#c9d6b0" }), 0); }
   E.hill(-150, -110, 45, 52, M("#ffffff", E.PAINT.rock("#8a7a62")), 0);
   for (let i = 0; i < 9; i++) { const a = -0.2 + i * 0.16, d = 42 + 10 * E.hash(i, 3), x = -120 + Math.sin(a) * d, z = -60 + Math.cos(a) * d, y = 38 * Math.sqrt(Math.max(0, 1 - (d / 70) ** 2));
     moai(x, y - 2.2, z, 4.6 + 1.5 * E.hash(i, 4), "#7c7160", i, a * 0.6 + 0.3 * (E.hash(i, 5) - 0.5)); }
+  // islotes frente a la costa, rompiente y rocas negras de lava en la orilla
+  motu(-70, -330, 40, 16, 26, 3); motu(-28, -285, 11, 24, 10, 5); motu(-108, -305, 20, 9, 15, 8);
+  espuma(-160, 160);
+  S.sobre(hG, () => {
+    const pts = []; const rr = U.R(17);
+    for (let x = -150; x < 150; x += 1.1 + rr() * 0.9) { const enPlaya = playa(x) > 0.5; if (enPlaya && rr() < 0.8) continue; const zo = orilla(x);
+      pts.push([x, zo + (rr() - 0.6) * 2.4, (enPlaya ? 0.3 : 0.45) + rr() * (enPlaya ? 0.4 : 1.3)]); if (rr() < 0.5) pts.push([x + rr(), zo - 1 - rr() * 2, 0.4 + rr() * 0.9]); }
+    S.rocas(pts, 17, false, "#3e3a37");
+    // playa de arena con palmeras
+    S.arena(58, orilla(58) + 4, 40, 14, { seed: 41, dunas: false });
+    for (let i = 0; i < 9; i++) { const x = 42 + i * 4 + 2 * U.vn(i, 2, 3), z = orilla(x) + 9 + 4 * E.hash(i, 77); S.palmera(x, z, 6 + 3 * E.hash(i, 78), 60 + i); }
+  });
   // ahu principal con nueve moai mirando tierra adentro
-  const top = ahu(-22, 22, AZ, 4.2, 1.2); W.ahuTop = top; W.fila = [];
+  const top = ahu(-22, 22, AZ, 4.2, 1.2, 3); W.ahuTop = top; W.fila = [];
   for (let i = 0; i < 9; i++) W.fila.push(moai(-18 + i * 4.5, top, AZ, 4.6 + 1.0 * E.hash(i, 9), ["#7c7160", "#6e6656", "#837562"][i % 3], i, 0, i === 2 || i === 6));
   // el más grande que se paró (~80 t), en su propio ahu
-  const top2 = ahu(30, 40, AZ - 2, 4.8, 1.4); W.grande = moai(35, top2, AZ - 2, 10, "#756a58", 21, -0.15, false); W.grandeTop = top2;
+  const top2 = ahu(30, 40, AZ - 2, 4.8, 1.4, 7); W.grande = moai(35, top2, AZ - 2, 10, "#756a58", 21, -0.15, false); W.grandeTop = top2;
   // moai repartidos por la isla
   for (let i = 0; i < 26; i++) { const x = -90 + E.hash(i, 31) * 200, z = -50 + E.hash(i, 32) * 150; if (Math.abs(x - RX) < 14 && z > 10) continue; if (Math.abs(z - AZ) < 8 && Math.abs(x) < 45) continue; if (Math.hypot(x + 30, z - 5) < 16) continue;
     moai(x, hG(x, z) - 0.2, z, 3.4 + 1.6 * E.hash(i, 33), "#7c7160", 40 + i, (E.hash(i, 34) - 0.5) * 2); }
-  // pasto, piedras y arbustos
-  const roca = M("#ffffff", E.PAINT.rock("#6f6a62"));
-  for (let i = 0; i < 60; i++) { const x = -70 + E.hash(i, 51) * 150, z = -55 + E.hash(i, 52) * 120, r = 0.25 + 0.6 * E.hash(i, 53);
-    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), roca); m.position.set(x, hG(x, z) + r * 0.2, z); m.rotation.set(i, i * 2, 0); m.scale.y = 0.6; E.add(m); }
-  for (let i = 0; i < 40; i++) { const x = -80 + E.hash(i, 61) * 170, z = -30 + E.hash(i, 62) * 110; if (Math.abs(x - RX) < 4) continue; E.tree(x, z, 0.8 + 0.5 * E.hash(i, 63), "arbusto", i, hG(x, z)); }
+  // pasto tupido, piedras de lava y palmeras, siguiendo el terreno
+  S.sobre(hG, () => {
+    const P = { base: false, cols: PASTO_COL, flores: 0.1, piedras: 0.06 };
+    S.pasto(-2, -28.4, 32, 17.6, { ...P, alto: 0.13, densidad: 20, foco: [-4, -31, 10], seed: 21 }); // frente al ahu (planos 1 y 4)
+    S.pasto(-29.5, 8, 18, 16, { ...P, alto: 0.14, densidad: 18, foco: [-30, 9, 7], seed: 22, evitar: [[-29.8, 10.9, 1.1]] }); // fogata
+    S.pasto(RX - 6.0, RZ0 + 6, 7.0, 46, { ...P, alto: 0.12, densidad: 16, seed: 23 }); // a los lados del camino de la réplica
+    S.pasto(RX + 6.0, RZ0 + 6, 7.0, 46, { ...P, alto: 0.12, densidad: 16, seed: 24 });
+    S.pasto(35, -32, 20, 12, { ...P, alto: 0.13, densidad: 16, seed: 25 }); // al pie del gigante
+    const rr = U.R(51), lava = [];
+    for (let i = 0; i < 70; i++) { const x = -70 + rr() * 150, z = -50 + rr() * 115; if (Math.abs(x - RX) < 3 && z > 10) continue; if (Math.hypot(x + 29.8, z - 10.9) < 2) continue; lava.push([x, z, 0.25 + 0.7 * rr() ** 2]); }
+    S.rocas(lava, 51, true, "#5a5552");
+    // matas altas y piedras sueltas por toda la pradera (textura vista desde el aire)
+    S.pasto(-5, 25, 150, 130, { base: false, densidad: 0.3, alto: 0.42, cols: ["#5f7d34", "#6b8a3a", "#7a9444", "#8c9a50"], flores: 0, piedras: 0, seed: 26, evitar: [[RX, RZ0 + 6, 6], [-29.8, 10.9, 9], [-3, -31, 11]] });
+    const rr2 = U.R(52), sueltas = []; for (let i = 0; i < 160; i++) { const x = -75 + rr2() * 160, z = -45 + rr2() * 130; if (Math.abs(x - RX) < 4 && z > 8) continue; if (Math.hypot(x + 29.8, z - 10.9) < 3) continue; sueltas.push([x, z, 0.12 + 0.3 * rr2()]); }
+    S.rocas(sueltas, 53, false, "#6a6560");
+    for (let i = 0; i < 22; i++) { const x = -40 + E.hash(i, 71) * 110, z = -30 + E.hash(i, 72) * 90; if (Math.abs(x - RX) < 5 && z > 15) continue; if (Math.abs(z - AZ) < 7 && Math.abs(x) < 25) continue; if (Math.hypot(x + 30, z - 5) < 6) continue; S.palmera(x, z, 5.5 + 3 * E.hash(i, 73), i); }
+  });
+  for (let i = 0; i < 40; i++) { const x = -80 + E.hash(i, 61) * 170, z = -30 + E.hash(i, 62) * 110; if (Math.abs(x - RX) < 4) continue; if (Math.hypot(x + 29.8, z - 10.9) < 3) continue; E.tree(x, z, 0.8 + 0.5 * E.hash(i, 63), "arbusto", i, hG(x, z)); }
   for (const [x, z] of [[-60, 30], [-50, 44], [12, 60], [60, 20], [70, -10]]) E.tree(x, z, 1.4, "redondo", x, hG(x, z));
-  for (let i = 0; i < 22; i++) { const x = -40 + E.hash(i, 71) * 110, z = -30 + E.hash(i, 72) * 90; if (Math.abs(x - RX) < 5 && z > 15) continue; if (Math.abs(z - AZ) < 7 && Math.abs(x) < 25) continue; if (Math.hypot(x + 30, z - 5) < 6) continue; palmera(x, z, hG(x, z), 5 + 3 * E.hash(i, 73), i); }
-  // piedras sueltas al pie del ahu y pukao caídos
-  for (let i = 0; i < 18; i++) { const x = -21 + i * 2.4 + E.hash(i, 81), z = AZ + 2.6 + E.hash(i, 82) * 1.2, r = 0.2 + 0.35 * E.hash(i, 83); const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), roca); m.position.set(x, hG(x, z) + r * 0.3, z); m.rotation.set(i, i, 0); E.add(m); }
-  for (const [x, z] of [[-14, AZ + 5], [9, AZ + 6.5]]) { const pk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.6, 14), M("#ffffff", E.PAINT.rock("#9a4a32"))); pk.rotation.z = Math.PI / 2; pk.position.set(x, hG(x, z) + 0.5, z); E.add(pk); }
-  for (let i = 0; i < 9; i++) E.cloud(-900 + i * 230, 200 + E.hash(i, 2) * 80, -1300 - E.hash(i, 3) * 300, 150, i).traverse((o) => { o.castShadow = false; });
+  // pukao caídos frente al ahu
+  for (const [x, z, a] of [[-14, AZ + 5, 0.3], [9, AZ + 6.5, -0.5]]) { const pk = new THREE.Mesh(pukaoGeo(), piedraMat("escoria", "#9c4a34", "#ffffff", 0.25, 2.2)); pk.rotation.set(0, a, Math.PI / 2); pk.position.set(x, hG(x, z) + 0.55, z); E.add(pk); }
+  W.nubes = []; for (let i = 0; i < 9; i++) { const c = E.cloud(-900 + i * 230, 200 + E.hash(i, 2) * 80, -1300 - E.hash(i, 3) * 300, 150, i); c.traverse((o) => { o.castShadow = false; }); W.nubes.push(c); }
 
   // noche de la leyenda: fogata
   W.N = g(-30, 10);
-  W.fuego = K.fuego(W.N[0] + 0.2, W.N[2] + 0.9, 0.7, false, W.N[1]);
+  W.fuego = S.fogata(W.N[0] + 0.2, W.N[2] + 0.9, 0.7, { y: W.N[1] });
   W.solo = moai(-31, hG(-31, -1), -1, 4.2, "#6e6656", 77, 0.25); // el moai que camina solo en la leyenda
 
-  // 2012: camino de tierra, réplica y cuerdas
-  const camino = M("#ffffff", E.PAINT.dirt("#a5875e"));
-  for (let z = RZ0 - 12; z < RZ0 + 20; z += 2) E.tbox(4.5, 0.4, 2.05, camino, RX, hG(RX, z) - 0.36, z, 0, 2);
-  W.replica = moai(RX, hG(RX, RZ0), RZ0, 3.2, "#9a968c", 90, 0);
+  // 2012: camino de tierra, réplica de hormigón y cuerdas
+  S.sobre(hG, () => S.girado(RX, RZ0 + 4, Math.PI / 2, () => S.tierra(0, 0, 40, 4.6, { matas: false, seed: 31, color: "#a07c56" })));
+  W.replica = moai(RX, hG(RX, RZ0), RZ0, 3.2, "#9a968c", 90, 0, false, true);
   W.cuerdas = [cuerda(), cuerda(), cuerda()];
   W.meta = letrero(RX - 3.0, hG(RX - 3.0, RZ0 + 7), RZ0 + 7, [["100", 150], ["METROS", 96]], 0.35, 1.7, 1.5, "M");
   W.cartel = letrero(RX - 3.6, hG(RX - 3.6, RZ0 - 2), RZ0 - 2, [["RAPA NUI", 92], ["2012", 140]], 0.3, 1.8, 1.4, "R");
 }
 
-// ---------------------------------------------------------------- efectos 2D
-const puff = (x, y, z, t, w = 1.4) => ({ key: "puff" + Math.round(t * 20), cw: 300, ch: 260, fx: (p) => fxPuff(p, t), x, y, z, w, h: w * 0.87, soft: true, center: true });
-const burst = (x, y, z, t, w = 2.6, col = "#fff3b0") => ({ key: "burst" + col + Math.round(t * 24), cw: 500, ch: 500, fx: (p) => fxBurst(p, t, col), x, y, z, w, h: w, center: true, lit: false });
+// ---------------------------------------------------------------- efectos 2D (suaves, de suelos.js)
+/** polvo que levanta un golpe o un paso: (x, y, z) = punto del suelo */
+const puff = (x, y, z, t, w = 1.4, seed = 1) => ({ key: "polvo" + seed + "_" + Math.round(t * 24), cw: 400, ch: 300, fx: (p, gg) => S.fxPolvo(p, gg, t, seed), x, y: y - 0.05, z, w: w * 1.5, h: w * 1.125, soft: true });
+const RGB = { "#fff3b0": [255, 240, 190], "#ffffff": [255, 250, 235], "#bff4ff": [150, 235, 255] };
+const burst = (x, y, z, t, w = 2.6, col = "#fff3b0") => ({ key: "dest" + col + Math.round(t * 24), cw: 500, ch: 500, fx: (p, gg) => S.fxDestello(p, gg, t, RGB[col] ?? [255, 240, 190]), x, y, z, w: w * 1.2, h: w * 1.2, center: true, soft: true, lit: false });
 /** chispas de mana (brillos celestes alrededor del moai que camina solo) */
-const mana = (x, y, z, f, i) => ({ key: "mana" + ((Math.floor(f / 3) + i) % 3), cw: 200, ch: 200, x, y, z, w: 0.5, h: 0.5, center: true, lit: false,
-  fx: (p) => { const k = (Math.floor(f / 3) + i) % 3, r = 30 + k * 18; p.poly([[100, 100 - r], [112, 88], [100 + r, 100], [112, 112], [100, 100 + r], [88, 112], [100 - r, 100], [88, 88]], "#bff4ff", 0); } });
+const mana = (x, y, z, f, i, w = 0.55) => { const k = (Math.floor(f / 2) + i * 3) % 8; return { key: "mana" + k, cw: 200, ch: 200, x, y, z, w, h: w, center: true, soft: true, lit: false, fx: (p, gg) => S.fxMana(p, gg, k / 8) }; };
+const aura = (x, y, z, a, w = 5.5) => ({ key: "aura" + Math.round(a * 10), cw: 300, ch: 300, x, y, z, w, h: w * 1.3, center: true, soft: true, lit: false, fx: (p, gg) => S.fxAura(p, gg, a) });
 
 // ---------------------------------------------------------------- actores
 const A = (f, P, outfit, seed, opts = {}, extra = {}) => {
@@ -236,6 +369,8 @@ export function frame(f) {
   W.mar.userData.flow(f, 0.0012, 0.003);
   W.fuego.userData.anim(f);
   const noche = id === 3;
+  const nubeCol = noche ? "#3d4b78" : id === 4 || id === 7 ? "#ffe4cc" : id === 5 ? "#fff1e6" : "#ffffff";
+  W.nubes.forEach((c) => c.material.color.set(nubeCol));
   W.fuego.visible = noche; W.fuego.userData.luz.userData.dim = noche ? 1 : 0;
   W.solo.visible = noche;
   W.cuerdas.forEach((c) => { c.visible = false; });
@@ -292,7 +427,11 @@ export function frame(f) {
     const bS = [-31, hG(-31, -1), -1];
     W.solo.position.set(bS[0] + st.adv * 0.9, bS[1] + Math.abs(Math.sin(st.rz)) * 0.35, bS[2] + st.adv * 0.35);
     W.solo.userData.r.rotation.set(0, st.yaw, st.rz);
-    if (f >= 320) for (let i = 0; i < 6; i++) { const a = f / 9 + i * 1.05, rr = 1.3 + 0.3 * Math.sin(f / 7 + i); fx.push(mana(W.solo.position.x + Math.cos(a) * rr, W.solo.position.y + 1.2 + i * 0.55, W.solo.position.z + Math.sin(a) * rr * 0.6, f, i)); }
+    if (f >= 318) {
+      const sp = W.solo.position, ka = E.smooth((f - 318) / 14);
+      fx.push(aura(sp.x - 0.1, sp.y + 2.2, sp.z - 0.9, ka * (0.55 + 0.15 * Math.sin(f / 5)), 3.8));
+      for (let i = 0; i < 9; i++) { const a = f / 9 + i * 0.7, rr = 1.25 + 0.3 * Math.sin(f / 7 + i), up = ((f / 40 + i / 9) % 1); fx.push(mana(sp.x + Math.cos(a) * rr, sp.y + 0.4 + up * 4.2, sp.z + Math.sin(a) * rr * 0.6, f, i, 0.45 + 0.25 * Math.sin(Math.PI * up))); }
+    }
     if (f >= 383 && f < 399) fx.push(burst(W.solo.position.x, W.solo.position.y + 3.4, W.solo.position.z + 0.5, (f - 383) / 16, 3.0, "#bff4ff"));
     cam = E.camFromKeys([
       { f: 289, pos: [N[0] + 0.6, N[1] + 1.1, N[2] + 5.4], look: [N[0] + 0.1, N[1] + 0.9, N[2]], fov: 44 },
