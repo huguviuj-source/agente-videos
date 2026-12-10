@@ -539,6 +539,23 @@ const footStroke = (p     , a    , b    , w        , col        ) => {
   p.stroke([a, b], w, col);
 };
 
+/** maleta de viaje colgando de la mano (hx, hy): asa arriba, cuerpo con correas, esquineros y etiquetas */
+const drawMaleta = (p, hx, hy, u, col = "#b0342c", sw = 0) => {
+  const w = 30 * u, h = 22 * u, top = hy + 7 * u, cx = hx + sw * 4 * u;
+  p.arc(hx, hy + 6 * u, 6 * u, 6 * u, 180, 360, 2.6 * u, INK);
+  const body = rrect(cx - w, top, cx + w, top + 2 * h, 5 * u);
+  p.poly(body, col, 2.4 * u);
+  p.clip(body, () => {
+    p.poly([[cx - w, top + 2 * h - 7 * u], [cx + w, top + 2 * h - 7 * u], [cx + w, top + 2 * h], [cx - w, top + 2 * h]], "rgba(0,0,0,0.18)", 0);
+    for (const dx of [-0.55, 0.55]) p.poly([[cx + dx * w - 3 * u, top], [cx + dx * w + 3 * u, top], [cx + dx * w + 3 * u, top + 2 * h], [cx + dx * w - 3 * u, top + 2 * h]], "#6b4424", 1.2 * u);
+    p.poly([[cx - 12 * u, top + 9 * u], [cx + 2 * u, top + 9 * u], [cx + 2 * u, top + 21 * u], [cx - 12 * u, top + 21 * u]], "#f2e6c8", 1.2 * u);
+    p.ell(cx + 12 * u, top + 28 * u, 6 * u, 6 * u, "#f4d03f", 1.2 * u);
+    p.stroke([[cx - 10 * u, top + 13 * u], [cx, top + 13 * u]], 1.2 * u); p.stroke([[cx - 10 * u, top + 17 * u], [cx - 3 * u, top + 17 * u]], 1.2 * u);
+  });
+  for (const [ex, ey] of [[cx - w, top], [cx + w, top], [cx - w, top + 2 * h], [cx + w, top + 2 * h]]) p.ell(ex - Math.sign(ex - cx) * 3 * u, ey - Math.sign(ey - top - h) * 3 * u, 3.2 * u, 3.2 * u, "#d8b45a", 1 * u);
+  p.dot(hx, hy, 5 * u);
+};
+
 export const bodyFront = (p     , o        , opts           ) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
     light = DEF_LIGHT, facing = 0, seed = 1 } = opts;
@@ -619,6 +636,8 @@ export const bodyFront = (p     , o        , opts           ) => {
     } else if (prop === "copa" || prop === "colt") { // brazo en alto para brindar
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.2 * T.a + 12 * u, S[1] + 0.1 * HH], [tcx + 1.1 * T.a + 14 * u, S[1] - 0.32 * HH]], front: true });
+    } else if (prop === "maleta") {
+      arms.push({ pts: hang(1, 0.25 * sw), front: true });
     } else if (prop === "icecream") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
@@ -673,6 +692,28 @@ export const bodyFront = (p     , o        , opts           ) => {
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
+    if (o.toga) { // toga romana: paño que cruza del hombro izquierdo a la cadera derecha, con pliegues y ribete
+      const tg = [[tcx - 1.02 * T.a, chin - 0.02 * HH], [tcx - 0.45 * T.a, chin - 0.06 * HH], [tcx + 1.05 * T.a, torsoBot - 0.28 * HH], [tcx + 1.0 * T.a, torsoBot + 0.08 * HH],
+        [tcx + 0.55 * T.a, torsoBot + 0.12 * HH], [tcx - 1.05 * T.a, chin + 0.42 * HH]];
+      p.gradFill(tg, o.toga, mul(o.toga, SH_CLOTH), light);
+      p.clip(tg, () => { for (let i = 1; i < 5; i++) { const k = i / 5; p.stroke([[tcx - 1.0 * T.a, chin + 0.42 * HH * (1 - k)], [tcx + 0.95 * T.a, torsoBot - 0.28 * HH + 0.4 * HH * k]], 1.6 * u, "rgba(90,70,50,0.35)"); }
+        if (o.togaTrim) p.band([[tcx - 0.5 * T.a, chin - 0.07 * HH], [tcx + 1.1 * T.a, torsoBot - 0.3 * HH]], o.togaTrim, 4 * u, 0); });
+      p.inkRing(tg, ow * 0.8, thick);
+    }
+    if (o.apron) { // delantal de trabajo con bolsillo, costuras y tiras
+      const ay = chin + 0.3 * HH, ap = rrect(tcx - 0.72 * T.a, ay, tcx + 0.72 * T.a, torsoBot + 0.35 * HH, 4 * u);
+      p.stroke([[tcx - 0.5 * T.a, ay], [tcx - 0.2 * T.a, chin - 0.02 * HH]], 2.4 * u); p.stroke([[tcx + 0.5 * T.a, ay], [tcx + 0.2 * T.a, chin - 0.02 * HH]], 2.4 * u);
+      p.gradFill(ap, o.apron, mul(o.apron, SH_CLOTH), light);
+      p.clip(ap, () => {
+        const pk = rrect(tcx - 0.36 * T.a, ay + 0.28 * HH, tcx + 0.36 * T.a, ay + 0.48 * HH, 3 * u); p.poly(pk, shade(o.apron, 0.86), 1.4 * u);
+        for (const pts of [[[tcx - 0.66 * T.a, ay + 4 * u], [tcx + 0.66 * T.a, ay + 4 * u]]]) p.stroke(pts, 1 * u, "rgba(60,40,20,0.5)");
+        for (let x = tcx - 0.62 * T.a; x < tcx + 0.62 * T.a; x += 6 * u) p.stroke([[x, ay + 5 * u], [x + 3 * u, ay + 5 * u]], 0.8 * u, "rgba(60,40,20,0.45)");
+        if (o.apronStain) for (let i = 0; i < 4; i++) p.ell(tcx + (rnd(seed, i) - 0.5) * T.a, ay + 0.15 * HH + rnd(seed, i + 9) * 0.5 * HH, 3.5 * u, 2.8 * u, o.apronStain, 0);
+      });
+      p.inkRing(ap, ow * 0.8, thick);
+    }
+    if (o.bowtie) { const by = chin + 0.02 * HH;
+      p.poly([[tcx, by], [tcx - 10 * u, by - 6 * u], [tcx - 10 * u, by + 6 * u]], o.bowtie, 1.6 * u); p.poly([[tcx, by], [tcx + 10 * u, by - 6 * u], [tcx + 10 * u, by + 6 * u]], o.bowtie, 1.6 * u); p.dot(tcx, by, 3 * u, o.bowtie); }
     if (o.poncho && RK) { // chamanto: trapecio que se abre desde los hombros, bandas tejidas con rombos y flecos
       const hemY = torsoBot + 0.2 * HH, nY = chin - 0.03 * HH, nx = 0.42 * T.a, hx = 1.62 * T.a, sy = chin + 0.16 * HH;
       const side = (sg) => curve([tcx + sg * nx, nY], [tcx + sg * 1.08 * T.a, sy], [tcx + sg * hx, hemY], 12);
@@ -705,7 +746,9 @@ export const bodyFront = (p     , o        , opts           ) => {
   for (const a of arms) if (a.front) {
     drawArm(a);
     const [hx, hy] = a.pts[2];
-    if (prop === "icecream") {
+    if (prop === "maleta") {
+      drawMaleta(p, hx, hy, u, o.maleta);
+    } else if (prop === "icecream") {
       p.poly([[hx - 8 * u, hy - 12 * u], [hx + 8 * u, hy - 12 * u], [hx, hy + 7 * u]], "#e0a35a", 1.8 * u);
       p.ell(hx, hy - 19 * u, 11 * u, 10 * u, "#f7c6d9", 2.2 * u);
       p.dot(hx, hy, 5.5 * u);
@@ -761,6 +804,12 @@ export const bodyFront = (p     , o        , opts           ) => {
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+  if (o.glasses) { const fx = 300 + 7 * u * facing; // anteojos redondos de marco fino
+    for (const sd of [-1, 1]) p.arc(fx + sd * 13 * u, hc, 10 * u, 10 * u, 0, 360, 2.2 * u, o.glasses);
+    p.arc(fx, hc + 1 * u, 3.5 * u, 3 * u, 200, 340, 2 * u, o.glasses); }
+  if (o.laurel) { // corona de laurel: hojas a lo largo del contorno de la cabeza, de las sienes a la coronilla
+    for (const sd of [-1, 1]) for (let i = 0; i < 7; i++) { const ph = rad(8 + 11 * i), x = 300 + sd * H.a * 0.96 * Math.cos(ph), y = hc - H.b * 0.96 * Math.sin(ph);
+      p.ell(x, y, 7 * u, 3.2 * u, o.laurel, 1.3 * u, 0, 360, sd * (90 - (8 + 11 * i)) - sd * 30); } }
   p.rot = null;
 };
 
@@ -785,7 +834,7 @@ const SWING_HIP = 733;
 /** side view facing screen-right; march footfalls land at phase 0 (near foot) and 0.5 (far foot), like the front view.
  *  The stance foot is planted: it slides back at exactly the walking speed while the hip rises and falls over it. */
 export const bodySide = (p     , o        , opts          ) => {
-  const { phase = 0, expr = "neutral", mode = "march", blink = false, stomp = 1, pose = 0, stride = 1, light = DEF_LIGHT, seed = 1 } = opts;
+  const { phase = 0, expr = "neutral", mode = "march", blink = false, stomp = 1, pose = 0, stride = 1, light = DEF_LIGHT, seed = 1, prop = null } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const RK = STYLE.rick, H       = { ...headBlob(seed, Bd.a, 1), asym: RK ? 0.05 : 0.12, rot: rad(3 + 3 * (rnd(seed, 7) - 0.5)) };
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, sole = 975, ankY = sole - 4 * u;
@@ -882,7 +931,9 @@ export const bodySide = (p     , o        , opts          ) => {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(B0, B1, 0.6), B1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
+  if (prop === "maleta") near = swingArm(rad(-14) * nearFwd);
   arm(near, armCol);
+  if (prop === "maleta") drawMaleta(p, near[2][0], near[2][1], u, o.maleta, -nearFwd);
   // ---- head ----
   const hx = 300 + 4 * u;
   hatBehind(p, o, H, hx, hc, light, thick, ow, true);

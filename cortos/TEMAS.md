@@ -18,6 +18,7 @@ van primero. Mínimo para hacerse: 30.
 - [x] "Estamos bien en el refugio los 33" (lo hizo martin)
 - [x] ¿Por qué en Chile tiembla tanto? — `temblores` (hecho a pedido de martin el 2026-12-09)
 - [x] 📅 ¿De dónde salió la cola de mono? — `colademono` (agente diario 2026-12-09)
+- [x] 📅 ¿Por qué en Año Nuevo comemos lentejas, uvas y salimos con una maleta? — `anonuevo` (agente diario 2026-12-10)
 
 ## Pendientes, en orden (total = entretención + interés)
 - [ ] **43** (27+16) El caso del cabo de Putre (1977): desapareció 15 minutos y volvió con barba de varios días (relato, sin nombre; "según contaron")
@@ -29,7 +30,6 @@ van primero. Mínimo para hacerse: 30.
 - [ ] **37** (24+13) El Caleuche, el barco fantasma de Chiloé (leyenda)
 - [ ] **36** (25+11) La minga de tiradura: casas que cruzan el mar tiradas por bueyes en Chiloé
 - [ ] **36** (23+13) Las momias Chinchorro, unos 2.000 años más antiguas que las egipcias
-- [ ] **36** (19+17) 📅 antes del 31 de diciembre: ¿Por qué en Año Nuevo comemos lentejas y salimos a dar la vuelta con una maleta?
 - [ ] **35** (18+17) ¿Por qué los chilenos decimos "po"?
 - [ ] **34** (20+14) La ruta ovni de San Clemente: el primer sendero oficial para ver ovnis
 - [ ] **34** (23+11) La Pincoya, la sirena de Chiloé (leyenda)
