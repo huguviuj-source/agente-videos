@@ -9,3 +9,4 @@ v-corto-temblores-202612091744  # reemplazado por v-corto-temblores-202612092052
 v-corto-moai-202612081958  # reemplazado por v-corto-moai-202612092308 (moai v2, misma voz); no publicar
 v-corto-moai-202612092308  # programado en Metricool para el 2026-12-11 18:00 Santiago (TikTok + YouTube, post 461634959), moai v2 con más calidad, misma voz
 v-corto-temblores-202612092052  # programado en Metricool para el 2026-12-10 18:00 Santiago (TikTok + YouTube, post 461481036, misma voz)
+v-corto-colademono-202612091956  # programado en Metricool para el 2026-12-12 18:00 Santiago (TikTok + YouTube, post 462877070)
