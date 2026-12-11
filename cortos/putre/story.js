@@ -1,3 +1,4 @@
+// v2: re-render (los tramos 0 y 2 pasaron los 60 min del job; ahora el límite es 120)
 // El cabo de Putre (25 de abril de 1977, Pampa Lluscuma, altiplano de Arica): según contaron los siete conscriptos de su
 // patrulla, una luz violeta bajó del cerro, el cabo caminó hacia ella y desapareció; volvió quince minutos después con barba
 // de varios días y su reloj marcaba cinco días más. Años después dijo que fue una broma, y después volvió a decir que no.
