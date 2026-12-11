@@ -19,9 +19,9 @@ van primero. Mínimo para hacerse: 30.
 - [x] ¿Por qué en Chile tiembla tanto? — `temblores` (hecho a pedido de martin el 2026-12-09)
 - [x] 📅 ¿De dónde salió la cola de mono? — `colademono` (agente diario 2026-12-09)
 - [x] 📅 ¿Por qué en Año Nuevo comemos lentejas, uvas y salimos con una maleta? — `anonuevo` (agente diario 2026-12-10)
+- [x] El caso del cabo de Putre (1977), sin nombrarlo — `putre` (agente diario 2026-12-11)
 
 ## Pendientes, en orden (total = entretención + interés)
-- [ ] **43** (27+16) El caso del cabo de Putre (1977): desapareció 15 minutos y volvió con barba de varios días (relato, sin nombre; "según contaron")
 - [ ] **41** (29+12) Mocha Dick: la ballena blanca de la isla Mocha que inspiró *Moby Dick* ("según contaban los balleneros")
 - [ ] **40** (21+19) ¿Por qué la "once" se llama once?
 - [ ] **38** (22+16) ¿Por qué Chile es tan largo y flaco?

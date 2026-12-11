@@ -382,6 +382,11 @@ const drawPattern = (p, kind, col, cx, cy, a, b, u, seed) => {
   else if (kind === "rayasH") Hz();
   else if (kind === "puntos") { let r = 0; for (let y = y0; y < y1; y += 10 * u, r++) for (let x = x0 + (r % 2) * 5 * u; x < x1; x += 10 * u) p.dot(x, y, 2.3 * u, col); }
   else if (kind === "cuadros") { p.g.globalAlpha = 0.55; V(); Hz(); p.g.globalAlpha = 1; }
+  else if (kind === "camo") { // camuflaje militar: manchas orgánicas de dos tonos (col y un tono más oscuro)
+    const dark = shade(col, 0.62), r = (i) => rnd(seed + 31, i);
+    for (let i = 0; i < 26; i++) { const x = x0 + r(i) * (x1 - x0), y = y0 + r(i + 50) * (y1 - y0), rx = (7 + 9 * r(i + 99)) * u, ry = (4 + 6 * r(i + 140)) * u;
+      p.ell(x, y, rx, ry, i % 3 ? col : dark, 0, 0, 360, r(i + 7) * 180); }
+  }
 };
 
 /** pelo dibujado (estilo rick): masa con borde dentado, un poco más grande que el cráneo, mechones marcados */
@@ -482,6 +487,20 @@ const hatOn = (p     , o        , hp      , H      , cx        , hc        , lig
     p.poly(dome, null, ow);
     p.stroke(R([[cx, yb - 0.38 * HH], [cx, yb - 0.04 * HH]]), 3 * u, shade(col, 0.8));
     p.ell(dx, dy, 0.6 * W, 0.05 * HH, shade(col, 0.85), ow, 0, 360, deg);
+  } else if (o.hat === "casco") { // casco militar de acero (verde oliva) con red de camuflaje, ribete y barboquejo
+    const col = o.cap || "#4f5a34", yb = crown + 0.34 * HH, deg = (a * 180) / Math.PI;
+    const [dx, dy] = R([[cx, yb]])[0];
+    const dome = R(ellPtsX(cx, yb, 0.56 * W, 0.47 * HH, 180, 360));
+    p.shadedFill(dome, col, mul(col, SH_FELT), light, 0.56 * W, 0.4);
+    p.clip(dome, () => { // red: rombos finos + hojitas de camuflaje
+      for (let k = -6; k <= 6; k++) { p.stroke(R([[cx + k * 9 * u, yb], [cx + k * 9 * u + 40 * u, yb - 0.5 * HH]]), 1.1 * u, "rgba(30,34,18,0.55)");
+        p.stroke(R([[cx + k * 9 * u, yb], [cx + k * 9 * u - 40 * u, yb - 0.5 * HH]]), 1.1 * u, "rgba(30,34,18,0.55)"); }
+      for (let i = 0; i < 7; i++) { const [lx, ly] = R([[cx + (rnd(seed, i + 60) - 0.5) * 0.9 * W, yb - (0.08 + 0.3 * rnd(seed, i + 70)) * HH]])[0]; p.ell(lx, ly, 6 * u, 3 * u, i % 2 ? "#6b7a3c" : "#3a4426", 0, 0, 360, rnd(seed, i) * 180); }
+    });
+    p.poly(dome, null, ow);
+    p.ell(dx, dy, 0.64 * W, 0.06 * HH, shade(col, 0.78), ow, 0, 360, deg);
+    if (!side) for (const sx of [-1, 1]) p.stroke(R([[cx + sx * 0.5 * W, yb + 0.02 * HH], [cx + sx * 0.42 * W, hc + 0.55 * H.b], [cx, hc + 1.02 * H.b]]), 1.8 * u, "#2e2a1e");
+    else p.stroke(R([[cx - 0.1 * W, yb + 0.02 * HH], [cx + 0.05 * W, hc + 0.9 * H.b]]), 1.8 * u, "#2e2a1e");
   } else if (o.hat === "chupalla") { // sombrero de paja chileno
     const col = "#e6c67e", yb = crown + 0.24 * HH, ht = 0.3 * HH, wb = 0.3 * W, wt = 0.27 * W, deg = (a * 180) / Math.PI;
     const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
@@ -636,6 +655,9 @@ export const bodyFront = (p     , o        , opts           ) => {
     } else if (prop === "copa" || prop === "colt") { // brazo en alto para brindar
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.2 * T.a + 12 * u, S[1] + 0.1 * HH], [tcx + 1.1 * T.a + 14 * u, S[1] - 0.32 * HH]], front: true });
+    } else if (prop === "linterna") { // brazo adelante con linterna, apuntando al costado
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.15 * T.a + 10 * u, S[1] + 0.32 * HH], [tcx + 1.25 * T.a + 26 * u, S[1] + 0.3 * HH]], front: true });
     } else if (prop === "maleta") {
       arms.push({ pts: hang(1, 0.25 * sw), front: true });
     } else if (prop === "icecream") {
@@ -684,6 +706,18 @@ export const bodyFront = (p     , o        , opts           ) => {
         p.poly([[xc - 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc + 3.5 * u], [xc - 3.5 * u, yc + 3.5 * u]], "#d9dde0", 1.5 * u);
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
+      if (o.bolsillos) for (const sx of [-1, 1]) { // bolsillos de pecho con tapa y botón (uniforme de campaña)
+        const bx = tcx + sx * 0.45 * T.a, by = chin + 0.3 * HH;
+        p.poly([[bx - 9 * u, by], [bx + 9 * u, by], [bx + 9 * u, by + 20 * u], [bx - 9 * u, by + 20 * u]], shade(o.jacket, 0.9), 1.4 * u);
+        p.poly([[bx - 10 * u, by - 2 * u], [bx + 10 * u, by - 2 * u], [bx + 10 * u, by + 5 * u], [bx, by + 8 * u], [bx - 10 * u, by + 5 * u]], shade(o.jacket, 0.8), 1.4 * u);
+        p.dot(bx, by + 5 * u, 1.8 * u, "#2a2a20"); }
+      if (o.cinturon) { // cinturón de lona con hebilla y cartucheras
+        const yb = torsoBot - 0.12 * HH; p.band([[tcx - 1.3 * T.a, yb], [tcx + 1.3 * T.a, yb]], o.cinturon, 0.09 * HH, 1.4 * u);
+        p.poly([[tcx - 6 * u, yb - 5 * u], [tcx + 6 * u, yb - 5 * u], [tcx + 6 * u, yb + 5 * u], [tcx - 6 * u, yb + 5 * u]], "#b8b49a", 1.4 * u);
+        for (const sx of [-1, 1]) p.poly([[tcx + sx * 0.55 * T.a - 7 * u, yb - 6 * u], [tcx + sx * 0.55 * T.a + 7 * u, yb - 6 * u], [tcx + sx * 0.55 * T.a + 7 * u, yb + 9 * u], [tcx + sx * 0.55 * T.a - 7 * u, yb + 9 * u]], shade(o.cinturon, 0.85), 1.3 * u); }
+      if (o.galon) { // galones de cabo: dos "V" amarillas en el pecho
+        const gx = tcx - 0.5 * T.a, gy = chin + 0.14 * HH;
+        for (let k = 0; k < (o.galon | 0); k++) p.band([[gx - 9 * u, gy + k * 6 * u], [gx, gy + 7 * u + k * 6 * u], [gx + 9 * u, gy + k * 6 * u]], "#e8c84a", 2.6 * u, 1 * u); }
       if (!RK || o.buttons) for (let i = 0; i < 4; i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
@@ -766,6 +800,11 @@ export const bodyFront = (p     , o        , opts           ) => {
       p.ell(hx, hy - 34 * u, 12 * u, 3.2 * u, "#d8b48a", 1.2 * u);
       p.stroke([[hx - 6 * u, hy - 40 * u], [hx - 5 * u, hy - 4 * u]], 2.2 * u, "rgba(255,255,255,0.8)");
       p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "linterna") { // linterna metálica con foco encendido
+      p.poly([[hx - 4 * u, hy - 7 * u], [hx + 26 * u, hy - 7 * u], [hx + 26 * u, hy + 7 * u], [hx - 4 * u, hy + 7 * u]], "#3a3e44", 1.8 * u);
+      p.poly([[hx + 24 * u, hy - 11 * u], [hx + 34 * u, hy - 11 * u], [hx + 34 * u, hy + 11 * u], [hx + 24 * u, hy + 11 * u]], "#6a7078", 1.8 * u);
+      p.ell(hx + 35 * u, hy, 3 * u, 9 * u, "#fff6c8", 1.2 * u);
+      p.dot(hx, hy, 5.5 * u);
     } else if (prop === "colt") { // revólver Colt en alto, cañón hacia arriba
       p.band([[hx + 2 * u, hy - 30 * u], [hx + 2 * u, hy - 74 * u]], "#6f7780", 6 * u, 1.6 * u, "round");
       p.poly([[hx - 9 * u, hy - 38 * u], [hx + 13 * u, hy - 38 * u], [hx + 13 * u, hy - 14 * u], [hx - 9 * u, hy - 14 * u]], "#8a929a", 2 * u);
@@ -802,7 +841,7 @@ export const bodyFront = (p     , o        , opts           ) => {
     p.poly(bpts, o.beard, 2.4 * u);
   }
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
-  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
+  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "casco";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
   if (o.glasses) { const fx = 300 + 7 * u * facing; // anteojos redondos de marco fino
     for (const sd of [-1, 1]) p.arc(fx + sd * 13 * u, hc, 10 * u, 10 * u, 0, 360, 2.2 * u, o.glasses);
@@ -947,7 +986,7 @@ export const bodySide = (p     , o        , opts          ) => {
     p.poly(bp, o.beard, 2.4 * u);
   }
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
-  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
+  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "casco";
   faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout");
   p.rot = null;
 };
