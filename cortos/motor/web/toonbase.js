@@ -501,6 +501,16 @@ const hatOn = (p     , o        , hp      , H      , cx        , hc        , lig
     p.ell(dx, dy, 0.64 * W, 0.06 * HH, shade(col, 0.78), ow, 0, 360, deg);
     if (!side) for (const sx of [-1, 1]) p.stroke(R([[cx + sx * 0.5 * W, yb + 0.02 * HH], [cx + sx * 0.42 * W, hc + 0.55 * H.b], [cx, hc + 1.02 * H.b]]), 1.8 * u, "#2e2a1e");
     else p.stroke(R([[cx - 0.1 * W, yb + 0.02 * HH], [cx + 0.05 * W, hc + 0.9 * H.b]]), 1.8 * u, "#2e2a1e");
+  } else if (o.hat === "sueste") { // sombrero de hule de marinero (sueste): copa baja y ala ancha caída atrás
+    const col = o.cap || "#e3b32e", yb = crown + 0.26 * HH, ht = 0.24 * HH, wb = 0.29 * W, wt = 0.22 * W, deg = (a * 180) / Math.PI;
+    const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx - wt * 0.6, yb - ht * 1.12], [cx + wt * 0.6, yb - ht * 1.12], [cx + wt, yb - ht]]);
+    const [bx, by] = R([[cx, yb + 2 * u]])[0];
+    p.ell(bx, by + 0.02 * HH, 0.6 * W, 0.1 * HH, shade(col, 0.82), ow, 0, 360, deg);
+    p.shadedFill(body, col, mul(col, SH_FELT), light, wt, 0.4);
+    p.poly(body, null, ow);
+    for (const k of [-0.5, 0, 0.5]) p.stroke(R([[cx + k * wt, yb - ht * 1.05], [cx + k * wt * 1.15, yb - 2 * u]]), 1.6 * u, shade(col, 0.7));
+    p.stroke(R([[cx - wt, yb - 0.05 * HH], [cx + wt, yb - 0.05 * HH]]), 2 * u, shade(col, 0.65));
+    if (!side) for (const sx of [-1, 1]) p.stroke(R([[cx + sx * 0.5 * W, yb + 0.03 * HH], [cx + sx * 0.4 * W, hc + 0.6 * H.b], [cx, hc + 1.02 * H.b]]), 1.8 * u, shade(col, 0.55));
   } else if (o.hat === "chupalla") { // sombrero de paja chileno
     const col = "#e6c67e", yb = crown + 0.24 * HH, ht = 0.3 * HH, wb = 0.3 * W, wt = 0.27 * W, deg = (a * 180) / Math.PI;
     const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
@@ -652,9 +662,12 @@ export const bodyFront = (p     , o        , opts           ) => {
     } else if (wave !== undefined) {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.1 * T.a + 10 * u + 3 * u * wave, S[1] - 0.22 * HH], [tcx + 1.18 * T.a + 16 * u + 12 * u * wave, S[1] - 0.6 * HH]], front: false });
-    } else if (prop === "copa" || prop === "colt") { // brazo en alto para brindar
+    } else if (prop === "copa" || prop === "colt" || prop === "arpon") { // brazo en alto para brindar (o arpón listo para lanzar)
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.2 * T.a + 12 * u, S[1] + 0.1 * HH], [tcx + 1.1 * T.a + 14 * u, S[1] - 0.32 * HH]], front: true });
+    } else if (prop === "pluma") { // brazo adelante y abajo, escribiendo con pluma
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.1 * T.a + 6 * u, S[1] + 0.42 * HH], [tcx + 0.7 * T.a, S[1] + 0.5 * HH]], front: true });
     } else if (prop === "linterna") { // brazo adelante con linterna, apuntando al costado
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.15 * T.a + 10 * u, S[1] + 0.32 * HH], [tcx + 1.25 * T.a + 26 * u, S[1] + 0.3 * HH]], front: true });
@@ -804,6 +817,17 @@ export const bodyFront = (p     , o        , opts           ) => {
       p.poly([[hx - 4 * u, hy - 7 * u], [hx + 26 * u, hy - 7 * u], [hx + 26 * u, hy + 7 * u], [hx - 4 * u, hy + 7 * u]], "#3a3e44", 1.8 * u);
       p.poly([[hx + 24 * u, hy - 11 * u], [hx + 34 * u, hy - 11 * u], [hx + 34 * u, hy + 11 * u], [hx + 24 * u, hy + 11 * u]], "#6a7078", 1.8 * u);
       p.ell(hx + 35 * u, hy, 3 * u, 9 * u, "#fff6c8", 1.2 * u);
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "arpon") { // arpón ballenero: asta de madera larga, punta de hierro con lengüeta y cabo enrollado
+      p.band([[hx - 4 * u, hy + 70 * u], [hx + 10 * u, hy - 150 * u]], "#a07444", 6 * u, 1.6 * u, "round");
+      for (const k of [0.35, 0.62]) { const yy = hy + 70 * u - k * 220 * u, xx = hx - 4 * u + k * 14 * u; p.stroke([[xx - 5 * u, yy], [xx + 5 * u, yy]], 1.6 * u); }
+      p.band([[hx + 10 * u, hy - 150 * u], [hx + 12 * u, hy - 182 * u]], "#6f7780", 3.6 * u, 1.4 * u, "round");
+      p.poly([[hx + 12 * u, hy - 212 * u], [hx + 22 * u, hy - 180 * u], [hx + 13 * u, hy - 186 * u], [hx + 4 * u, hy - 176 * u]], "#9aa2aa", 1.8 * u);
+      p.stroke([[hx - 4 * u, hy + 70 * u], [hx - 22 * u, hy + 96 * u], [hx - 40 * u, hy + 90 * u]], 2.2 * u, "#d8c69a");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "pluma") { // pluma de ave para escribir
+      p.poly([[hx - 2 * u, hy + 4 * u], [hx + 16 * u, hy - 48 * u], [hx + 30 * u, hy - 70 * u], [hx + 22 * u, hy - 40 * u], [hx + 4 * u, hy + 6 * u]], "#f6f2e6", 1.6 * u);
+      p.stroke([[hx + 1 * u, hy + 5 * u], [hx + 26 * u, hy - 64 * u]], 1.2 * u, "#b8ae98");
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "colt") { // revólver Colt en alto, cañón hacia arriba
       p.band([[hx + 2 * u, hy - 30 * u], [hx + 2 * u, hy - 74 * u]], "#6f7780", 6 * u, 1.6 * u, "round");
