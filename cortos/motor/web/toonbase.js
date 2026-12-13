@@ -662,18 +662,18 @@ export const bodyFront = (p     , o        , opts           ) => {
     } else if (wave !== undefined) {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.1 * T.a + 10 * u + 3 * u * wave, S[1] - 0.22 * HH], [tcx + 1.18 * T.a + 16 * u + 12 * u * wave, S[1] - 0.6 * HH]], front: false });
-    } else if (prop === "copa" || prop === "colt" || prop === "arpon") { // brazo en alto para brindar (o arpón listo para lanzar)
+    } else if (prop === "copa" || prop === "colt" || prop === "arpon" || prop === "botella") { // brazo en alto para brindar (o arpón listo para lanzar)
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.2 * T.a + 12 * u, S[1] + 0.1 * HH], [tcx + 1.1 * T.a + 14 * u, S[1] - 0.32 * HH]], front: true });
     } else if (prop === "pluma") { // brazo adelante y abajo, escribiendo con pluma
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.1 * T.a + 6 * u, S[1] + 0.42 * HH], [tcx + 0.7 * T.a, S[1] + 0.5 * HH]], front: true });
-    } else if (prop === "linterna") { // brazo adelante con linterna, apuntando al costado
+    } else if (prop === "linterna" || prop === "lupa") { // brazo adelante con linterna, apuntando al costado
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.15 * T.a + 10 * u, S[1] + 0.32 * HH], [tcx + 1.25 * T.a + 26 * u, S[1] + 0.3 * HH]], front: true });
     } else if (prop === "maleta") {
       arms.push({ pts: hang(1, 0.25 * sw), front: true });
-    } else if (prop === "icecream") {
+    } else if (prop === "icecream" || prop === "taza") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
     } else if (Array.isArray(prop)) {
@@ -812,6 +812,28 @@ export const bodyFront = (p     , o        , opts           ) => {
       p.poly([[hx - 12 * u, hy - 34 * u], [hx + 12 * u, hy - 34 * u], [hx + 10 * u, hy + 2 * u], [hx - 10 * u, hy + 2 * u]], "#b98a5c", 0);
       p.ell(hx, hy - 34 * u, 12 * u, 3.2 * u, "#d8b48a", 1.2 * u);
       p.stroke([[hx - 6 * u, hy - 40 * u], [hx - 5 * u, hy - 4 * u]], 2.2 * u, "rgba(255,255,255,0.8)");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "taza") { // taza de té con platillo (la once), a la altura del pecho
+      p.ell(hx + 2 * u, hy - 3 * u, 20 * u, 4.5 * u, "#f4f0e6", 1.8 * u);
+      p.poly([[hx - 12 * u, hy - 26 * u], [hx + 14 * u, hy - 26 * u], [hx + 10 * u, hy - 6 * u], [hx - 8 * u, hy - 6 * u]], "#f4f0e6", 2 * u);
+      p.stroke([[hx - 11 * u, hy - 19 * u], [hx + 13 * u, hy - 19 * u]], 2.4 * u, "#3f6fb5");
+      p.ell(hx + 1 * u, hy - 26 * u, 13 * u, 3 * u, "#9a5a2a", 1.2 * u);
+      p.arc(hx + 16 * u, hy - 17 * u, 6 * u, 6 * u, -90, 90, 2 * u);
+      for (const k of [0, 1]) p.stroke([[hx - 4 * u + k * 8 * u, hy - 32 * u], [hx - 7 * u + k * 8 * u, hy - 42 * u], [hx - 3 * u + k * 8 * u, hy - 52 * u]], 1.6 * u, "rgba(255,255,255,0.75)");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "botella") { // botella de aguardiente (vidrio claro, etiqueta y corcho), en alto
+      p.poly([[hx - 11 * u, hy - 50 * u], [hx + 11 * u, hy - 50 * u], [hx + 11 * u, hy + 6 * u], [hx - 11 * u, hy + 6 * u]], "#dfeef0", 2 * u);
+      p.poly([[hx - 4 * u, hy - 74 * u], [hx + 4 * u, hy - 74 * u], [hx + 5 * u, hy - 50 * u], [hx - 5 * u, hy - 50 * u]], "#dfeef0", 1.8 * u);
+      p.poly([[hx - 4 * u, hy - 82 * u], [hx + 4 * u, hy - 82 * u], [hx + 4 * u, hy - 73 * u], [hx - 4 * u, hy - 73 * u]], "#9a6a3e", 1.4 * u);
+      p.poly([[hx - 11 * u, hy - 36 * u], [hx + 11 * u, hy - 36 * u], [hx + 11 * u, hy - 14 * u], [hx - 11 * u, hy - 14 * u]], "#f1e2b8", 1.2 * u);
+      p.stroke([[hx - 6 * u, hy - 25 * u], [hx + 6 * u, hy - 25 * u]], 2 * u, "#8a2a22");
+      p.stroke([[hx - 6 * u, hy - 46 * u], [hx - 6 * u, hy - 38 * u]], 2 * u, "rgba(255,255,255,0.9)");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "lupa") { // lupa de historiador: mango de madera y lente con brillo
+      p.band([[hx - 2 * u, hy + 2 * u], [hx + 18 * u, hy - 12 * u]], "#7a4a2a", 5 * u, 1.5 * u, "round");
+      p.ell(hx + 34 * u, hy - 24 * u, 19 * u, 19 * u, "rgba(220,240,255,0.55)", 3.4 * u);
+      p.arc(hx + 34 * u, hy - 24 * u, 19 * u, 19 * u, 0, 360, 2.2 * u, "#c9a23a");
+      p.arc(hx + 30 * u, hy - 28 * u, 10 * u, 10 * u, 200, 260, 2.4 * u, "rgba(255,255,255,0.95)");
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "linterna") { // linterna metálica con foco encendido
       p.poly([[hx - 4 * u, hy - 7 * u], [hx + 26 * u, hy - 7 * u], [hx + 26 * u, hy + 7 * u], [hx - 4 * u, hy + 7 * u]], "#3a3e44", 1.8 * u);

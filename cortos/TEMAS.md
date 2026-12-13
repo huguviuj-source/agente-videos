@@ -21,9 +21,9 @@ van primero. Mínimo para hacerse: 30.
 - [x] 📅 ¿Por qué en Año Nuevo comemos lentejas, uvas y salimos con una maleta? — `anonuevo` (agente diario 2026-12-10)
 - [x] El caso del cabo de Putre (1977), sin nombrarlo — `putre` (agente diario 2026-12-11)
 - [x] Mocha Dick, la ballena blanca de la isla Mocha que inspiró *Moby Dick* — `mochadick` (agente diario 2026-12-12)
+- [x] ¿Por qué la "once" se llama once? (aguardiente = leyenda sin pruebas; lo probable: el bocado de las once de la mañana) — `once` (agente diario 2026-12-13)
 
 ## Pendientes, en orden (total = entretención + interés)
-- [ ] **40** (21+19) ¿Por qué la "once" se llama once?
 - [ ] **38** (22+16) ¿Por qué Chile es tan largo y flaco?
 - [ ] **38** (24+14) El Chilesaurus: un niño de 7 años encontró en Aysén el "ornitorrinco de los dinosaurios" (sin nombrar al niño)
 - [ ] **37** (19+18) ¿Por qué comemos sopaipillas cuando llueve?
