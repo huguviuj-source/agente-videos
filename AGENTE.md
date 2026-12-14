@@ -71,6 +71,14 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      `S.adoquines`, `S.vereda`, `S.tablas`, `S.pedregal`) y los objetos con `S.arbol` (cientos de hojas), `S.rocas`,
      `S.cerco` (alambre o tablas), `S.paredRoca` (minas, quebradas, cañones con estratos), `S.caja` con letras, `S.barril`,
      `S.linterna`. Nunca un plano liso de color bajo los personajes. Ver MOTOR.md y el ejemplo `cortos/_pruebas/suelos/story.js`.
+   - **Más detalle en todo** (pedido de martin 2026-12-13, comparando con RicksClips): montañas con `S.montana` /
+     `S.cordillera` según la zona (andes, verde, cerro, desierto con estratos, volcan), nubes 3D (`E.cloud`), agua que refleja
+     el cielo (`E.water`), llanos de fondo con `S.llano` (nunca un plano de un color hasta el horizonte), animales con
+     `animales.js` (`AN.animal("llama" | "guanaco" | "caballo" | "vaca" | ...)` y `AN.condor`, animados en cada cuadro) y
+     personas con oficio vestidas con `E.OFICIOS.<oficio>` (o con las claves de ropa nuevas: cuello, chaleco, reflectivo,
+     insignia, estetoscopio, gorros explorador/minero/kepi/bombero...). Ver MOTOR.md, sección "Paisaje, animales y ropa".
+     Antes de renderizar, mira las fotos de prueba y compáralas con las capturas de Ricks: si algo se ve más pobre (cerros
+     lisos, animales de esferas, ropa lisa), mejóralo antes de seguir.
    - **Luz según la hora de la historia** (pedido de martin): elige `light` según cuándo pasa cada escena (mañana, mediodía,
      tarde, atardecer, noche) y, si hay faroles, velas, fuego o ventanas, que se vean encendidos (`K.farol`, `K.fuego`,
      `E.luz`, `E.brillo`; ver MOTOR.md). Edificios con `frente` hacia la calle para que tengan locales y balcones. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan

@@ -103,3 +103,38 @@ instancias; el pasto y las hojas se mecen solos con el viento (no hay que animar
   mismo estilo (ej.: los moai tallados con toba porosa y líquenes de `cortos/moai/story.js`).
 - Costo: un parche de pasto de 40×14 m con `foco` + un árbol grande renderiza a ~3 s/cuadro a escala 0.75. La isla del moai
   (5 parches, 30 palmeras, 40 moai) ~6 s/cuadro a escala 1.
+
+## Paisaje, animales y ropa con más detalle (pedido de martin 2026-12-13, comparado con RicksClips)
+Antes/después: `cortos/_pruebas/antesdespues/story.js`. Pruebas: `_pruebas/detalle` (montañas), `_pruebas/animales`, `_pruebas/oficios`.
+- **Montañas:** en el look suave `E.mountain(...)` ya sale con relieve (lo registra suelos.js), pero para escenas nuevas usa
+  `S.montana(x, z, r, h, tipo, {seed, nieve, arboles, det, crestas, terrazas, bandas})` con tipo `"andes"` (roca con aristas,
+  quebradas y nieve que baja por las canaletas), `"verde"` (sur, bosque mixto), `"cerro"` (Chile central con espinos),
+  `"desierto"` (norte: roca rojiza con estratos y escalones), `"volcan"` (cono con cráter, nieve y lava vieja en las quebradas).
+  `S.cordillera(x0, z0, x1, z1, {picos, alto, ancho, tipo, seed, nieve})` arma una cadena de fondo. Las montañas usan menos
+  niebla que el resto para no verse lavadas.
+- **Nubes:** `E.cloud(...)` en el look suave ya es un cúmulo 3D (`S.nube(x, y, z, ancho, seed)`), iluminado por el sol.
+- **Agua:** `E.water(...)` en el look suave ya refleja el cielo (más reflejo mientras más rasante se mira), con ondas que se
+  mueven (`userData.flow(f, vx, vz)` igual que antes) y brillo del sol: `S.agua(w, d, x, y, z, color, {olas, tile})`.
+- **Llanos grandes de fondo:** `S.llano(x, z, w, d, {tipo: "pasto" | "seco" | "tierra" | "arena" | "nieve", color, seed, ondas,
+  foco: [x, z, r]})` en vez de un plano liso: cambia de color por manchas grandes (pasto verde, seco, oscuro) y su textura no
+  forma franjas a lo lejos. `ondas` = lomaje en metros, plano dentro de `foco`. Cerca de la acción sigue `S.pasto`, `S.tierra`...
+- **Animales 3D** (`import * as AN from "/motor/web/animales.js"`): `AN.animal(tipo, x, z, {yaw, y, s, seed, color, adornos})`
+  con tipo `llama` (`adornos: true` = pompones de lana en las orejas), `alpaca`, `guanaco`, `huemul` (macho con astas),
+  `caballo` (crin y cola de pelos; color 0 mulato, 1 alazán, 2 blanco, 3 negro, 4 bayo), `vaca` (0 overa negra, 1 overa colorada,
+  2 café), `oveja`, `perro` (quiltro: 0 café, 1 negro, 2 rubio, 3 café oscuro). Miran hacia +x (yaw gira). En `frame(f)`
+  llama `a.userData.anim(f, {modo})` con modo `"quieto"` (respira, mueve orejas y cola, parpadea), `"camina"`, `"trota"`,
+  `"galopa"`, `"come"` (cuello abajo) o `"mira"` (`giro` en radianes); también `baja` 0..1 y `vel`. Mueve el grupo tú
+  (`a.position.x = ...`) al ritmo del paso. `AN.condor(x, y, z, {yaw, s})` con `anim(f, {modo: "planea" | "aletea", inclina})`
+  (~3 m de punta a punta; se luce visto desde atrás o desde abajo). Nunca más llamas de esferas y cilindros.
+- **Ropa de las cartas (estilo rick):** todas las prendas tienen ahora tela con tejido, pliegues, costuras, ruedo con pespunte,
+  luz de borde y sombra; las mangas (`sleeves: true`) tienen brillo, arruga y puño. Claves nuevas del outfit: `tejido`
+  (`"sarga"` por defecto, `"punto"`, `"mezclilla"`, `"liso"`), `cuello` (`"camisa"`, `"solapa"` + `camisa` + `corbata`,
+  `"redondo"`, `"polo"`, `"marinero"`, `"clerical"`), `chaleco` (color: chaleco con bolsillos), `reflectivo` (color de las
+  cintas, también en mangas), `cierre`, `mancha` (tierra/hollín), `insignia`, `nombre` (piocha), `lapices`, `estetoscopio`,
+  `tela: false` (sin detalle). Gorros nuevos (`hat`): `"explorador"` (salacot), `"minero"` (casco con lámpara encendida),
+  `"gorra"` (de plato con visera; `cap`, `banda`, `escudo`), `"kepi"` (carabinero), `"marinero"`, `"bombero"` (casco chileno
+  con escudo; `cap` = color de la compañía), `"toque"` (cocinero), `"gorro"` (de lana), `"boina"`, `"sombrero"` (fieltro).
+- **Trajes por oficio listos:** `E.OFICIOS.<oficio>` = arqueologo, explorador, minero (moderno), minero1900, soldado,
+  marinero, capitan, medico, enfermera, cientifico, bombero, carabinero, cura, pescador, ballenero, cocinero, obrero,
+  profesor, campesino, periodista, aviador. Úsalos así: `outfit: { ...E.OFICIOS.minero, skin: ..., moustache: ... }` y agrega
+  el objeto en la mano por `opts.prop` (linterna, lupa, pluma, maleta...). Si el oficio no está, arma uno con las claves de arriba.

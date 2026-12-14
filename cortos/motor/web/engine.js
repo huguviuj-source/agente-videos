@@ -2,9 +2,9 @@
 // desenfoque de lente y cámaras que se deslizan. Todo es función pura del número de cuadro (f).
 // Pases: color (MSAA) -> normal+profundidad -> tinta + grado de color -> desenfoque (DOF) -> pantalla.
 import * as THREE from "three";
-import { Pen, bodyFront, bodySide, INK, setStyle, STYLE, DON_PANCHO } from "./toonbase.js";
+import { Pen, bodyFront, bodySide, INK, setStyle, STYLE, DON_PANCHO, OFICIOS } from "./toonbase.js";
 
-export { THREE, Pen, bodyFront, bodySide, INK, setStyle, STYLE, DON_PANCHO };
+export { THREE, Pen, bodyFront, bodySide, INK, setStyle, STYLE, DON_PANCHO, OFICIOS };
 export const FPS = 30;
 const Q = new URLSearchParams(location.search);
 export const SCALE = parseFloat(Q.get("scale") || "1");
@@ -177,6 +177,7 @@ export function terrain(size, seg, hfun, mat, tile = 6, cx = 0, cz = 0) {
 }
 export function hill(x, z, r, h, mat, y = 0) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), mat); m.scale.set(r, h, r); m.position.set(x, y, z); return add(m, root, { cast: false }); }
 export function mountain(x, z, r, h, rockMat, snow = 0.32, seed = 1) {
+  if (LOOK === "suave" && MEJORAS.mountain) return MEJORAS.mountain(x, z, r, h, rockMat, snow, seed);
   const gr = new THREE.Group(); gr.position.set(x, 0, z); gr.rotation.y = hash(seed) * 6;
   const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9, 1), rockMat); c.position.y = h / 2; gr.add(c);
   if (snow > 0) { const s = new THREE.Mesh(new THREE.ConeGeometry(r * snow * 1.04, h * snow * 1.01, 9, 1), toon("#ffffff", PAINT.snow())); s.position.y = h - (h * snow) / 2 + 0.02 * h; gr.add(s); }
@@ -215,6 +216,7 @@ export function house(x, z, w = 6, d = 5, h = 3.2, wall = "#f1e4c8", roof = "#b4
 }
 /** agua plana (lago, río): se marca para el pase de normales con normal plana */
 export function water(w, d, x = 0, y = 0, z = 0, color = "#3f8fb8") {
+  if (LOOK === "suave" && MEJORAS.water) return MEJORAS.water(w, d, x, y, z, color);
   const t = PAINT.water(color).clone(); t.needsUpdate = true; t.repeat.set(w / 8, d / 8);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), (LOOK === "suave" ? new THREE.MeshStandardMaterial({ color: "#ffffff", map: t, roughness: 0.35, metalness: 0 }) : new THREE.MeshToonMaterial({ color: "#ffffff", map: t, gradientMap: GRAD })));
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; m.userData.nd = "water"; root.add(m);
@@ -223,6 +225,7 @@ export function water(w, d, x = 0, y = 0, z = 0, color = "#3f8fb8") {
 }
 /** nube pintada (billboard lejano) */
 export function cloud(x, y, z, s = 30, seed = 1) {
+  if (LOOK === "suave" && MEJORAS.cloud) return MEJORAS.cloud(x, y, z, s, seed);
   const t = ctex("cloud" + (seed % 4), 512, 256, (g, cw, ch) => {
     const R = rng(seed * 13 + 1); g.fillStyle = "#ffffff";
     for (let i = 0; i < 9; i++) { const bx = cw * (0.2 + 0.6 * R()), by = ch * (0.45 + 0.2 * R()), r = ch * (0.18 + 0.16 * R()); g.beginPath(); g.arc(bx, by, r, 0, 7); g.fill(); }
