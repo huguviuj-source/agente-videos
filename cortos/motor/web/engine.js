@@ -93,10 +93,34 @@ export const mirada = (f, seed = 1) => {
 };
 /** vida en reposo (más rica que idle): respiración que estira la carta, traspaso de peso lento, cabeceos, miradas y parpadeos.
  *  Uso: const v = E.vivo(f, seed); actor = {..., bob: v.bob, sq: v.sq, roll: v.roll, opts: {..., tilt: v.tilt, headTilt: v.headTilt, look: v.look, blink: v.blink}} */
+/** valor que se SOSTIENE y cambia de golpe cada 1,3-3 s (pose a pose, como en Ricks): transición corta con sobrepaso */
+export const sostenido = (f, seed = 1, vals = [-1, -0.5, 0, 0.5, 1], tr = 6, minL = 40, maxL = 90) => {
+  let t = 0, prev = 0, cur = vals[Math.floor(hash(seed, 31) * vals.length)];
+  for (let i = 0; i < 400; i++) { const L = minL + Math.floor(hash(seed + i, 13) * (maxL - minL)); if (t + L > f) break; t += L; prev = cur; cur = vals[Math.floor(hash(seed + i, 17) * vals.length)]; }
+  return lerp(prev, cur, back(Math.max(0, f - t) / tr, 1.4));
+};
 export const vivo = (f, seed = 1, k = 1) => {
   const br = Math.sin((2 * Math.PI * f) / (FPS * 3.6) + seed);
-  return { bob: 0.004 * k * br, sq: 0.009 * k * br, roll: 0.012 * k * noise1(f / 95, seed + 2), tilt: 1.3 * k * noise1(f / 50, seed), headTilt: 2.6 * k * noise1(f / 38, seed + 9),
-    look: k * mirada(f, seed), blink: blinkAt(f, seed) };
+  // inclinaciones de cabeza grandes y sostenidas (±8°) + traspaso de peso, con un poco de ruido para que nunca quede congelado
+  return { bob: 0.004 * k * br, sq: 0.009 * k * br, roll: 0.012 * k * noise1(f / 95, seed + 2), tilt: k * (2.2 * sostenido(f, seed + 3, [-1, -0.4, 0, 0.5, 1], 8, 55, 110) + 0.5 * noise1(f / 50, seed)),
+    headTilt: k * (8 * sostenido(f, seed + 9, [-1, -0.6, 0, 0.4, 0.8, 1], 6, 40, 85) + 1.2 * noise1(f / 38, seed + 9)), look: k * mirada(f, seed), blink: blinkAt(f, seed) };
+};
+/** POSE A POSE para una persona: keys = [[cuadro, {brazos, expr, tilt, headTilt, look, prop...}], ...] ordenadas.
+ *  Cada pose se alcanza en tr cuadros con sobrepaso y luego se sostiene (los brazos van en arco). Devuelve opts listos para la carta
+ *  (los números se mezclan, brazos → [antes, ahora, t], el resto cambia a mitad de la transición) + acento {sq, bob} para la carta.
+ *  Ej.: const P = E.poses(f, [[0, {brazos: "jarra", expr: "stern"}], [40, {brazos: ["cae", "senala"], headTilt: -8, expr: "grin"}]]);
+ *       actor = {..., sq: P.sq, bob: P.bob, opts: {...P.opts, look: v.look}} */
+export const poses = (f, keys, tr = 6) => {
+  let i = 0; while (i + 1 < keys.length && keys[i + 1][0] <= f) i++;
+  const [f1, b] = keys[i], a = i > 0 ? keys[i - 1][1] : b, t = i > 0 ? clamp01((f - f1) / tr) : 1, e = back(t, 1.6), opts = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const va = a[k] ?? (typeof b[k] === "number" ? 0 : undefined), vb = b[k] ?? (typeof a[k] === "number" ? 0 : undefined);
+    if (k === "brazos") { const L = (q, j) => (q == null ? "cae" : typeof q === "string" ? q : q[j]); opts.brazos = t >= 1 ? vb : [0, 1].map((j) => [L(va, j), L(vb, j), e]); }
+    else if (typeof va === "number" && typeof vb === "number") opts[k] = lerp(va, vb, e);
+    else opts[k] = t < 0.5 ? va : vb;
+  }
+  const u = i > 0 ? (f - f1) / 14 : 9; // acento: el cuerpo se encoge un poco al llegar a la pose y rebota
+  return { opts, sq: i > 0 ? -0.04 * resorte(u, 2.5) : 0, bob: i > 0 ? 0.006 * Math.max(0, resorte(u, 2.5)) : 0 };
 };
 const resorte = (x, k = 3, d = 4.5) => (x < 0 ? 0 : Math.exp(-d * x) * Math.cos(k * Math.PI * x)); // 1 → oscila y se calma
 /** gestos con anticipación → acción → sobrepaso → asentarse. f0: cuadro en que empieza. o: {alto (salto, m), dir (golpe: ±1), dur (risa)}
@@ -469,6 +493,7 @@ function placeCards(actors, fxs) {
     const mirror = !!a.mirror, opts = { light: light2D(mirror), seed: a.seed ?? 1, ...a.opts };
     const q = { ...opts, phase: qn(opts.phase ?? 0, 24), tilt: qn(opts.tilt ?? 0, 2), headTilt: qn(opts.headTilt ?? 0, 2), blink: qn(+(opts.blink ?? 0), 2), look: qn(opts.look ?? 0, 10), nod: qn(opts.nod ?? 0, 12) };
     if (Array.isArray(q.prop)) q.prop = [q.prop[0], qn(q.prop[1], 30), q.prop[2]];
+    if (Array.isArray(q.brazos)) q.brazos = q.brazos.map((b) => (Array.isArray(b) ? [b[0], b[1], qn(b[2], 20)] : b));
     const key = JSON.stringify([a.outfit, q, !!a.side]);
     const tex = cardTex(key, cw, ch, k, (p) => (a.side ? bodySide(p, a.outfit, q) : bodyFront(p, a.outfit, q)));
     c.mat.color.set(LIGHT.card); cardTint(a.x, a.y ?? 0, a.z, c.mat.color);
@@ -511,8 +536,14 @@ const rtPost = new THREE.WebGLRenderTarget(W, H, rtOpts);
 const BW = Math.round(W / 4), BH = Math.round(H / 4);
 const rtB1 = new THREE.WebGLRenderTarget(BW, BH, rtOpts), rtB2 = new THREE.WebGLRenderTarget(BW, BH, rtOpts);
 
-const ndVert = `varying vec3 vN; varying float vD; varying vec2 vUv;
-  void main(){ vec4 p = vec4(position, 1.0); vec3 nn = normal;
+const ndVert = `#include <common>
+#include <skinning_pars_vertex>
+varying vec3 vN; varying float vD; varying vec2 vUv;
+  void main(){ vec3 objectNormal = normal; vec3 transformed = position;
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <skinning_vertex>
+    vec4 p = vec4(transformed, 1.0); vec3 nn = objectNormal;
   #ifdef USE_INSTANCING
     p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn;
   #endif

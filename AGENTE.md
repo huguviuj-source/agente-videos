@@ -83,6 +83,11 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      con `a.userData.vel(modo)` para que las patas no patinen. Ningún personaje se queda tieso: `E.vivo` en reposo, `E.paso`
      para caminar (arranca y frena suave) y `E.gesto` en cada reacción del guion (sorpresa, risa, asiente, niega, salto, golpe,
      giro), 0–3 cuadros antes de la palabra. Detalle en `cortos/MOTOR.md` → "Movimiento de personajes".
+   - **Animales de una sola pieza y personas pose a pose** (pedido de martin 2026-12-14: "que se vean rellenos, de una sola
+     forma" y "compara con otros creadores"): `AN.animal` ya arma cada animal como UN cuerpo liso con huesos (no lo cambies por
+     esferas o tubos sueltos). Las personas que hablan cambian de pose cada 1–3 s y la sostienen, con manos que hacen cosas:
+     `E.poses(f, claves)` + `opts.brazos` (jarra, explica, senala, cruzados, menton, boca, cabeza, encoge, arriba, celebra).
+     Elige la pose según lo que dice el guion (duda → menton, sorpresa → boca, exagerar → encoge, mostrar algo → senala).
    - **Luz según la hora de la historia** (pedido de martin): elige `light` según cuándo pasa cada escena (mañana, mediodía,
      tarde, atardecer, noche) y, si hay faroles, velas, fuego o ventanas, que se vean encendidos (`K.farol`, `K.fuego`,
      `E.luz`, `E.brillo`; ver MOTOR.md). Edificios con `frente` hacia la calle para que tengan locales y balcones. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan

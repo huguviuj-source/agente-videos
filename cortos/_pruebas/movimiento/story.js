@@ -1,13 +1,15 @@
 // Prueba de movimiento (pedido de martin 2026-12-14: "mejorar el movimiento de los personajes, busca referencias"):
 // A) Don Pancho camina, arranca y frena suave (E.paso), queda vivo (E.vivo: respira, mira, cambia el peso), se sorprende y asiente.
 // B) gestos con anticipación y rebote (E.gesto): salto, risa, giro, golpe, enojo.
-// C) animales con pisadas reales (paso, trote, pasto) junto a un personaje que camina al ritmo de la llama, y un cóndor.
+// P) pose a pose (como Ricks): conversación donde las poses cambian rápido y se sostienen, con manos que hacen cosas
+//    (mano en la cintura, explicar, señalar, brazos cruzados, mano al mentón, encogerse, mano a la boca, manos a la cabeza, celebrar).
+// C) animales de una sola pieza con pisadas reales (paso, trote, pasto) junto a un personaje que camina al ritmo de la llama, y un cóndor.
 import * as E from "/motor/web/engine.js";
 import * as S from "/motor/web/suelos.js";
 import * as AN from "/motor/web/animales.js";
 export const LOOK = "suave";
 export const EXPO = 1.25;
-export const TOTAL = 450;
+export const TOTAL = 600;
 export const CUES = [];
 export const MUSIC = { bpm: 100, stop: 99, drone: false };
 const W = {};
@@ -28,8 +30,24 @@ export function build() {
 const V = (f, s, k = 1) => E.vivo(f, s, k);
 const carta = (x, z, outfit, seed, g, opts = {}, extra = {}) => ({ x, y: 0, z, outfit, seed, s: 0.85, bob: g.bob ?? 0, sq: g.sq ?? 0, roll: g.roll ?? 0, sx: g.sx ?? 1, ...extra,
   opts: { mode: "stand", expr: "neutral", blink: g.blink ?? E.blinkAt(0, seed), tilt: g.tilt ?? 0, headTilt: g.headTilt ?? 0, look: g.look ?? 0, nod: g.nod ?? 0, ...opts } });
-export function frame(f) {
+// P: claves de pose de Don Pancho (izquierda) y del profesor (derecha)
+const KP = [[120, { brazos: "jarra", expr: "neutral", headTilt: 4, tilt: -2 }], [138, { brazos: ["cae", "explica"], expr: "grin", headTilt: -7, tilt: -3 }],
+  [172, { brazos: ["cae", "senala"], expr: "grin", headTilt: 7, tilt: -4 }], [206, { brazos: "cruzados", expr: "stern", headTilt: -4, tilt: 1 }], [242, { brazos: "celebra", expr: "laugh", headTilt: 8, tilt: 0 }]];
+const KH = [[120, { brazos: ["cae", "menton"], expr: "neutral", headTilt: -8, tilt: 2 }], [152, { brazos: "encoge", expr: "nervous", headTilt: 9, tilt: 0 }],
+  [186, { brazos: ["boca", "cae"], expr: "shock", headTilt: -5, tilt: 3 }], [222, { brazos: "cabeza", expr: "dazed", headTilt: 6, tilt: 0 }], [248, { brazos: ["jarra", "arriba"], expr: "laugh", headTilt: -8, tilt: 2 }]];
+export function frame(f0) {
   const actors = []; let cam, sh;
+  if (f0 >= 120 && f0 < 270) { // P
+    for (const k of ["llama", "caballo", "perro", "oveja", "oveja2", "alpaca", "condor"]) W[k].position.x = 400;
+    const f = f0, A = E.poses(f, KP), B = E.poses(f, KH);
+    const gA = E.mezclaGestos(V(f, 4, 0.35), { sq: A.sq, bob: A.bob, tilt: A.opts.tilt, headTilt: A.opts.headTilt }, E.gesto(f, 242, "risa", { dur: 28 }));
+    const gB = E.mezclaGestos(V(f, 31, 0.35), { sq: B.sq, bob: B.bob, tilt: B.opts.tilt, headTilt: B.opts.headTilt }, E.gesto(f, 186, "sorpresa", { dir: -1 }), E.gesto(f, 248, "salto", { alto: 0.25 }));
+    actors.push(carta(-0.34, 0, E.DON_PANCHO, 4, gA, { brazos: A.opts.brazos, expr: A.opts.expr, look: 0.6, facing: 0.5 }));
+    actors.push(carta(0.36, -0.05, { ...E.OFICIOS.profesor }, 31, gB, { brazos: B.opts.brazos, expr: B.opts.expr, look: -0.6, facing: -0.5 }));
+    cam = E.camFromKeys([{ f: 120, pos: [0, 1.25, 3.9], look: [0, 1.18, 0], fov: 40 }, { f: 269, pos: [0.04, 1.28, 3.45], look: [0, 1.22, 0], fov: 40 }], f, {}); sh = [0, 0, 0, 5];
+    return { cam, actors, light: "mediodia", shadow: sh, dof: { cInf: 0 } };
+  }
+  const f = f0 >= 270 ? f0 - 150 : f0;
   if (f < 240) for (const k of ["llama", "caballo", "perro", "oveja", "oveja2", "alpaca", "condor"]) W[k].position.x = 400; // los animales salen en C
   if (f < 120) { // A
     const p = E.paso(f, 8, 66, 1.15, 2.1), x = -2.6 + p.dist, v = V(f, 4, p.anda ? 0.3 : 1);

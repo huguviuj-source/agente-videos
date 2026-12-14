@@ -133,6 +133,14 @@ Antes/después: `cortos/_pruebas/antesdespues/story.js`. Pruebas: `_pruebas/deta
   Pisadas de referencia: paso lateral (TI → DI → TD → DD, 66 % de apoyo), trote en diagonales, galope transverso; el
   cuerpo baja en el doble apoyo, el caballo cabecea, la cola llega tarde. Prueba: `_pruebas/retratos`. `AN.condor(x, y, z, {yaw, s})` con `anim(f, {modo: "planea" | "aletea", inclina})`
   (~3 m de punta a punta; se luce visto desde atrás o desde abajo). Nunca más llamas de esferas y cilindros.
+  v3 (2026-12-14, martin: "que se vean rellenos, de una sola forma, no armados con figuras distintas"): tronco, cuello,
+  cabeza, patas, cola y lana se definen como tubos/elipsoides en huesos, se funden en UN campo de distancia con mínimo suave
+  (uniones redondeadas), se convierten en malla con *surface nets* (suavizada con Taubin) y se les pone piel con huesos
+  (`THREE.SkinnedMesh`): la misma malla se dobla en hombros, rodillas, corvejones, cuello y cola. Color por vértice (manchas,
+  panza, cara) × pelaje proyectado desde tres lados sobre la pose de reposo, y sombra horneada en pliegues. Aparte siguen solo
+  ojos, orejas, cuernos/astas, cascos, crin y pompones. El pase de tinta (`ndVert`) ya soporta piel con huesos. Armar los 8
+  animales toma ~45 s al cargar la historia. Comparado con modelos libres de otros creadores (Quaternius, zorro de Khronos):
+  `/mnt/project-files/agente-videos/animales_comparacion_creadores.jpg`; de ahí salieron cuerpos más delgados y patas más largas.
 - **Ropa de las cartas (estilo rick):** todas las prendas tienen ahora tela con tejido, pliegues, costuras, ruedo con pespunte,
   luz de borde y sombra; las mangas (`sleeves: true`) tienen brillo, arruga y puño. Claves nuevas del outfit: `tejido`
   (`"sarga"` por defecto, `"punto"`, `"mezclilla"`, `"liso"`), `cuello` (`"camisa"`, `"solapa"` + `camisa` + `corbata`,
@@ -159,6 +167,18 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
   asentarse: `"salto"` (`alto` m), `"aterriza"`, `"sorpresa"` (con expr "shock"), `"asiente"`, `"niega"`, `"risa"` (`dur`,
   con expr "laugh"), `"golpe"` (`dir` ±1), `"enojo"`, `"giro"` (darse vuelta en 6 cuadros; después deja `sx` en −1 o usa `mirror`).
   Pon el gesto 0–3 cuadros antes de la palabra que lo motiva.
+- **Pose a pose (como Ricks):** `E.vivo` ya no es ruido continuo: la cabeza se inclina hasta ±8° y el peso cambia, y cada
+  pose se SOSTIENE 1,3–3 s con un cambio rápido con sobrepaso (`E.sostenido(f, seed, valores)` para usarlo en otras cosas).
+- **Brazos que hacen cosas:** `opts.brazos` = `"pose"` (los dos) o `[izq, der]`; cada uno es `"pose"` o `[poseA, poseB, t]`
+  (mezcla en arco alrededor del hombro). Poses: `cae`, `jarra` (mano en la cintura), `explica` (palma abierta), `senala`
+  (con dedo), `arriba`, `celebra`, `encoge` (no sé), `cruzados`, `menton` (pensando), `boca` (¡oh!), `cabeza` (desesperado).
+  `menton`, `boca` y `cabeza` se dibujan encima de la cara. Si hay `prop`, el brazo derecho lo sostiene igual.
+- `E.poses(f, claves, tr = 6)` → `{opts, sq, bob}`: claves `[[cuadro, {brazos, expr, tilt, headTilt, look...}], ...]`; llega a
+  cada pose en `tr` cuadros con sobrepaso y la sostiene; `sq`/`bob` son el acento al llegar. Ejemplo (conversación):
+  `const P = E.poses(f, [[0, {brazos: ["cae", "menton"], expr: "neutral", headTilt: -8}], [40, {brazos: "encoge", expr: "nervous", headTilt: 9}]]);
+   const g = E.mezclaGestos(E.vivo(f, 4, 0.35), {sq: P.sq, bob: P.bob, headTilt: P.opts.headTilt, tilt: P.opts.tilt});
+   ... opts: {mode: "stand", brazos: P.opts.brazos, expr: P.opts.expr, headTilt: g.headTilt, tilt: g.tilt, look: 0.6}`
+  Pon a los que conversan mirándose (`look` ±0.6, `facing` ±0.5) y cambia de pose en cada frase del guion.
 - `E.mezclaGestos(a, b, ...)` suma varios (bob, sq, roll, tilt, headTilt, look, nod; `sx` se multiplica). Ejemplo:
   `const g = E.mezclaGestos(E.vivo(f, 4), E.gesto(f, 86, "sorpresa"));
    actors.push({ x, y: 0, z, outfit: E.DON_PANCHO, seed: 4, s: 0.85, bob: g.bob, sq: g.sq, roll: g.roll, sx: g.sx,

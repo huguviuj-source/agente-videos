@@ -744,7 +744,7 @@ const pechoDetalle = (p, o, tcx, T, chin, torsoBot, HH, u, seed) => {
 
 export const bodyFront = (p     , o        , opts           ) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1, nod = 0 } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, nod = 0, brazos = null } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
@@ -843,6 +843,30 @@ export const bodyFront = (p     , o        , opts           ) => {
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
+  // ---- poses de brazos (referencia: animación pose a pose; Ricks usa manos que hacen cosas: mentón, boca, cintura, señalar).
+  // brazos: "pose" (los dos) o [izq, der]; cada uno "pose" o [poseA, poseB, t] (mezcla en arco alrededor del hombro).
+  // poses: cae, jarra (mano en la cintura), senala, arriba, explica, encoge, cruzados, menton, cabeza, boca, celebra
+  const POSE = (q, s) => { const S = sh(s), S1 = S[1], X = (k, du) => tcx + s * (k * T.a + du * u);
+    switch (q) {
+      case "jarra": return { E: [X(1.5, 12), S1 + 0.3 * HH], H: [X(0.98, 0), torsoBot - 0.2 * HH], front: true };
+      case "senala": return { E: [X(1.3, 16), S1 - 0.02 * HH], H: [X(1.45, 40), S1 - 0.16 * HH], dedo: true };
+      case "arriba": return { E: [X(1.15, 8), S1 - 0.32 * HH], H: [X(1.2, 12), S1 - 0.75 * HH], dedo: true };
+      case "celebra": return { E: [X(1.35, 16), S1 - 0.25 * HH], H: [X(1.55, 26), S1 - 0.68 * HH] };
+      case "explica": return { E: [X(1.12, 6), S1 + 0.44 * HH], H: [X(1.25, 24), S1 + 0.26 * HH], palma: true };
+      case "encoge": return { E: [X(1.1, 4), S1 + 0.38 * HH], H: [X(1.45, 28), S1 + 0.2 * HH], palma: true };
+      case "cruzados": return { E: [X(1.12, 5), S1 + 0.42 * HH], H: [tcx - s * 0.5 * T.a, S1 + 0.34 * HH], front: true };
+      case "menton": return { E: [X(0.95, 4), S1 + 0.46 * HH], H: [300 + s * 0.28 * H.a, chin - 0.04 * HH], over: true };
+      case "boca": return { E: [X(0.9, 2), S1 + 0.42 * HH], H: [300 + s * 0.1 * H.a, hc + 0.48 * H.b], over: true };
+      case "cabeza": return { E: [X(1.45, 18), S1 - 0.28 * HH], H: [300 + s * 0.94 * H.a, hc - 0.22 * H.b], over: true };
+      default: { const h = hang(s, 0); return { E: h[1], H: h[2] }; } } };
+  const polar = (S, P) => [Math.atan2(P[1] - S[1], P[0] - S[0]), Math.hypot(P[0] - S[0], P[1] - S[1])];
+  const brazoPose = (q, s) => { const S = sh(s);
+    if (!Array.isArray(q)) { const r = POSE(q, s); return { pts: [S, r.E, r.H], front: !!r.front, over: !!r.over, dedo: r.dedo, palma: r.palma, pose: true }; }
+    const [qa, qb, t0] = q, t = clamp(t0, -0.1, 1.15), a = POSE(qa, s), b = POSE(qb, s), mezcla = (A, B) => { const [aa, ra] = polar(S, A), [ab, rb] = polar(S, B); let d = ab - aa; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+      const ang = aa + d * t, r = ra + (rb - ra) * t; return [S[0] + Math.cos(ang) * r, S[1] + Math.sin(ang) * r]; };
+    const k = t < 0.5 ? a : b; return { pts: [S, mezcla(a.E, b.E), mezcla(a.H, b.H)], front: !!k.front, over: !!k.over, dedo: k.dedo, palma: k.palma, pose: true }; };
+  if (brazos && mode !== "sit" && mode !== "fall") { const lst = typeof brazos === "string" ? [brazos, brazos] : brazos;
+    for (const [k, s] of [[0, -1], [1, 1]]) { const q = lst[k]; if (!q || (k === 1 && (prop || rifle || wave !== undefined))) continue; arms[k] = brazoPose(q, s); } }
   const drawArm = (a     ) => {
     const c = curve(a.pts[0], a.pts[1], a.pts[2]);
     if (RK && o.sleeves) { p.stroke(c, 7.5 * u + 2 * 2.6 * u, INK); p.stroke(c, 7.5 * u, armCol);
@@ -852,6 +876,9 @@ export const bodyFront = (p     , o        , opts           ) => {
       p.dot(a.pts[2][0], a.pts[2][1], 4.6 * u); }
     else if (RK) { p.stroke(c, 3.2 * u, INK); p.dot(a.pts[2][0], a.pts[2][1], 4.2 * u); }
     else { p.stroke(c, 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); }
+    if (a.dedo || a.palma) { const [hx, hy] = a.pts[2], dx = hx - a.pts[1][0], dy = hy - a.pts[1][1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+      if (a.dedo) p.stroke([[hx, hy], [hx + ux * 9 * u, hy + uy * 9 * u]], 2.6 * u, INK); // dedo índice
+      else { p.stroke([[hx, hy], [hx + ux * 6 * u - uy * 3 * u, hy + uy * 6 * u + ux * 3 * u]], 2.2 * u, INK); p.stroke([[hx, hy], [hx + ux * 6 * u + uy * 3 * u, hy + uy * 6 * u - ux * 3 * u]], 2.2 * u, INK); } } // palma abierta
   };
   // behind the body: rifle, sword, arms
   if (rifle) {
@@ -862,7 +889,7 @@ export const bodyFront = (p     , o        , opts           ) => {
     const s0     = [tcx - 0.75 * T.a, torsoBot - 0.2 * HH];
     p.band([s0, [s0[0] - Math.sin(rad(25)) * 0.8 * HH, s0[1] + Math.cos(rad(25)) * 0.8 * HH]], "#c9ccd2", 3 * u, 1.2 * u, "round");
   }
-  for (const a of arms) if (!a.front) drawArm(a);
+  for (const a of arms) if (!a.front && !a.over) drawArm(a);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
     const D       = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 0.006, seed: seed + 9 };
@@ -956,8 +983,8 @@ export const bodyFront = (p     , o        , opts           ) => {
     }
   }
   // in front of the body: hands holding props
-  for (const a of arms) if (a.front) {
-    drawArm(a);
+  for (const a of arms) if (a.front && !a.over) {
+    drawArm(a); if (a.pose) continue;
     const [hx, hy] = a.pts[2];
     if (prop === "maleta") {
       drawMaleta(p, hx, hy, u, o.maleta);
@@ -1063,6 +1090,8 @@ export const bodyFront = (p     , o        , opts           ) => {
   if (o.laurel) { // corona de laurel: hojas a lo largo del contorno de la cabeza, de las sienes a la coronilla
     for (const sd of [-1, 1]) for (let i = 0; i < 7; i++) { const ph = rad(8 + 11 * i), x = 300 + sd * H.a * 0.96 * Math.cos(ph), y = hc - H.b * 0.96 * Math.sin(ph);
       p.ell(x, y, 7 * u, 3.2 * u, o.laurel, 1.3 * u, 0, 360, sd * (90 - (8 + 11 * i)) - sd * 30); } }
+  // manos sobre la cara o la cabeza (mentón, boca, cabeza): van encima de la cabeza
+  if (arms.some((a) => a.over)) { p.rot = A ? [rad(A), 300, hipY] : null; for (const a of arms) if (a.over) drawArm(a); }
   p.rot = null;
 };
 
