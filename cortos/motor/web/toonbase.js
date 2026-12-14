@@ -637,6 +637,37 @@ const hatOn = (p     , o        , hp      , H      , cx        , hc        , lig
     p.clip(body, () => { p.band(R([[cx - wt - 4 * u, yb - 0.08 * HH], [cx + wt + 4 * u, yb - 0.08 * HH]]), o.banda ?? "#2a1e16", 0.08 * HH, 0.8 * u); p.stroke(R([[cx, yb - ht * 0.86], [cx, yb - ht * 0.45]]), 1.6 * u, "rgba(0,0,0,0.22)"); });
     p.poly(body, null, ow);
     p.ell(bx, by, 0.68 * W, 0.08 * HH, shade(col, 0.95), ow, 0, 180, deg);
+  } else if (o.hat === "pascuero") { // gorro del Viejito Pascuero: cono de felpa roja que cae hacia un lado, borde de piel blanca y pompón
+    const col = o.cap || "#c8262c", piel = o.trim || "#f8f6f0", yb = crown + 0.3 * HH, sd = o.hatSide ?? 1, deg = (a * 180) / Math.PI;
+    const tip = [cx + sd * 0.62 * W, yb - 0.12 * HH];
+    const cone = R([...sag(yb, 0.52 * W).reverse(), ...curve([cx - sd * 0.46 * W, yb - 0.05 * HH], [cx - sd * 0.05 * W, yb - 0.72 * HH], [cx + sd * 0.5 * W, yb - 0.44 * HH], 10),
+      tip, ...curve([cx + sd * 0.5 * W, yb - 0.28 * HH], [cx + sd * 0.3 * W, yb - 0.42 * HH], [cx + sd * 0.5 * W, yb - 0.05 * HH], 6)]);
+    p.shadedFill(cone, col, mul(col, SH_FELT), light, 0.55 * W, 0.45);
+    p.clip(cone, () => { for (let k = 0; k < 5; k++) p.stroke(R(curve([cx - sd * (0.3 - k * 0.12) * W, yb - 0.02 * HH], [cx - sd * (0.1 - k * 0.1) * W, yb - (0.45 + k * 0.03) * HH], [cx + sd * (0.2 + k * 0.06) * W, yb - (0.5 - k * 0.02) * HH], 8)), 1.4 * u, "rgba(0,0,0,0.14)");
+      p.stroke(R(curve([cx - sd * 0.3 * W, yb - 0.1 * HH], [cx - sd * 0.08 * W, yb - 0.55 * HH], [cx + sd * 0.3 * W, yb - 0.55 * HH], 8)), 4 * u, "rgba(255,255,255,0.16)"); });
+    p.poly(cone, null, ow);
+    // borde de piel: banda gruesa con borde ondulado de mechones
+    const fur = [], n = 16;
+    for (let i = 0; i <= n; i++) { const t = i / n, x = cx + 0.6 * W * (2 * t - 1); fur.push([x, yb + 0.1 * HH + 3 * u * (1 - (2 * t - 1) ** 2) + (i % 2 ? 2.5 * u : 0)]); }
+    for (let i = n; i >= 0; i--) { const t = i / n, x = cx + 0.58 * W * (2 * t - 1); fur.push([x, yb - 0.12 * HH + (i % 2 ? -2.5 * u : 0)]); }
+    const furR = R(fur); p.shadedFill(furR, piel, mul(piel, SH_FELT), light, 0.6 * W, 0.35);
+    p.clip(furR, () => { for (let i = 0; i < 26; i++) { const x = cx + (rnd(seed, 300 + i) - 0.5) * 1.15 * W, y = yb + (rnd(seed, 330 + i) - 0.5) * 0.18 * HH; p.arc(...R([[x, y]])[0], 4 * u, 3 * u, 200, 340, 1.2 * u, "rgba(120,110,100,0.35)"); } });
+    p.poly(furR, null, ow);
+    // pompón que cuelga de la punta
+    const [px, py] = R([[tip[0], tip[1] + 0.1 * HH]])[0];
+    p.ell(px, py, 0.17 * W, 0.17 * W, piel, ow, 0, 360, deg);
+    p.ell(px - 3 * u, py - 4 * u, 0.08 * W, 0.06 * W, "rgba(255,255,255,0.8)", 0, 0, 360, deg);
+    for (let i = 0; i < 7; i++) { const an = (i / 7) * Math.PI * 2; p.arc(px + Math.cos(an) * 0.1 * W, py + Math.sin(an) * 0.1 * W, 3 * u, 2 * u, 0, 180, 1 * u, "rgba(120,110,100,0.4)"); }
+  } else if (o.hat === "corona") { // corona de rey mago: aro de oro con puntas, gemas y borde de terciopelo
+    const col = o.cap || "#e3b64a", gem = o.gema || "#c0262a", yb = crown + 0.24 * HH, ht = 0.34 * HH, w0 = 0.48 * W;
+    const vel = R(ellPtsX(cx, yb - 0.02 * HH, 0.42 * W, 0.36 * HH, 180, 360)); p.shadedFill(vel, o.terciopelo || "#7a1f3a", mul(o.terciopelo || "#7a1f3a", SH_FELT), light, 0.42 * W, 0.4); p.poly(vel, null, ow);
+    const pts = [[cx - w0, yb + 0.04 * HH]];
+    for (let i = 0; i <= 8; i++) { const x = cx - w0 + (i / 8) * 2 * w0; pts.push([x, yb - (i % 2 ? 0.55 : 1) * ht]); if (i < 8) pts.push([x + w0 / 8, yb - 0.5 * ht]); }
+    pts.push([cx + w0, yb + 0.04 * HH]);
+    const cr = R(pts); p.shadedFill(cr, col, mul(col, SH_FELT), light, w0, 0.6); p.poly(cr, null, ow);
+    p.band(R([[cx - w0, yb - 0.05 * HH], [cx + w0, yb - 0.05 * HH]]), shade(col, 0.85), 0.07 * HH, 1 * u);
+    for (let i = 0; i <= 8; i += 2) { const [gx, gy] = R([[cx - w0 + (i / 8) * 2 * w0, yb - ht]])[0]; p.ell(gx, gy, 3.5 * u, 3.5 * u, "#f8f0d0", 1.2 * u); }
+    for (const dx of [-0.6, 0, 0.6]) { const [gx, gy] = R([[cx + dx * w0, yb - 0.05 * HH]])[0]; p.ell(gx, gy, 4.5 * u, 5.5 * u, dx ? (o.gema2 || "#2a6ab8") : gem, 1.4 * u); p.dot(gx - 1.5 * u, gy - 2 * u, 1.3 * u, "rgba(255,255,255,0.8)"); }
   }
 };
 
@@ -1074,7 +1105,16 @@ export const bodyFront = (p     , o        , opts           ) => {
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
-  if (o.beard) { // barba desordenada (náufrago): cubre mejillas y mentón, con mechones bajo la barbilla
+  if (o.beard && o.beardStyle === "nube") { // barba de nube (Viejito Pascuero): rizos redondos de oreja a oreja que caen bajo el mentón
+    const fx0 = 300 + 5 * u * facing, rizos = [];
+    for (let i = 0; i <= 12; i++) { const th = Math.PI * (0.02 + 0.96 * i / 12); rizos.push([fx0 - H.a * 0.92 * Math.cos(th), hc + 0.05 * H.b + H.b * 1.05 * Math.sin(th) ** 1.2, (0.2 + 0.08 * Math.sin(th)) * H.a]); }
+    for (let i = 0; i < 5; i++) rizos.push([fx0 + (i - 2) * 0.28 * H.a, hc + 1.15 * H.b + (i % 2) * 0.1 * H.b, 0.22 * H.a]);
+    const base = []; for (let i = 0; i <= 20; i++) { const th = Math.PI * i / 20; base.push([fx0 - H.a * 0.92 * Math.cos(th), hc + 0.1 * H.b + H.b * 1.1 * Math.sin(th)]); }
+    p.poly(base, o.beard, 0);
+    for (const [x, y, r] of rizos) p.ell(x, y, r, r * 0.9, o.beard, 2.4 * u);
+    p.poly(base, o.beard, 0);
+    for (const [x, y, r] of rizos) p.arc(x, y - r * 0.1, r * 0.55, r * 0.45, 200, 330, 1.4 * u, "rgba(120,110,100,0.45)");
+  } else if (o.beard) { // barba desordenada (náufrago): cubre mejillas y mentón, con mechones bajo la barbilla
     const bpts = [], fx0 = 300 + 5 * u * facing;
     for (let i = 0; i <= 22; i++) { const th = Math.PI * (i / 22), r = i % 2 ? 1.13 : 1.0;
       bpts.push([fx0 - H.a * 0.99 * Math.cos(th) * (i % 2 ? 1.04 : 1), hc - 0.12 * H.b + (H.b * 1.12 * r) * Math.sin(th) ** 0.9]); }
