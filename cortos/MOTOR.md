@@ -149,6 +149,7 @@ Antes/después: `cortos/_pruebas/antesdespues/story.js`. Pruebas: `_pruebas/deta
   `tela: false` (sin detalle). Gorros nuevos (`hat`): `"explorador"` (salacot), `"minero"` (casco con lámpara encendida),
   `"gorra"` (de plato con visera; `cap`, `banda`, `escudo`), `"kepi"` (carabinero), `"marinero"`, `"bombero"` (casco chileno
   con escudo; `cap` = color de la compañía), `"toque"` (cocinero), `"gorro"` (de lana), `"boina"`, `"sombrero"` (fieltro).
+- **Navidad y reyes** (2026-12-14, `cortos/pascuero`): `hat: "pascuero"` (gorro rojo que cae hacia `hatSide` ±1, borde de piel `trim` y pompón), `beardStyle: "nube"` (barba de rizos redondos, con `beard` color), `hat: "corona"` (corona de oro con gemas: `cap` oro, `gema`, `gema2`, `terciopelo`). Viejito Pascuero listo en `cortos/pascuero/story.js` (`PASCUERO`).
 - **Trajes por oficio listos:** `E.OFICIOS.<oficio>` = arqueologo, explorador, minero (moderno), minero1900, soldado,
   marinero, capitan, medico, enfermera, cientifico, bombero, carabinero, cura, pescador, ballenero, cocinero, obrero,
   profesor, campesino, periodista, aviador. Úsalos así: `outfit: { ...E.OFICIOS.minero, skin: ..., moustache: ... }` y agrega
