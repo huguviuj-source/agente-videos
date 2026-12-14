@@ -744,12 +744,14 @@ const pechoDetalle = (p, o, tcx, T, chin, torsoBot, HH, u, seed) => {
 
 export const bodyFront = (p     , o        , opts           ) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1 } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, nod = 0 } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
-  // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5)
-  const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
+  // body bob 5 % (march) / 3 % (stroll) of the height: lowest just after contact ("down", phase 0.04 / 0.54), highest at "passing/up".
+  // (referencias de ciclo de caminata: contacto → bajada → paso → subida; la cabeza y los brazos llegan unos cuadros tarde)
+  const bobAt = (ph        ) => mode === "march" ? 0.025 * tall * Math.cos(2 * two * (ph - 0.04)) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * (ph - 0.04)) : 0;
+  const bob = bobAt(phase), headLag = (mode === "march" || mode === "stroll") ? 0.7 * (bobAt(phase - 0.07) - bob) : 0;
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const RK = STYLE.rick, thick = thickAngle(light), ow = (RK ? 4.4 : 5) * u;
@@ -801,9 +803,10 @@ export const bodyFront = (p     , o        , opts           ) => {
   const hang = (side        , fwd        )               => {
     const S = sh(side), ex = tcx + side * (1.12 * T.a + 4 * u);
     const hx = ex + side * 3 * u - side * 6 * u * Math.max(0, fwd) + side * 4 * u * Math.max(0, -fwd);
-    return [S, [ex, S[1] + 0.48 * HH], [hx, chin + 1.04 * HH - Math.abs(fwd) * 9 * u]];
+    // la mano describe un arco: sube más al ir adelante (el codo se dobla) que al ir atrás
+    return [S, [ex, S[1] + 0.48 * HH - Math.max(0, fwd) * 3 * u], [hx, chin + 1.04 * HH - Math.max(0, fwd) * 13 * u - Math.max(0, -fwd) * 5 * u]];
   };
-  const sw = mode === "march" || mode === "stroll" ? Math.sin(two * phase) : 0;
+  const sw = mode === "march" || mode === "stroll" ? Math.sin(two * (phase - 0.07)) : 0; // los brazos se arrastran ~2 cuadros detrás de las piernas
   // rifle at the order: butt by the right hip, held by the hanging right hand, muzzle past the crown
   const R0     = [300 + 47 * u, torsoBot + 0.12 * HH], R1     = [300 + 64 * u, crown - 0.32 * HH];
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
@@ -1036,8 +1039,10 @@ export const bodyFront = (p     , o        , opts           ) => {
     p.dot(hx, hy, 5.5 * u);
   }
   // ---- head: rotates with the body, plus its own tilt about the chin ----
-  const Ah = A + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
-  p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
+  // la cabeza contrarresta el vaivén del torso (se mantiene más nivelada) y su rebote llega un poco tarde
+  const Ah = A - 0.55 * sway + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
+  const hDy = headLag + nod * 0.07 * HH; // nod: asentir (la cabeza baja y sube sobre el cuello)
+  p.rot = Ah || hDy ? [rad(Ah), 300, chin, cpx - 300, cpy - chin + hDy] : null;
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);

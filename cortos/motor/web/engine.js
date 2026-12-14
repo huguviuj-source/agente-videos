@@ -71,6 +71,59 @@ export const blinkAt = (f, seed = 1) => {
 /** caminata: fase de paso (0..1) y distancia recorrida */
 export const walk = (f, f0, speed = 1.2, cadence = 2) => { const t = Math.max(0, f - f0) / FPS; return { dist: t * speed, phase: (t * cadence / 2) % 1 }; };
 
+// ------------------------------------------------------------------ movimiento de personajes con más vida (2026-12-14)
+// Referencias: los 12 principios de animación (anticipación, estirar y aplastar, acción complementaria, entradas y salidas
+// lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida). Todo es función pura del cuadro.
+/** caminata que arranca y frena suave (sin patinar): f0..f1 tramo caminando, speed m/s, cadence pasos/s.
+ *  Devuelve {dist, phase, anda, roll, sq}: dist/phase como walk(); anda = sigue moviéndose (si no, usar mode "stand");
+ *  roll/sq van a la carta: traspaso de peso de lado a lado y un leve aplaste en cada pisada. */
+export const paso = (f, f0, f1 = Infinity, speed = 1.2, cadence = 2, tau = 0.3) => {
+  const t = Math.max(0, Math.min(f, f1) - f0) / FPS, tb = Math.max(0, f - Math.max(f0, f1)) / FPS;
+  let dist = speed * (t - tau * (1 - Math.exp(-t / tau))), v = speed * (1 - Math.exp(-t / tau));
+  if (tb > 0) { dist += v * tau * (1 - Math.exp(-tb / tau)); v *= Math.exp(-tb / tau); }
+  const phase = ((dist * cadence) / (2 * speed)) % 1, k = clamp01(v / speed);
+  return { dist, phase, anda: v > 0.12 * speed, roll: 0.022 * k * Math.sin(2 * Math.PI * phase), sq: -0.018 * k * Math.max(0, Math.cos(4 * Math.PI * (phase - 0.04))) };
+};
+/** mirada que cambia de vez en cuando (movimiento rápido de ojos y pausa), -1..1 */
+export const mirada = (f, seed = 1) => {
+  const OBJ = [0, -0.6, 0, 0.5, 0.2, -0.3, 0, 0.7];
+  let t = 0, prev = 0, cur = OBJ[Math.floor(hash(seed, 21) * OBJ.length)];
+  for (let i = 0; i < 400; i++) { const L = 45 + Math.floor(hash(seed + i, 5) * 95); if (t + L > f) break; t += L; prev = cur; cur = OBJ[Math.floor(hash(seed + i, 9) * OBJ.length)]; }
+  return lerp(prev, cur, smooth((f - t) / 4));
+};
+/** vida en reposo (más rica que idle): respiración que estira la carta, traspaso de peso lento, cabeceos, miradas y parpadeos.
+ *  Uso: const v = E.vivo(f, seed); actor = {..., bob: v.bob, sq: v.sq, roll: v.roll, opts: {..., tilt: v.tilt, headTilt: v.headTilt, look: v.look, blink: v.blink}} */
+export const vivo = (f, seed = 1, k = 1) => {
+  const br = Math.sin((2 * Math.PI * f) / (FPS * 3.6) + seed);
+  return { bob: 0.004 * k * br, sq: 0.009 * k * br, roll: 0.012 * k * noise1(f / 95, seed + 2), tilt: 1.3 * k * noise1(f / 50, seed), headTilt: 2.6 * k * noise1(f / 38, seed + 9),
+    look: k * mirada(f, seed), blink: blinkAt(f, seed) };
+};
+const resorte = (x, k = 3, d = 4.5) => (x < 0 ? 0 : Math.exp(-d * x) * Math.cos(k * Math.PI * x)); // 1 → oscila y se calma
+/** gestos con anticipación → acción → sobrepaso → asentarse. f0: cuadro en que empieza. o: {alto (salto, m), dir (golpe: ±1), dur (risa)}
+ *  tipo: "salto" | "sorpresa" | "asiente" | "niega" | "risa" | "golpe" | "giro" | "aterriza" | "enojo"
+ *  Devuelve {bob, sq, roll, sx, tilt, headTilt, look, nod}: bob/sq/roll/sx a la carta (sumar), tilt/headTilt/look/nod a opts. */
+export const gesto = (f, f0, tipo, o = {}) => {
+  const t = f - f0, r = { bob: 0, sq: 0, roll: 0, sx: 1, tilt: 0, headTilt: 0, look: 0, nod: 0 };
+  if (t < 0) return r;
+  if (tipo === "salto") { const A = 6, V = Math.round(10 + 10 * (o.alto ?? 0.4)), h = o.alto ?? 0.4;
+    if (t < A) { const u = smooth(t / A); r.sq = -0.14 * u; r.bob = -0.035 * u; }
+    else if (t < A + V) { const u = (t - A) / V; r.bob = 4 * h * u * (1 - u); r.sq = 0.13 * Math.abs(1 - 2 * u) ** 1.5; r.headTilt = 3 * (1 - 2 * u); }
+    else { const u = (t - A - V) / 14; r.sq = -0.16 * resorte(u); r.bob = -0.03 * Math.max(0, resorte(u)); } }
+  else if (tipo === "aterriza") { const u = t / 14; r.sq = -0.16 * resorte(u); r.bob = -0.03 * Math.max(0, resorte(u)); }
+  else if (tipo === "sorpresa") { if (t < 3) { r.sq = -0.06 * (t / 3); r.bob = -0.015 * (t / 3); }
+    else { const u = (t - 3) / 16; r.sq = 0.11 * resorte(u, 2.5); r.bob = 0.06 * Math.max(0, resorte(u, 2.5)); r.headTilt = -5 * Math.exp(-2 * u) * (o.dir ?? 1); r.tilt = -2 * Math.exp(-3 * u) * (o.dir ?? 1); } }
+  else if (tipo === "asiente") { if (t < 30) r.nod = Math.max(0, Math.sin((2 * Math.PI * t) / 10)) * Math.exp(-t / 35); }
+  else if (tipo === "niega") { if (t < 36) { const e = Math.exp(-t / 40); r.look = 0.9 * Math.sin((2 * Math.PI * t) / 12) * e; r.headTilt = 3 * Math.sin((2 * Math.PI * t) / 12) * e; } }
+  else if (tipo === "risa") { const D = o.dur ?? 40, e = smooth(t / 4) * smooth((D - t) / 8), w = (2 * Math.PI * t) / 7;
+    r.tilt = 4 * Math.sin(w) * e; r.bob = 0.018 * Math.abs(Math.sin(w)) * e; r.sq = 0.03 * Math.sin(2 * w) * e; r.headTilt = 3 * Math.sin(w + 0.6) * e; }
+  else if (tipo === "golpe") { const d = o.dir ?? 1; if (t < 2) { r.sq = -0.1 * (t / 2); } else { const u = (t - 2) / 18; r.roll = -0.14 * d * resorte(u, 2); r.sq = -0.1 * resorte(u, 3); r.headTilt = 6 * d * resorte(u, 2.5); } }
+  else if (tipo === "enojo") { if (t < 4) { r.sq = -0.05 * (t / 4); } else { const e = Math.exp(-(t - 4) / 30); r.sq = 0.05 * e; r.bob = 0.02 * Math.abs(Math.sin((t - 4) * 1.4)) * e; r.tilt = 2.5 * Math.sin((t - 4) * 1.4) * e; } }
+  else if (tipo === "giro") { const u = clamp01(t / 6); r.sx = Math.cos(Math.PI * u); if (Math.abs(r.sx) < 0.08) r.sx = 0.08 * Math.sign(r.sx || 1); r.bob = 0.03 * Math.sin(Math.PI * u); }
+  return r;
+};
+/** suma varios resultados de gesto()/vivo()/paso() (bob, sq, roll, tilt, headTilt, look, nod se suman; sx se multiplica) */
+export const mezclaGestos = (...gs) => gs.reduce((a, g) => { for (const k of ["bob", "sq", "roll", "tilt", "headTilt", "look", "nod"]) a[k] = (a[k] ?? 0) + (g?.[k] ?? 0); a.sx *= g?.sx ?? 1; if (g?.blink !== undefined) a.blink = g.blink; return a; }, { sx: 1 });
+
 // ------------------------------------------------------------------ texturas pintadas
 const TEX = new Map();
 export const rng = (seed) => { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -402,7 +455,8 @@ const light2D = (mirror) => { const sx = SUNDIR.dot(camRight) * (mirror ? -1 : 1
 
 /**
  * Personaje: {x, y, z, outfit, opts (bodyFront), s (escala), side (vista lateral), mirror, seed, yaw}
- * opts: expr, mode (stand/stroll/march/sit/fall), phase, prop, tilt, headTilt, wave, look, blink, facing, lift
+ * opts: expr, mode (stand/stroll/march/sit/fall), phase, prop, tilt, headTilt, wave, look, blink, facing, lift, nod (asentir 0..1)
+ * carta: bob (m), roll (rad, gira sobre los pies), sq (estirar + / aplastar -), sx (giro: 1 → -1, ver gesto "giro")
  * Efecto: {fx: (pen, g) => ..., key, cw, ch, x, y, z, w, h, soft, flat, rot}
  */
 function placeCards(actors, fxs) {
@@ -413,13 +467,14 @@ function placeCards(actors, fxs) {
     const c = next(), s = a.s ?? 1, d = tmpV.set(a.x, a.y ?? 0, a.z).distanceTo(camera.position);
     const k = tier(d / s), cw = Math.round(600 * k), ch = Math.round(1000 * k);
     const mirror = !!a.mirror, opts = { light: light2D(mirror), seed: a.seed ?? 1, ...a.opts };
-    const q = { ...opts, phase: qn(opts.phase ?? 0, 24), tilt: qn(opts.tilt ?? 0, 2), headTilt: qn(opts.headTilt ?? 0, 2), blink: qn(+(opts.blink ?? 0), 2) };
+    const q = { ...opts, phase: qn(opts.phase ?? 0, 24), tilt: qn(opts.tilt ?? 0, 2), headTilt: qn(opts.headTilt ?? 0, 2), blink: qn(+(opts.blink ?? 0), 2), look: qn(opts.look ?? 0, 10), nod: qn(opts.nod ?? 0, 12) };
     if (Array.isArray(q.prop)) q.prop = [q.prop[0], qn(q.prop[1], 30), q.prop[2]];
     const key = JSON.stringify([a.outfit, q, !!a.side]);
     const tex = cardTex(key, cw, ch, k, (p) => (a.side ? bodySide(p, a.outfit, q) : bodyFront(p, a.outfit, q)));
     c.mat.color.set(LIGHT.card); cardTint(a.x, a.y ?? 0, a.z, c.mat.color);
     c.mat.map = tex; c.mesh.customDepthMaterial.uniforms.map.value = tex; c.mesh.customDepthMaterial.uniforms.d.value = 0.012; c.mesh.material = c.mat;
-    c.mesh.scale.set(600 * SU * s * (mirror ? -1 : 1), 1000 * SU * s, 1);
+    const sq = a.sq ?? 0; // estirar (+) / aplastar (-) con volumen constante; sx: giro (1 → -1) o angostar
+    c.mesh.scale.set(600 * SU * s * (mirror ? -1 : 1) * (1 - 0.5 * sq) * (a.sx ?? 1), 1000 * SU * s * (1 + sq), 1);
     const yb = (a.y ?? 0) - 25 * SU * s + (a.bob ?? 0);
     c.mesh.position.set(a.x, yb, a.z);
     c.mesh.rotation.set(0, a.yaw ?? Math.atan2(camera.position.x - a.x, camera.position.z - a.z), (a.roll ?? 0));
@@ -650,7 +705,8 @@ const camMotion = (f) => {
 /** st.blur: submuestras de desenfoque de movimiento (o automático en LOOK "suave" cuando la cámara se mueve rápido) */
 export function renderFrame(f) {
   let K = 1;
-  if (STORY.BLUR !== false && (LOOK === "suave" || STORY.BLUR)) { const m = camMotion(f); K = m > 10 ? Math.min(6, Math.ceil(m / 8)) : 1; }
+  // m > 500 px en un cuadro = corte de plano (no un paneo): sin desenfoque, si no se mezclan los dos planos (imagen fantasma)
+  if (STORY.BLUR !== false && (LOOK === "suave" || STORY.BLUR)) { const m = camMotion(f); K = m > 10 && m < 500 ? Math.min(6, Math.ceil(m / 8)) : 1; }
   const forced = STORY.frame(f, ctx)?.blur; if (forced) K = Math.max(K, forced);
   if (K <= 1) { renderOnce(f, null); gc(); return true; }
   renderer.setRenderTarget(rtAcc); renderer.setClearColor(0x000000, 1); renderer.clear();

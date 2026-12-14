@@ -79,6 +79,10 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      insignia, estetoscopio, gorros explorador/minero/kepi/bombero...). Ver MOTOR.md, sección "Paisaje, animales y ropa".
      Antes de renderizar, mira las fotos de prueba y compáralas con las capturas de Ricks: si algo se ve más pobre (cerros
      lisos, animales de esferas, ropa lisa), mejóralo antes de seguir.
+   - **Animales y movimiento** (pedido de martin 2026-12-14): usa los animales de `animales.js` (v2 con anatomía) y muévelos
+     con `a.userData.vel(modo)` para que las patas no patinen. Ningún personaje se queda tieso: `E.vivo` en reposo, `E.paso`
+     para caminar (arranca y frena suave) y `E.gesto` en cada reacción del guion (sorpresa, risa, asiente, niega, salto, golpe,
+     giro), 0–3 cuadros antes de la palabra. Detalle en `cortos/MOTOR.md` → "Movimiento de personajes".
    - **Luz según la hora de la historia** (pedido de martin): elige `light` según cuándo pasa cada escena (mañana, mediodía,
      tarde, atardecer, noche) y, si hay faroles, velas, fuego o ventanas, que se vean encendidos (`K.farol`, `K.fuego`,
      `E.luz`, `E.brillo`; ver MOTOR.md). Edificios con `frente` hacia la calle para que tengan locales y balcones. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan

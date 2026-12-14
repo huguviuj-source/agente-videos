@@ -23,7 +23,9 @@ Exporta `TOTAL` (cuadros), `CUES` (`[{t: s, k: tipo, d?, g?}]`), `MUSIC` (`{bpm,
   `y` = altura del suelo donde pisa (vereda de `K.calle`: 0.18). `side: true` = vista lateral (caminar de lado; `mirror` si va
   hacia la izquierda de la pantalla, modo "march" con `stride` ~0.6). De frente: `facing` -1..1 (gira la cara), `look` mueve los ojos.
   Expresiones: neutral stern grin laugh whistle nervous shock relief dazed pained smile smile_closed.
-  Modos: stand stroll march sit fall. Usa `E.idle(f, seed)` y `E.blinkAt(f, seed)` para que nunca se congelen.
+  Modos: stand stroll march sit fall. Usa `E.vivo(f, seed)` (o el viejo `E.idle`) y `E.blinkAt(f, seed)` para que nunca se congelen.
+  Carta: además `sq` (estirar + / aplastar −, volumen constante), `roll` (gira sobre los pies) y `sx` (giro 1 → −1); en opts `nod` (asentir 0..1).
+  Ver "Movimiento de personajes" más abajo.
 - `fx`: cartas 2D `{key, cw, ch, fx: (pen) => ..., x, y, z, w, h, soft, center, flat}`.
 - `dof`: `{at: [x,y,z], cInf: px}` (8–14 en primeros planos, 0–3 en generales). `shadow`: `[x, y, z, radio]`.
 
@@ -124,7 +126,12 @@ Antes/después: `cortos/_pruebas/antesdespues/story.js`. Pruebas: `_pruebas/deta
   2 café), `oveja`, `perro` (quiltro: 0 café, 1 negro, 2 rubio, 3 café oscuro). Miran hacia +x (yaw gira). En `frame(f)`
   llama `a.userData.anim(f, {modo})` con modo `"quieto"` (respira, mueve orejas y cola, parpadea), `"camina"`, `"trota"`,
   `"galopa"`, `"come"` (cuello abajo) o `"mira"` (`giro` en radianes); también `baja` 0..1 y `vel`. Mueve el grupo tú
-  (`a.position.x = ...`) al ritmo del paso. `AN.condor(x, y, z, {yaw, s})` con `anim(f, {modo: "planea" | "aletea", inclina})`
+  (`a.position.x = x0 + a.userData.vel(modo) * f`: metros por cuadro que calzan con las pisadas, así las patas no patinan).
+  v2 (2026-12-14): anatomía real (cruz, pecho, ijar, bultos de hombro y muslo; patas con rodilla, corvejón, menudillo,
+  cuartilla y casco en pendiente / pezuña partida con espolones / pie de camélido / pata de perro; cuello curvo con crin en
+  mechones; cabeza con carrillos, hocico, línea de boca, ollares, ojos con párpado y pestañas; oveja como nube de lana).
+  Pisadas de referencia: paso lateral (TI → DI → TD → DD, 66 % de apoyo), trote en diagonales, galope transverso; el
+  cuerpo baja en el doble apoyo, el caballo cabecea, la cola llega tarde. Prueba: `_pruebas/retratos`. `AN.condor(x, y, z, {yaw, s})` con `anim(f, {modo: "planea" | "aletea", inclina})`
   (~3 m de punta a punta; se luce visto desde atrás o desde abajo). Nunca más llamas de esferas y cilindros.
 - **Ropa de las cartas (estilo rick):** todas las prendas tienen ahora tela con tejido, pliegues, costuras, ruedo con pespunte,
   luz de borde y sombra; las mangas (`sleeves: true`) tienen brillo, arruga y puño. Claves nuevas del outfit: `tejido`
@@ -138,3 +145,21 @@ Antes/después: `cortos/_pruebas/antesdespues/story.js`. Pruebas: `_pruebas/deta
   marinero, capitan, medico, enfermera, cientifico, bombero, carabinero, cura, pescador, ballenero, cocinero, obrero,
   profesor, campesino, periodista, aviador. Úsalos así: `outfit: { ...E.OFICIOS.minero, skin: ..., moustache: ... }` y agrega
   el objeto en la mano por `opts.prop` (linterna, lupa, pluma, maleta...). Si el oficio no está, arma uno con las claves de arriba.
+
+## Movimiento de personajes (pedido de martin 2026-12-14, con referencias de animación)
+Referencias: los 12 principios de animación (anticipación, estirar y aplastar, acción complementaria, entradas y salidas
+lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida). Prueba: `cortos/_pruebas/movimiento/story.js`.
+- **Caminata de frente** (`mode: "stroll" | "march"`): el cuerpo baja justo después de cada pisada, los brazos van ~2 cuadros
+  detrás de las piernas y la mano hace un arco (sube más al ir adelante), la cabeza contrarresta el vaivén y su rebote llega tarde.
+- `E.paso(f, f0, f1, speed, cadence)` → `{dist, phase, anda, roll, sq}`: camina de f0 a f1 arrancando y frenando suave (sin
+  patinar). Cuando `anda` es falso pasa a `mode: "stand"`. Pon `roll`/`sq` en la carta (traspaso de peso y aplaste al pisar).
+- `E.vivo(f, seed, k)` → `{bob, sq, roll, tilt, headTilt, look, blink}`: reposo con respiración, peso que cambia de pie,
+  cabeceos, miradas rápidas con pausa y parpadeos. Úsalo en todos los que no hablan ni caminan (k 0.3 mientras caminan).
+- `E.gesto(f, f0, tipo, o)` → `{bob, sq, roll, sx, tilt, headTilt, look, nod}`, con anticipación → acción → sobrepaso →
+  asentarse: `"salto"` (`alto` m), `"aterriza"`, `"sorpresa"` (con expr "shock"), `"asiente"`, `"niega"`, `"risa"` (`dur`,
+  con expr "laugh"), `"golpe"` (`dir` ±1), `"enojo"`, `"giro"` (darse vuelta en 6 cuadros; después deja `sx` en −1 o usa `mirror`).
+  Pon el gesto 0–3 cuadros antes de la palabra que lo motiva.
+- `E.mezclaGestos(a, b, ...)` suma varios (bob, sq, roll, tilt, headTilt, look, nod; `sx` se multiplica). Ejemplo:
+  `const g = E.mezclaGestos(E.vivo(f, 4), E.gesto(f, 86, "sorpresa"));
+   actors.push({ x, y: 0, z, outfit: E.DON_PANCHO, seed: 4, s: 0.85, bob: g.bob, sq: g.sq, roll: g.roll, sx: g.sx,
+     opts: { mode: "stand", expr: "shock", blink: g.blink, tilt: g.tilt, headTilt: g.headTilt, look: g.look, nod: g.nod } });`
