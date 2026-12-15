@@ -23,6 +23,7 @@ van primero. Mínimo para hacerse: 30.
 - [x] Mocha Dick, la ballena blanca de la isla Mocha que inspiró *Moby Dick* — `mochadick` (agente diario 2026-12-12)
 - [x] ¿Por qué la "once" se llama once? (aguardiente = leyenda sin pruebas; lo probable: el bocado de las once de la mañana) — `once` (agente diario 2026-12-13)
 - [x] 📅 ¿Por qué en Chile Santa Claus se llama Viejito Pascuero? (Bazar Alemán de los hermanos Krauss, Plaza de Armas, Navidad de 1905, según historiadores citados por la prensa; "cuentan que") — `pascuero` (agente diario 2026-12-14)
+- [x] 📅 El pan de pascua necesitó permiso del Papa (stollen de Sajonia, ayuno de Adviento sin mantequilla, "carta de la mantequilla" de 1490; hoy casi siempre es un queque) — `pandepascua` (agente diario 2026-12-15)
 
 ## Pendientes, en orden (total = entretención + interés)
 - [ ] **38** (22+16) ¿Por qué Chile es tan largo y flaco?
@@ -44,7 +45,6 @@ van primero. Mínimo para hacerse: 30.
 - [ ] **23** (15+8) Las iglesias de Chiloé con tarugos en vez de clavos — bajo el mínimo
 
 ## Fechas especiales (📅, se hacen en las 3 semanas antes)
-- [ ] **36** (20+16) 📅 25 de diciembre: el pan de pascua, que trajeron los inmigrantes alemanes (pariente del stollen) — agregado el lunes 2026-12-14
 - [ ] **31** (19+12) 📅 31 de diciembre: Año Nuevo en el Mar, los fuegos de Valparaíso y Viña sobre la bahía — agregado el lunes 2026-12-14
 - [ ] **42** (23+19) 📅 18 de septiembre: ¿Por qué el 18? La Primera Junta de 1810 y por qué son "Fiestas Patrias"
 - [ ] **37** (22+15) 📅 21 de mayo: el combate naval de Iquique contado desde el Huáscar

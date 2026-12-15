@@ -150,6 +150,7 @@ Antes/después: `cortos/_pruebas/antesdespues/story.js`. Pruebas: `_pruebas/deta
   `"gorra"` (de plato con visera; `cap`, `banda`, `escudo`), `"kepi"` (carabinero), `"marinero"`, `"bombero"` (casco chileno
   con escudo; `cap` = color de la compañía), `"toque"` (cocinero), `"gorro"` (de lana), `"boina"`, `"sombrero"` (fieltro).
 - **Navidad y reyes** (2026-12-14, `cortos/pascuero`): `hat: "pascuero"` (gorro rojo que cae hacia `hatSide` ±1, borde de piel `trim` y pompón), `beardStyle: "nube"` (barba de rizos redondos, con `beard` color), `hat: "corona"` (corona de oro con gemas: `cap` oro, `gema`, `gema2`, `terciopelo`). Viejito Pascuero listo en `cortos/pascuero/story.js` (`PASCUERO`).
+- **Papa y panaderos** (2026-12-15, `cortos/pandepascua`): `hat: "mitra"` (mitra blanca con galón de oro y cruz; `cap`, `trim`), props `"pan"` (pan de pascua en un plato, a la altura del pecho) y `"panduro"` (stollen duro y agrietado). La historia trae objetos 3D reutilizables: `panDePascua`, `stollen`, `mantequilla`, `nabo`, `cantaro`, `saco`, `cuenco`, `frasco` y un velero de inmigrantes.
 - **Trajes por oficio listos:** `E.OFICIOS.<oficio>` = arqueologo, explorador, minero (moderno), minero1900, soldado,
   marinero, capitan, medico, enfermera, cientifico, bombero, carabinero, cura, pescador, ballenero, cocinero, obrero,
   profesor, campesino, periodista, aviador. Úsalos así: `outfit: { ...E.OFICIOS.minero, skin: ..., moustache: ... }` y agrega

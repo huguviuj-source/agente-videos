@@ -658,6 +658,18 @@ const hatOn = (p     , o        , hp      , H      , cx        , hc        , lig
     p.ell(px, py, 0.17 * W, 0.17 * W, piel, ow, 0, 360, deg);
     p.ell(px - 3 * u, py - 4 * u, 0.08 * W, 0.06 * W, "rgba(255,255,255,0.8)", 0, 0, 360, deg);
     for (let i = 0; i < 7; i++) { const an = (i / 7) * Math.PI * 2; p.arc(px + Math.cos(an) * 0.1 * W, py + Math.sin(an) * 0.1 * W, 3 * u, 2 * u, 0, 180, 1 * u, "rgba(120,110,100,0.4)"); }
+  } else if (o.hat === "mitra") { // mitra de obispo o papa: dos puntas altas de tela blanca con galón de oro al medio y abajo, y cruz bordada
+    const col = o.cap || "#f8f6ee", oro = o.trim || "#d9a84a", yb = crown + 0.26 * HH, ht = 1.05 * HH, w0 = 0.44 * W;
+    const body = R([[cx - w0, yb + 0.02 * HH], ...curve([cx - w0, yb - 0.1 * HH], [cx - 0.5 * W, yb - 0.6 * ht], [cx, yb - ht], 10), ...curve([cx, yb - ht], [cx + 0.5 * W, yb - 0.6 * ht], [cx + w0, yb - 0.1 * HH], 10), [cx + w0, yb + 0.02 * HH]]);
+    p.shadedFill(body, col, mul(col, SH_FELT), light, w0, 0.45);
+    p.clip(body, () => {
+      p.band(R([[cx, yb + 0.02 * HH], [cx, yb - ht]]), oro, 0.16 * W, 1.2 * u);
+      p.band(R([[cx - w0 - 4 * u, yb - 0.06 * HH], [cx + w0 + 4 * u, yb - 0.06 * HH]]), oro, 0.12 * HH, 1.2 * u);
+      for (let k = 0; k < 9; k++) { const [dx, dy] = R([[cx, yb - 0.2 * HH - k * 0.09 * ht]])[0]; p.dot(dx, dy, 2 * u, shade(oro, 0.7)); }
+      const [qx, qy] = R([[cx, yb - 0.55 * ht]])[0]; p.stroke([[qx - 9 * u, qy], [qx + 9 * u, qy]], 4.5 * u, "#b0262a"); p.stroke([[qx, qy - 11 * u], [qx, qy + 11 * u]], 4.5 * u, "#b0262a");
+      p.stroke(R(curve([cx - 0.3 * W, yb - 0.1 * HH], [cx - 0.32 * W, yb - 0.5 * ht], [cx - 0.08 * W, yb - 0.9 * ht], 8)), 3 * u, "rgba(255,255,255,0.35)");
+    });
+    p.poly(body, null, ow);
   } else if (o.hat === "corona") { // corona de rey mago: aro de oro con puntas, gemas y borde de terciopelo
     const col = o.cap || "#e3b64a", gem = o.gema || "#c0262a", yb = crown + 0.24 * HH, ht = 0.34 * HH, w0 = 0.48 * W;
     const vel = R(ellPtsX(cx, yb - 0.02 * HH, 0.42 * W, 0.36 * HH, 180, 360)); p.shadedFill(vel, o.terciopelo || "#7a1f3a", mul(o.terciopelo || "#7a1f3a", SH_FELT), light, 0.42 * W, 0.4); p.poly(vel, null, ow);
@@ -864,7 +876,7 @@ export const bodyFront = (p     , o        , opts           ) => {
       arms.push({ pts: [S, [tcx + 1.15 * T.a + 10 * u, S[1] + 0.32 * HH], [tcx + 1.25 * T.a + 26 * u, S[1] + 0.3 * HH]], front: true });
     } else if (prop === "maleta") {
       arms.push({ pts: hang(1, 0.25 * sw), front: true });
-    } else if (prop === "icecream" || prop === "taza") {
+    } else if (prop === "icecream" || prop === "taza" || prop === "pan" || prop === "panduro") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
     } else if (Array.isArray(prop)) {
@@ -1044,6 +1056,17 @@ export const bodyFront = (p     , o        , opts           ) => {
       p.ell(hx + 1 * u, hy - 26 * u, 13 * u, 3 * u, "#9a5a2a", 1.2 * u);
       p.arc(hx + 16 * u, hy - 17 * u, 6 * u, 6 * u, -90, 90, 2 * u);
       for (const k of [0, 1]) p.stroke([[hx - 4 * u + k * 8 * u, hy - 32 * u], [hx - 7 * u + k * 8 * u, hy - 42 * u], [hx - 3 * u + k * 8 * u, hy - 52 * u]], 1.6 * u, "rgba(255,255,255,0.75)");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "pan" || prop === "panduro") { // pan de pascua (domo con frutas confitadas y nueces) o stollen duro (pan alargado, gris y agrietado)
+      if (prop === "pan") {
+        p.ell(hx + 2 * u, hy - 4 * u, 30 * u, 6 * u, "#f4f0e6", 1.8 * u);
+        const dome = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * (i / 16); dome.push([hx + 2 * u - Math.cos(a) * 26 * u, hy - 6 * u - Math.sin(a) * 26 * u]); }
+        p.poly(dome, "#7a4320", 2.2 * u); p.arc(hx - 6 * u, hy - 22 * u, 10 * u, 8 * u, 200, 300, 2.4 * u, "rgba(255,220,170,0.45)");
+        for (const [dx, dy, c] of [[-14, -12, "#d0302a"], [-2, -22, "#3f9a4a"], [10, -12, "#f0b02a"], [16, -20, "#d0302a"], [-8, -26, "#f4e4c0"], [4, -10, "#5a3418"], [-18, -18, "#3f9a4a"]]) p.ell(hx + dx * u, hy + dy * u, 3.2 * u, 2.6 * u, c, 1 * u);
+      } else {
+        p.poly([[hx - 30 * u, hy - 6 * u], [hx - 26 * u, hy - 22 * u], [hx + 22 * u, hy - 24 * u], [hx + 32 * u, hy - 8 * u], [hx + 26 * u, hy + 2 * u], [hx - 24 * u, hy + 2 * u]], "#b49a74", 2.2 * u);
+        for (const [x0, y0, x1, y1] of [[-16, -20, -10, -10], [0, -22, 4, -12], [14, -21, 18, -11], [-4, -12, 8, -6]]) p.stroke([[hx + x0 * u, hy + y0 * u], [hx + (x0 + x1) / 2 * u + 3 * u, hy + (y0 + y1) / 2 * u], [hx + x1 * u, hy + y1 * u]], 1.8 * u, "#5a4630");
+      }
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "botella") { // botella de aguardiente (vidrio claro, etiqueta y corcho), en alto
       p.poly([[hx - 11 * u, hy - 50 * u], [hx + 11 * u, hy - 50 * u], [hx + 11 * u, hy + 6 * u], [hx - 11 * u, hy + 6 * u]], "#dfeef0", 2 * u);
