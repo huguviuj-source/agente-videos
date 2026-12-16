@@ -15,3 +15,4 @@ v-corto-putre-202612112120  # programado en Metricool para el 2026-12-14 18:00 S
 v-corto-mochadick-202612121941  # programado en Metricool para el 2026-12-15 18:00 Santiago (TikTok + YouTube, post 466566795)
 v-corto-once-202612131944  # programado en Metricool para el 2026-12-16 18:00 Santiago (TikTok + YouTube, post 468236864)
 v-corto-pascuero-202612142036  # programado en Metricool para el 2026-12-17 18:00 Santiago (TikTok + YouTube, post 469970518)
+v-corto-pandepascua-202612151959  # programado en Metricool para el 2026-12-18 18:00 Santiago (TikTok + YouTube, post 471657901)
