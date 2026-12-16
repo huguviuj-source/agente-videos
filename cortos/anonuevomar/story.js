@@ -467,7 +467,7 @@ export function frame(f) {
       show = fuegos(f, 640, 4, sobreBalsa, desdeBalsa, 34, 14, 44);
       cam = E.camFromKeys([{ f: 697, pos: [-70, 9, -40], look: [0, 4, -50], fov: 44 }, { f: 738, pos: [-55, 7, -20], look: [10, 6, -60], fov: 44 }], f, {});
       fx.push(texto(cam, 25, 4, pop(f, 701, 9), "11 BALSAS", "#ffd04a"));
-      const t = ((f - 697) % 12) / 12; for (let i = 0; i < 11; i += 2) { const b = W.BALSAS[(i + Math.floor((f - 697) / 12)) % 11]; fx.push(destello(b[0], 3, b[1], t, 6, [255, 210, 140])); }
+      const fb = Math.max(0, f - 697), t = (fb % 12) / 12; for (let i = 0; i < 11; i += 2) { const b = W.BALSAS[(i + Math.floor(fb / 12)) % 11]; fx.push(destello(b[0], 3, b[1], t, 6, [255, 210, 140])); }
     }
     fx.push(...show.out); ponLuz(W.luzFw, show.luz, 12); ponLuz(W.luzFw2, show.luz, 2);
     dof = { cInf: 0 };
