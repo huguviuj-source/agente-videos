@@ -27,7 +27,7 @@ van primero. Mínimo para hacerse: 30.
 - [x] 📅 Año Nuevo en el Mar (un doctor de Valparaíso lo propuso a la Liga Marítima en 1952; el primer show duró cuatro minutos; 2009: 25 km, 29.000 detonaciones, 11 balsas; Viña de bajo ruido) — `anonuevomar` (agente diario 2026-12-16)
 
 ## Pendientes, en orden (total = entretención + interés)
-- [ ] **38** (22+16) ¿Por qué Chile es tan largo y flaco?
+- [ ] **38** (22+16) ¿Por qué Chile es tan largo y flaco? — `chileflaco`: guion y meta listos (agente diario 2026-12-17); falta la voz (sin créditos de ElevenLabs hasta ~31-12). Hechos: 4.270 km (Memoria Chilena), 90 km cerca de Illapel 31°37'S, ancho medio ~177 km, en 1818 era el tercio del medio (Big Think), tratado de 1881 por las altas cumbres que dividen las aguas
 - [ ] **38** (24+14) El Chilesaurus: un niño de 7 años encontró en Aysén el "ornitorrinco de los dinosaurios" (sin nombrar al niño)
 - [ ] **37** (19+18) ¿Por qué comemos sopaipillas cuando llueve?
 - [ ] **37** (24+13) El Caleuche, el barco fantasma de Chiloé (leyenda)
