@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Subtítulos palabra por palabra (ASS) desde words.json (+ guion.txt para recuperar la puntuación).
 
-Uso: python3 subs.py words.json guion.txt salida.ass
+Uso: python3 subs.py words.json guion.txt salida.ass [carpeta_de_cuadros]
 
 Estilo: Archivo Black (cortos/motor/fonts), blanco con borde negro grueso, al centro un poco bajo la mitad,
-fuera de la zona de botones de TikTok/YouTube. Cada bloque tiene 1-3 palabras (máx ~14 letras, corta en la
+fuera de la zona de botones de TikTok/YouTube. Si se da la carpeta de cuadros (con los caras_*.json que escribe
+render.mjs), cada bloque busca la altura que no tapa ninguna cara; si no hay choque se queda en la de siempre. Cada bloque tiene 1-3 palabras (máx ~14 letras, corta en la
 puntuación) y aparece con un pequeño "pop".
 """
-import json, re, sys
+import glob, json, os, re, sys
 from pathlib import Path
 
 PUNCT = ".,;:!?¡¿…\"'"
@@ -20,8 +21,61 @@ def tc(t):
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
+FPS = 30
+Y0 = 1190                                   # altura normal (62 % del alto)
+ALTURAS = [1190, 1300, 1410, 1500, 1080, 330, 430]  # centro del texto, en orden de preferencia (abajo de 1560 están los botones)
+
+
+def leer_caras(carpeta):
+    """{cuadro: [[x0, y0, x1, y1], ...]} en fracciones de la pantalla"""
+    caras = {}
+    for a in glob.glob(os.path.join(carpeta, "caras_*.json")):
+        caras.update({int(k): v for k, v in json.loads(Path(a).read_text()).items()})
+    return caras
+
+
+def tapa(caras, t0, t1, y, letras):
+    """parte de cara tapada (0 = nada, 1 = una cara entera) por un texto centrado en y durante [t0, t1]; el peor cuadro"""
+    ancho = min(0.94, (letras * 74 + 40) / 1080)
+    x0, x1, ya, yb = 0.5 - ancho / 2, 0.5 + ancho / 2, (y - 66) / 1920, (y + 66) / 1920
+    peor = 0.0
+    for f, cs in caras.items():
+        if not t0 * FPS - 3 <= f <= t1 * FPS + 3:
+            continue
+        for a, b, c, d in cs:
+            if d - b < 0.022:                # cara de un personaje lejano: no se distingue
+                continue
+            b += (d - b) * 0.12              # la frente y el pelo se pueden rozar; ojos y boca no
+            w, h = min(c, x1) - max(a, x0), min(d, yb) - max(b, ya)
+            if w > 0 and h > 0:
+                peor = max(peor, w * h / ((c - a) * (d - b)))
+    return peor
+
+
+def elegir_alturas(bloques, caras):
+    """bloques: [(t0, t1, texto)] -> altura de cada uno. No tapar caras manda; después, no saltar de lugar sin motivo"""
+    ys, prev = [], Y0
+    for t0, t1, txt in bloques:
+        mejor = min(ALTURAS, key=lambda y: (12 * tapa(caras, t0, t1, y, len(txt)) + 0.12 * ALTURAS.index(y) + (0.3 if y != prev else 0)))
+        ys.append(mejor)
+        prev = mejor
+    return ys
+
+
 def main():
     wj, guion, out = sys.argv[1:4]
+    caras = leer_caras(sys.argv[4]) if len(sys.argv) > 4 else {}
+    evs = bloques_de(wj, guion)
+    ys = elegir_alturas(evs, caras)
+    ev = [f"Dialogue: 0,{tc(t0)},{tc(t1)},W,,0,0,0,,{{\\pos(540,{y})\\fscx112\\fscy112\\t(0,90,\\fscx100\\fscy100)}}{txt}"
+          for (t0, t1, txt), y in zip(evs, ys)]
+    escribir(out, ev)
+    movidos = sum(y != Y0 for y in ys)
+    print(f"{len(ev)} subtítulos" + (f", {movidos} corridos para no tapar caras" if caras else ""))
+
+
+def bloques_de(wj, guion):
+    """[(t0, t1, texto)] de cada bloque en pantalla"""
     words = json.loads(Path(wj).read_text(encoding="utf-8"))["words"]
     toks = " ".join(l.strip() for l in Path(guion).read_text(encoding="utf-8").splitlines() if l.strip()).split()
     toks = [t for t in toks if t.strip(PUNCT)]
@@ -59,9 +113,11 @@ def main():
         sig = blocks[k + 1][0][1]["t"] if k + 1 < len(blocks) else fin + 0.4
         t1 = sig - 0.03 if sig - fin < 0.5 else fin + 0.25
         txt = " ".join(x[0] for x in b)
-        # \pos: centro a 62 % del alto; pop de 112 % a 100 % en 90 ms
-        ev.append(f"Dialogue: 0,{tc(t0 - 0.03)},{tc(t1 - 0.01)},W,,0,0,0,,{{\\pos(540,1190)\\fscx112\\fscy112\\t(0,90,\\fscx100\\fscy100)}}{txt}")
+        ev.append((max(0.0, t0 - 0.03), t1 - 0.01, txt))
+    return ev
 
+
+def escribir(out, ev):
     head = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -77,7 +133,6 @@ Style: W,Archivo Black,108,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,1
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     Path(out).write_text(head + "\n".join(ev) + "\n", encoding="utf-8")
-    print(f"{len(ev)} subtítulos")
 
 
 if __name__ == "__main__":
