@@ -38,17 +38,12 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
 - [x] 📅 ¿Por qué en Chile Santa Claus se llama Viejito Pascuero? (Bazar Alemán de los hermanos Krauss, Plaza de Armas, Navidad de 1905, según historiadores citados por la prensa; "cuentan que") — `pascuero` (agente diario 2026-12-14)
 - [x] 📅 El pan de pascua necesitó permiso del Papa (stollen de Sajonia, ayuno de Adviento sin mantequilla, "carta de la mantequilla" de 1490; hoy casi siempre es un queque) — `pandepascua` (agente diario 2026-12-15)
 - [x] 📅 Año Nuevo en el Mar (un doctor de Valparaíso lo propuso a la Liga Marítima en 1952; el primer show duró cuatro minutos; 2009: 25 km, 29.000 detonaciones, 11 balsas; Viña de bajo ruido) — `anonuevomar` (agente diario 2026-12-16)
+- [x] ⚽ Vozinha: le decían "Abuelita", llegó al Mundial sin club y a los 40 salió campeón en Chile — `vozinha` (agente diario 2026-12-22). Verificado: agente libre
+  ([Cooperativa](https://www.cooperativa.cl/noticias/deportes/futbol/colo-colo/fichaje-mundial-vozinha-firmo-su-contrato-como-refuerzo-estrella-de/2026-08-03/172901.html), [El Tiempo](https://www.eltiempo.com/amp/deportes/que-significa-vozinha-el-origen-del-apodo-del-arquero-de-cabo-verde-que-se-enfrento-a-messi-en-el-mundial-3568985)),
+  siete atajadas y 0-0 con España, de 50 mil a millones de seguidores ([El Diario NY](https://eldiariony.com/2026/06/16/de-50000-a-7-4-millones-de-seguidores-en-unas-horas-el-fenomeno-viral-de-vozinha-el-arquero-de-40-anos-de-cabo-verde/)), atajada del 97 en el 2-1 a Ñublense
+  ([Infobae](https://www.infobae.com/deportes/2026/11/09/vozinha-se-consagro-campeon-con-el-colo-colo-de-chile-la-espectacular-atajada-en-el-minuto-97-que-sello-el-titulo-ante-nublense/)). No decir "primer título": ganó la Copa de Chipre 2019 con el AEL Limassol.
 
 ## Actuales pendientes, en orden (total = entretención + interés + actualidad; buscados el 2026-12-22)
-- [ ] **55** (27+19+9) ⚽ **Vozinha: llegó al Mundial sin club y a los 40 años salió campeón en Chile.** Su apodo significa "abuelita".
-  Hechos: arquero de Cabo Verde; 0-0 con España el 15 de junio con siete atajadas; pasó de unos 50 mil a millones de seguidores;
-  firmó en Colo-Colo en agosto; el 8 de noviembre atajó en el minuto 97 el 2-1 a Ñublense que dio el título (su primer trofeo
-  profesional); el 16 de diciembre renovó hasta 2027; segundo entre las personas más buscadas en Google Chile 2026.
-  No usar: sueldo ni plazo del primer contrato (las fuentes no calzan).
-  [Infobae](https://www.infobae.com/deportes/2026/11/09/vozinha-se-consagro-campeon-con-el-colo-colo-de-chile-la-espectacular-atajada-en-el-minuto-97-que-sello-el-titulo-ante-nublense/) ·
-  [Telemundo](https://www.telemundoatlanta.com/2026/06/16/quin-es-vozinha-el-portero-ms-viejo-del-mundial-que-dej-espaa-sin-goles/) ·
-  [RPP](https://rpp.pe/futbol/futbol-mundial/vozinha-se-queda-en-colo-colo-renovacion-del-famoso-portero-caboverdiano-hasta-2027-noticia-1723125) ·
-  [La Cuarta](https://www.lacuarta.com/tendencias/noticia/futbol-memes-y-bencina-esto-fue-lo-que-mas-buscaron-los-chilenos-en-google-este-2026/)
 - [ ] **50** (24+18+8) 🎤 **Kidd Voodoo: la pandemia lo dejó sin banda y terminó llenando el Monumental.** Hechos: de Maipú, tocaba en una
   banda indie; 12 Movistar Arena agotados en 2025; el 7 de diciembre de 2026 cantó ante unas 45 mil personas, tres horas y 37 canciones.
   [Forbes Chile](https://forbes.cl/30-under-30/2026-07-31/kidd-voodoo-la-estrategia-de-la-euforia/) ·
