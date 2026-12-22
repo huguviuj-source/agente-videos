@@ -41,14 +41,17 @@ jobs:
           mkdir -p /tmp/out
           SUBS=""
           if [ -f ../$SLUG/words.json ] && [ "$(python3 -c "import json;print(json.load(open('../$SLUG/meta.json')).get('subtitulos', True))")" = "True" ]; then
-            python3 tools/subs.py ../$SLUG/words.json ../$SLUG/guion.txt /tmp/audio/subs.ass && SUBS=/tmp/audio/subs.ass
+            python3 tools/subs.py ../$SLUG/words.json ../$SLUG/guion.txt /tmp/audio/subs.ass /tmp/frames && SUBS=/tmp/audio/subs.ass
           fi
           bash finish.sh /tmp/frames /tmp/audio/mix.wav /tmp/out/$SLUG.mp4 $SUBS
           cp ../$SLUG/meta.json /tmp/out/$SLUG.json
+          # nota de la prueba del espectador (tools/espectador.py): queda escrita en la descripción del release
+          pip install -q pillow
+          { echo "Corto animado generado desde cortos/$SLUG"; echo; echo '```'; python3 tools/espectador.py /tmp/frames ../$SLUG/words.json ../$SLUG/guion.txt || true; echo '```'; } > /tmp/notas.md
       - name: Publicar como release
         env:
           GH_TOKEN: ${{ github.token }}
           SLUG: ${{ steps.s.outputs.slug }}
         run: |
           TAG="v-corto-$SLUG-$(date +%Y%m%d%H%M)"
-          gh release create "$TAG" /tmp/out/$SLUG.mp4 /tmp/out/$SLUG.json /tmp/out/${SLUG}_qa.jpg --title "Corto: $SLUG" --notes "Corto animado generado desde cortos/$SLUG"
+          gh release create "$TAG" /tmp/out/$SLUG.mp4 /tmp/out/$SLUG.json /tmp/out/${SLUG}_qa.jpg --title "Corto: $SLUG" --notes-file /tmp/notas.md

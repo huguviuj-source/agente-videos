@@ -3,12 +3,16 @@
 Escribe solo pistas: music.wav y sfx.wav (estéreo, 44,1 kHz). La mezcla la hace mix.py.
 Uso: python3 audio.py <cues.json> <carpeta_salida>
 cues.json = {"total": cuadros, "cues": [{"t": s, "k": tipo, "d": dur, "g": ganancia}], "music": {"bpm", "stop", "drone"}}
-Tipos: whoosh thunk rumble crash ting sting creak bubble wave engine squelch scrape rain flow splash pop
+cada efecto puede llevar "p" (-1 izquierda .. 1 derecha) y "r" (lugar: campo calle sala estadio concierto seco)
+music puede llevar "estilo" (cueca andino cumbia urbano barra suspenso marcha), "sala" (eco general) y "semilla"
+Tipos de efecto y estilos: cortos/MOTOR.md, "Sonido". Los sonidos se fabrican en sonidos.py, distintos en cada video.
 """
-import json, sys, os
+import json, sys, os, zlib
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
+
+import sonidos
 
 SR = 44100
 rng = np.random.default_rng(7)
@@ -31,48 +35,8 @@ def norm(x, p=1.0): return x * (p / (np.abs(x).max() + 1e-9))
 def midi(n): return 440.0 * 2 ** ((n - 69) / 12)
 
 
-# ------------------------------------------------------------------ efectos
-def whoosh(d=0.6):
-    n = noise(d); tt = t_(d); out = np.zeros_like(n)
-    for i, (lo, hi) in enumerate([(300, 900), (700, 2400), (1500, 5000)]):
-        out += bp(n, lo, hi) * np.sin(np.pi * np.clip(tt / d + (i - 1) * 0.08, 0, 1)) ** 2
-    return norm(out, 0.8)
-def thunk(d=0.45):
-    tt = t_(d); f = 95 * np.exp(-tt * 6) + 45
-    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 11)
-    x += lp(noise(d), 1800) * np.exp(-tt * 45) * 0.6  # chasquido de tierra
-    return norm(x, 1.0)
-def rumble(d=2.0):
-    x = lp(brown(d), 120, 4) * env(int(d * SR), 0.3, 0.9) * (1 + 0.4 * np.sin(2 * np.pi * 7 * t_(d)))
-    return norm(x, 1.0)
-def crash(d=1.4):
-    tt = t_(d); x = bp(noise(d), 200, 4000) * np.exp(-tt * 5)
-    for k in range(14):  # escombros
-        at = int(rng.uniform(0.02, d * 0.7) * SR); ln = int(0.05 * SR)
-        if at + ln < len(x): x[at:at + ln] += bp(noise(0.05), 800, 3000) * np.exp(-np.arange(ln) / SR * 60) * rng.uniform(0.3, 0.9)
-    x += lp(noise(d), 150) * np.exp(-tt * 3) * 2
-    return norm(x, 1.0)
-def ting(d=1.2):
-    tt = t_(d); x = sum(a * np.sin(2 * np.pi * f * tt) * np.exp(-tt * k) for f, a, k in [(1568, 1, 3), (3136, 0.4, 5), (4704, 0.2, 7), (2093, 0.5, 4)])
-    return norm(x, 0.8)
-def sting(d=2.6):
-    tt = t_(d); x = np.sin(2 * np.pi * 41 * tt) * np.exp(-tt * 1.4) * 1.2
-    x += lp(noise(d), 90) * np.exp(-tt * 4)
-    br = sum(signal.sawtooth(2 * np.pi * midi(n) * tt) for n in [38, 45, 50, 51])  # cluster disonante
-    x += lp(br, 900) * env(len(tt), 0.04, 1.6) * 0.25
-    return norm(x, 1.0)
-def creak(d=0.8):
-    tt = t_(d); f = 160 + 60 * np.sin(2 * np.pi * 1.3 * tt)
-    pulses = (np.sin(2 * np.pi * np.cumsum(f) / SR) > 0.97).astype(float)
-    x = bp(pulses + 0.05 * noise(d), 300, 2500) * env(len(tt), 0.05, 0.3)
-    return norm(x, 0.8)
-def bubble(d=0.5):
-    out = np.zeros(int(d * SR))
-    for k in range(4):
-        at = int(k * 0.09 * SR); ln = int(0.08 * SR); tt = np.arange(ln) / SR
-        b = np.sin(2 * np.pi * (500 + 2200 * tt / 0.08 + 120 * k) * tt) * np.exp(-tt * 40)
-        out[at:at + ln] += b[: len(out) - at]
-    return norm(out, 0.7)
+# ------------------------------------------------------------------ efectos: están en sonidos.py (propios del canal). Aquí quedan
+# solo los de naturaleza y motores que no tienen reemplazo por turnos.
 def wave(d=2.4):
     tt = t_(d); x = lp(noise(d), 900) * np.clip(tt / d * 1.4, 0, 1) ** 2 + lp(brown(d), 200) * 0.8
     x *= env(len(tt), 0.2, 0.6)
@@ -85,9 +49,6 @@ def squelch(d=0.9):
     tt = t_(d); f = 120 + 90 * np.sin(2 * np.pi * 5 * tt) * np.exp(-tt * 2)
     x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 3) + lp(noise(d), 600) * np.exp(-tt * 5)
     return norm(x, 0.9)
-def scrape(d=0.35):
-    tt = t_(d); x = bp(noise(d), 1200, 5000) * np.sin(np.pi * tt / d) ** 0.7 + lp(noise(d), 300) * np.exp(-tt * 18) * 1.5
-    return norm(x, 0.8)
 def rain(d=4.0):
     x = hp(noise(d), 2500) * 0.5 + bp(noise(d), 400, 1500) * 0.3
     drops = (rng.random(int(d * SR)) > 0.9993).astype(float); x += bp(drops, 2000, 7000) * 8
@@ -95,12 +56,7 @@ def rain(d=4.0):
 def flow(d=3.0):
     x = bp(noise(d), 300, 2000) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.8 * t_(d))) + lp(brown(d), 300) * 0.5
     return norm(x * env(int(d * SR), 0.8, 0.8, 1.5), 0.7)
-def splash(d=1.0):
-    tt = t_(d); return norm(bp(noise(d), 500, 6000) * np.exp(-tt * 6) + lp(noise(d), 300) * np.exp(-tt * 9), 1.0)
-def pop(d=0.15):
-    tt = t_(d); return norm(np.sin(2 * np.pi * (900 - 2000 * tt) * tt) * np.exp(-tt * 35), 0.8)
-FX = dict(whoosh=whoosh, thunk=thunk, rumble=rumble, crash=crash, ting=ting, sting=sting, creak=creak, bubble=bubble, wave=wave,
-          engine=engine, squelch=squelch, scrape=scrape, rain=rain, flow=flow, splash=splash, pop=pop)
+FX = dict(wave=wave, engine=engine, squelch=squelch, rain=rain, flow=flow)
 
 
 # ------------------------------------------------------------------ música: marcha
@@ -148,6 +104,94 @@ def music(total_s, bpm=104, stop=None, drone=True):
     return out[: int(total_s * SR)]
 
 
+# ------------------------------------------------------------------ música con instrumentos de aquí (2026-12-22)
+ESCALAS = {"mayor": [0, 2, 4, 7, 9], "menor": [0, 3, 5, 7, 10]}
+# acordes por compás: (raíz, notas del rasgueo)
+RE, LA7, SOL, SIm = (50, (62, 66, 69, 74)), (45, (61, 64, 67, 73)), (43, (62, 67, 71, 74)), (47, (62, 66, 71, 74))
+LAm, SOLm, FA, DO, MI = (45, (60, 64, 69, 72)), (43, (62, 67, 71, 74)), (41, (60, 65, 69, 72)), (48, (60, 64, 67, 72)), (40, (59, 64, 68, 71))
+ESTILOS = {
+    # pasos por compás, duración del paso en pulsos, acordes, escala y raíz de la melodía
+    "cueca": dict(n=6, paso=1 / 3, acordes=[RE, LA7, LA7, RE, SOL, RE, LA7, RE], esc="mayor", raiz=74),
+    "andino": dict(n=8, paso=0.25, acordes=[LAm, LAm, DO, SOLm, FA, DO, MI, LAm], esc="menor", raiz=69),
+    "cumbia": dict(n=8, paso=0.5, acordes=[LAm, FA, DO, SOLm], esc="menor", raiz=69),
+    "urbano": dict(n=8, paso=0.5, acordes=[LAm, LAm, FA, SOLm], esc="menor", raiz=69),
+    "barra": dict(n=8, paso=0.5, acordes=[RE, RE, SOL, LA7], esc="mayor", raiz=62),
+    "suspenso": dict(n=8, paso=0.5, acordes=[LAm, LAm, FA, MI], esc="menor", raiz=69),
+}
+
+
+def musica(total_s, estilo, bpm, stop, drone, semilla):
+    """pista de fondo por pasos. La melodía se inventa con la semilla del video (frase de 2 compases que vuelve con cambios)"""
+    E, T, r = ESTILOS[estilo], sonidos.Taller(semilla), np.random.default_rng(semilla + 11)
+    out = np.zeros(int(total_s * SR) + SR); fin = stop or total_s; paso = E["paso"] * 60 / bpm; comp = E["n"] * paso; hechos = {}
+    def toca(clave, fn, at, g=1.0):                       # 3 versiones de cada golpe: suena tocado, no copiado
+        if at >= fin: return
+        v = (clave, int(r.integers(0, 3)))
+        if v not in hechos: hechos[v] = fn()
+        place(out, hechos[v], max(0, at + r.normal(0, 0.004)), g * r.uniform(0.85, 1.05))
+    grados = [E["raiz"] + 12 * o + k for o in (0, 1) for k in ESCALAS[E["esc"]]]; frase, g = [], int(r.integers(2, 6))
+    for i in range(2 * E["n"]):                           # frase: camina por la escala, con silencios
+        g = int(np.clip(g + r.choice([-2, -1, -1, 0, 1, 1, 2]), 0, len(grados) - 1)); frase.append(grados[g] if r.random() < (0.9 if i % 2 == 0 else 0.45) else None)
+    for b in range(int(np.ceil(fin / comp)) + 1):
+        raiz, ac = E["acordes"][b % len(E["acordes"])]; t0 = b * comp; mel = b % 4 < 3 or estilo == "cumbia"
+        for i in range(E["n"]):
+            t = t0 + i * paso; nota = frase[(b % 2) * E["n"] + i]
+            if nota and b % 8 >= 6 and i % 3 == 0: nota += 12 if nota < 80 else -12
+            if estilo == "cueca":                          # 6/8 contra 3/4: guitarrón en 1-3-5, bombo en 1 y 4, palmas
+                if i in (0, 2, 4): toca(("g", raiz + (0 if i != 2 else 7)), lambda: T.guitarron(raiz + (0 if i != 2 else 7), 0.8), t, 0.55)
+                toca(("r", ac, i in (0, 3)), lambda: T.charango(ac if i in (0, 3) else ac[1:], 0.007, 0.35), t, 0.42 if i in (0, 3, 5) else 0.2)
+                if i in (0, 3): toca("b", lambda: T.bombo(72, 0.5), t, 0.6 if i == 0 else 0.4)
+                if i in (2, 4, 5) and b % 2: toca("p", T.palma, t, 0.28)
+                if i in (1, 4): toca("t", lambda: T.madera(780, 0.03), t, 0.16)
+            elif estilo == "andino":                       # huayno: charango galopado, bombo y zampoña
+                if i in (0, 2, 3, 4, 6, 7): toca(("r", ac, i in (0, 4)), lambda: T.charango(ac, 0.006, 0.3), t, 0.36 if i in (0, 4) else 0.2)
+                if i in (0, 4): toca(("g", raiz), lambda: T.guitarron(raiz, 0.7), t, 0.5)
+                if i in (0, 3, 4): toca("b", lambda: T.bombo(70, 0.5), t, 0.5 if i == 0 else 0.3)
+            elif estilo == "cumbia":                       # güiro (raspado), bajo en 1-3-4 y acordes a contratiempo
+                toca(("güiro", i % 2), lambda: T.arrastre(0.16 if i % 2 == 0 else 0.07), t, 0.22 if i % 2 == 0 else 0.14)
+                if i in (0, 4, 6): toca(("g", raiz + (0, 7)[i > 0]), lambda: T.guitarron(raiz + (0, 7)[i > 0] - 5 * (raiz > 46), 0.6), t, 0.75)
+                if i % 2: toca(("r", ac), lambda: T.charango(ac, 0.003, 0.16), t, 0.32)
+                if i in (0, 3, 6, 7): toca(("c", i > 5), lambda: T.bombo(150 if i > 5 else 110, 0.25), t, 0.3)
+            elif estilo == "urbano":                       # tumbao 3-3-2 con palmas en vez de caja y charango picado
+                if i in (0, 4): toca("b", lambda: T.bombo(52, 0.45, 0.7), t, 0.85)
+                if i in (3, 6): toca("p", lambda: norm(T.palma() + 0.4 * T.madera(330, 0.04, 0.25)), t - 0.5 * paso * (i == 3), 0.5)
+                if i in (0, 3, 6): toca(("g", raiz - 12 if raiz > 44 else raiz), lambda: T.guitarron(raiz - 12 if raiz > 44 else raiz, 0.7), t, 0.6)
+                toca("h", lambda: T.arrastre(0.05), t, 0.1)
+            elif estilo == "barra":                        # bombo de barra, palmas de tablón y coro ooh
+                if i in (0, 2, 4, 5, 6): toca("b", lambda: T.bombo(76, 0.45), t, 0.7)
+                if i in (4, 5, 6): [toca("p", T.palma, t + 0.012 * k, 0.2) for k in range(3)]
+                if i in (0, 4): toca(("g", raiz), lambda: T.guitarron(raiz, 0.8), t, 0.4)
+            elif estilo == "suspenso":                     # guitarrón que insiste y golpes sueltos
+                if i % 2 == 0: toca(("g", raiz + (0, 0, 1, 0)[i // 2]), lambda: T.guitarron(raiz + (0, 0, 1, 0)[i // 2], 0.6), t, 0.5)
+                if i == 0 or (i == 7 and b % 2): toca("b", lambda: T.bombo(58, 0.8), t, 0.6)
+                if i in (3, 6): toca("t", lambda: T.madera(1150, 0.02), t, 0.13)
+            if nota and mel and b:
+                if estilo in ("andino", "suspenso", "barra"): toca(("z", nota), lambda: T.zampona(nota, min(0.6, paso * 2.4), 0.6), t, {"andino": 0.3, "suspenso": 0.16, "barra": 0.26}[estilo])
+                elif i % 2 == 0 or estilo == "urbano": toca(("m", nota), lambda: T.charango((nota + (0 if estilo == "cueca" else 12 if nota < 72 else 0),), d=0.6), t, 0.34)
+    if stop:
+        i, f = int(stop * SR), int(0.04 * SR); out[i:i + f] *= np.linspace(1, 0, f); out[i + f:] = 0
+        if drone: place(out, norm(T.guitarron(38, 2.2)) , stop + 0.3, 0.35)
+    return out[: int(total_s * SR)]
+
+
+def efectos(cj, total_s, semilla):
+    """pista estéreo de efectos: cada uno con su propia semilla, lugar y eco; los nombres antiguos se turnan sin repetirse seguidos"""
+    n = int(total_s * SR); pistas, vuelta, m = {}, {}, cj.get("music") or {}; r = np.random.default_rng(semilla + 5)
+    for i, c in enumerate(cj.get("cues", [])):
+        tipo, T = c["k"], sonidos.Taller(semilla * 131 + i)
+        if tipo in sonidos.TURNOS:
+            op = sonidos.TURNOS[tipo]; vuelta.setdefault(tipo, int(r.integers(0, len(op)))); vuelta[tipo] += 1 if len(op) < 3 else int(r.integers(1, len(op))); nombre = op[vuelta[tipo] % len(op)]
+        else: nombre = tipo
+        x = FX[nombre](**({"d": c["d"]} if "d" in c else {})) if nombre in FX else sonidos.crear(T, nombre, c.get("d"))
+        if x is None: print("efecto desconocido:", tipo); continue
+        x = sonidos.bordes(x, 0.0008, 0.02); p = c.get("p", float(r.uniform(-0.35, 0.35)) if len(x) < 1.3 * SR else 0.0); a = (p + 1) * np.pi / 4
+        pista = pistas.setdefault(c.get("r", m.get("sala", "calle")), np.zeros((n, 2)))
+        for k, g in ((0, np.cos(a)), (1, np.sin(a))): place(pista[:, k], x, c["t"], c.get("g", 1.0) * g * 1.414)
+    out = np.zeros((n, 2))
+    for sala, x in pistas.items(): out += sonidos.con_sala(x, sala)
+    return out
+
+
 def stereo(x, w=0.0):  # leve ensanche
     d = int(0.011 * SR); r = np.concatenate([np.zeros(d), x[:-d]]) if w else x
     return np.stack([x, x * (1 - w) + r * w], 1)
@@ -156,13 +200,17 @@ if __name__ == "__main__":
     cj = json.load(open(sys.argv[1])); outd = sys.argv[2]; os.makedirs(outd, exist_ok=True)
     total_s = cj["total"] / 30.0
     m = cj.get("music") or {}
-    mus = music(total_s, m.get("bpm", 104), m.get("stop"), m.get("drone", True))
-    sfx = np.zeros(int(total_s * SR))
-    for c in cj.get("cues", []):
-        fn = FX.get(c["k"])
-        if not fn: print("efecto desconocido:", c["k"]); continue
-        x = fn(c["d"]) if "d" in c else fn()
-        place(sfx, x, c["t"], c.get("g", 1.0))
-    for name, x, w in [("music.wav", mus, 0.35), ("sfx.wav", sfx, 0.15)]:
-        wavfile.write(os.path.join(outd, name), SR, (stereo(norm(x, 0.9), w)).astype(np.float32))
+    semilla = int(m.get("semilla") or zlib.crc32(json.dumps(cj.get("cues", [])).encode()) % 100000)
+    estilo = m.get("estilo", "andino")
+    if isinstance(estilo, list):                          # por partes: [[desde_s, "estilo", bpm], ...]
+        mus = np.zeros(int(total_s * SR))
+        for k, (a, e, *q) in enumerate(estilo):
+            b = estilo[k + 1][0] if k + 1 < len(estilo) else total_s; ult = k + 1 == len(estilo); stop = m.get("stop") - a if ult and m.get("stop") else None
+            x = musica(b - a, e if e in ESTILOS else "andino", q[0] if q else m.get("bpm", 104), stop, ult and m.get("drone", True), semilla + k)
+            place(mus, sonidos.bordes(norm(x), 0.01, 0.01 if ult else 0.12), a)
+    elif estilo == "marcha": mus = music(total_s, m.get("bpm", 104), m.get("stop"), m.get("drone", True))
+    else: mus = musica(total_s, estilo if estilo in ESTILOS else "andino", m.get("bpm", 104), m.get("stop"), m.get("drone", True), semilla)
+    sfx = efectos(cj, total_s, semilla)
+    wavfile.write(os.path.join(outd, "music.wav"), SR, stereo(norm(mus, 0.9), 0.35).astype(np.float32))
+    wavfile.write(os.path.join(outd, "sfx.wav"), SR, norm(sfx, 0.9).astype(np.float32))
     print("pistas listas:", total_s, "s")

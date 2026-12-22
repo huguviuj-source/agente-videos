@@ -23,6 +23,7 @@ export const easeIn = (x) => clamp01(x) ** 3;
 export const back = (x, s = 1.7) => { const u = clamp01(x) - 1; return 1 + u * u * ((s + 1) * u + s); };
 export const spring = (x, k = 3) => { const u = Math.max(0, x); return 1 - Math.exp(-5 * u) * Math.cos(k * Math.PI * u); };
 export const prog = (f, a, b) => clamp01((f - a) / (b - a));
+const qn = (v, n = 60) => Math.round(v * n) / n;
 export const hash = (i, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 export const noise1 = (x, s = 0) => { const i = Math.floor(x), t = x - i, u = t * t * (3 - 2 * t); return lerp(hash(i, s), hash(i + 1, s), u) * 2 - 1; };
 const EASES = { glide, out: easeOut, in: easeIn, lin: clamp01, smooth };
@@ -127,7 +128,7 @@ const resorte = (x, k = 3, d = 4.5) => (x < 0 ? 0 : Math.exp(-d * x) * Math.cos(
  *  tipo: "salto" | "sorpresa" | "asiente" | "niega" | "risa" | "golpe" | "giro" | "aterriza" | "enojo"
  *  Devuelve {bob, sq, roll, sx, tilt, headTilt, look, nod}: bob/sq/roll/sx a la carta (sumar), tilt/headTilt/look/nod a opts. */
 export const gesto = (f, f0, tipo, o = {}) => {
-  const t = f - f0, r = { bob: 0, sq: 0, roll: 0, sx: 1, tilt: 0, headTilt: 0, look: 0, nod: 0 };
+  const t = f - f0, r = { bob: 0, sq: 0, roll: 0, sx: 1, tilt: 0, headTilt: 0, look: 0, nod: 0, dx: 0 };
   if (t < 0) return r;
   if (tipo === "salto") { const A = 6, V = Math.round(10 + 10 * (o.alto ?? 0.4)), h = o.alto ?? 0.4;
     if (t < A) { const u = smooth(t / A); r.sq = -0.14 * u; r.bob = -0.035 * u; }
@@ -142,11 +143,96 @@ export const gesto = (f, f0, tipo, o = {}) => {
     r.tilt = 4 * Math.sin(w) * e; r.bob = 0.018 * Math.abs(Math.sin(w)) * e; r.sq = 0.03 * Math.sin(2 * w) * e; r.headTilt = 3 * Math.sin(w + 0.6) * e; }
   else if (tipo === "golpe") { const d = o.dir ?? 1; if (t < 2) { r.sq = -0.1 * (t / 2); } else { const u = (t - 2) / 18; r.roll = -0.14 * d * resorte(u, 2); r.sq = -0.1 * resorte(u, 3); r.headTilt = 6 * d * resorte(u, 2.5); } }
   else if (tipo === "enojo") { if (t < 4) { r.sq = -0.05 * (t / 4); } else { const e = Math.exp(-(t - 4) / 30); r.sq = 0.05 * e; r.bob = 0.02 * Math.abs(Math.sin((t - 4) * 1.4)) * e; r.tilt = 2.5 * Math.sin((t - 4) * 1.4) * e; } }
+  else if (tipo === "baila") { const w = (2 * Math.PI * t) / (o.per ?? 16), e = smooth(t / 5) * smooth(((o.dur ?? 1e6) - t) / 8); // al ritmo: per = cuadros por pulso
+    r.bob = 0.05 * Math.abs(Math.sin(w / 2)) * e; r.sq = -0.05 * Math.cos(w) * e; r.roll = 0.07 * Math.sin(w / 2) * e; r.tilt = 5 * Math.sin(w / 2 + 0.5) * e; r.headTilt = -8 * Math.sin(w / 2 + 0.9) * e; }
+  else if (tipo === "tiembla") { const e = smooth(t / 3) * smooth(((o.dur ?? 1e6) - t) / 6); r.roll = 0.012 * Math.sin(t * 2.4) * e; r.headTilt = 1.6 * Math.sin(t * 2.9 + 1) * e; r.sq = -0.03 * e; }
+  else if (tipo === "festejo") { const A = 6, u = (t - A) / 13; if (t < A) { r.sq = -0.15 * smooth(t / A); r.bob = -0.03 * smooth(t / A); } // saltos seguidos cada vez más bajos, con el puño arriba
+    else { const k = Math.floor(u), v = u - k, h = (o.alto ?? 0.5) * 0.72 ** k; if (k < 5) { r.bob = 4 * h * v * (1 - v) - (k === 0 ? 0.03 * (1 - smooth(v * 5)) : 0); r.sq = 0.12 * Math.abs(1 - 2 * v) - 0.05 - (k === 0 ? 0.22 * (1 - smooth(v * 5)) : 0); r.roll = (k % 2 ? -1 : 1) * 0.05 * Math.sin(Math.PI * v); r.headTilt = 5 * Math.sin(2 * Math.PI * v); } } }
+  else if (tipo === "vuela") { const d = o.dir ?? 1, A = 7, V = o.dur ?? 20, L = o.largo ?? 1.4; const hc = 0.95 * (o.s ?? 1); // arquero: se agacha, empuja y vuela de lado con los brazos estirados. dx: sumar a x. El giro es alrededor de la cadera
+    let cx = 0, cy = hc, an = 0;
+    if (t < A) { const u = smooth(t / A); r.sq = -0.17 * u; an = -0.1 * u; cx = -0.06 * u; cy = hc; }
+    else if (t < A + V) { const u = (t - A) / V; cx = L * (1 - (1 - u) ** 1.7); cy = lerp(hc, 0.3, u * u) + 4 * (o.alto ?? 0.5) * u * (1 - u); an = lerp(-0.1, 1.5, smooth(u * 1.35)); r.sq = 0.13 * Math.sin(Math.PI * Math.min(1, u * 1.2)) - 0.17 * (1 - smooth(u * 7)); }
+    else { const u = (t - A - V) / 16; cx = L + 0.25 * (1 - Math.exp(-3 * u)); an = 1.5 + 0.07 * resorte(u, 2); cy = 0.3 + 0.12 * Math.abs(Math.sin(Math.PI * Math.min(1, u * 1.6))) * Math.exp(-2 * u); r.sq = -0.07 * resorte(u, 2.5); }
+    r.roll = -d * an; r.dx = d * (cx - Math.sin(an) * hc); r.bob = cy - Math.cos(an) * hc; }
+  else if (tipo === "patea") { const d = o.dir ?? 1; if (t < 7) { const u = smooth(t / 7); r.roll = 0.16 * d * u; r.sq = -0.05 * u; } else { const u = (t - 7) / 14; r.roll = d * (t < 11 ? lerp(0.16, -0.2, easeOut((t - 7) / 4)) : -0.2 * resorte((t - 11) / 14, 1.6)); const e = smooth((t - 7) / 4); r.sq = lerp(-0.05, 0.07 * resorte(u, 2.4), e); r.headTilt = -7 * d * resorte(u, 2) * e; } }
   else if (tipo === "giro") { const u = clamp01(t / 6); r.sx = Math.cos(Math.PI * u); if (Math.abs(r.sx) < 0.08) r.sx = 0.08 * Math.sign(r.sx || 1); r.bob = 0.03 * Math.sin(Math.PI * u); }
   return r;
 };
 /** suma varios resultados de gesto()/vivo()/paso() (bob, sq, roll, tilt, headTilt, look, nod se suman; sx se multiplica) */
-export const mezclaGestos = (...gs) => gs.reduce((a, g) => { for (const k of ["bob", "sq", "roll", "tilt", "headTilt", "look", "nod"]) a[k] = (a[k] ?? 0) + (g?.[k] ?? 0); a.sx *= g?.sx ?? 1; if (g?.blink !== undefined) a.blink = g.blink; return a; }, { sx: 1 });
+export const mezclaGestos = (...gs) => gs.reduce((a, g) => { for (const k of ["bob", "sq", "roll", "tilt", "headTilt", "look", "nod", "dx"]) a[k] = (a[k] ?? 0) + (g?.[k] ?? 0); a.sx *= g?.sx ?? 1; if (g?.blink !== undefined) a.blink = g.blink; return a; }, { sx: 1 });
+
+// ------------------------------------------------------------------ voz → boca y énfasis, cambios de cara (2026-12-22)
+/** visema de cada letra: vocales mandan; m/p/b cierran los labios; f/v muerden el labio; el resto apenas abre */
+const VIS = { a: ["A", 1], á: ["A", 1.15], e: ["E", 1], é: ["E", 1.15], i: ["I", 1], í: ["I", 1.1], y: ["I", 0.8], o: ["O", 1], ó: ["O", 1.15], u: ["U", 1], ú: ["U", 1.1], ü: ["U", 1], m: ["M", 0], b: ["M", 0], p: ["M", 0], v: ["F", 1], f: ["F", 1], l: ["L", 0.8], n: ["L", 0.55], d: ["L", 0.6], t: ["L", 0.5], r: ["L", 0.6], s: ["I", 0.6], c: ["E", 0.5], z: ["I", 0.6], j: ["E", 0.6], g: ["E", 0.6], q: ["U", 0.6], k: ["E", 0.5], x: ["I", 0.6], ñ: ["L", 0.6], h: null };
+const PESO = { A: 2.2, E: 2, I: 1.8, O: 2.2, U: 1.9, M: 1.1, F: 1, L: 0.8 };
+const FONEMAS = new Map();
+const fonemas = (w) => { if (FONEMAS.has(w)) return FONEMAS.get(w); const out = []; let tot = 0;
+  for (const ch of w.toLowerCase().replace(/qu/g, "k").replace(/gu([ei])/g, "g$1").replace(/ll/g, "y")) { const v = VIS[ch]; if (!v) continue; const p = PESO[v[0]] * (v[1] > 1 ? 1.4 : v[0] === "M" || v[1] >= 1 ? 1 : 0.7); out.push([v[0], v[1], tot, (tot += p)]); }
+  for (const o of out) { o[2] /= tot || 1; o[3] /= tot || 1; } FONEMAS.set(w, out); return out; };
+/** boca del que habla en el cuadro f: words = words.json ({w, t, d} en segundos). Devuelve ["A", apertura] para opts.boca, o null en
+ *  silencio (queda la boca de la expresión). Úsala SOLO en quien dice esa frase en pantalla (Don Pancho o el personaje citado). */
+export const habla = (f, words, { desde = 0, hasta = Infinity } = {}) => {
+  if (f < desde || f > hasta) return null; const t = Math.round(f) / FPS + 0.02;
+  let i = 0, j = words.length - 1; while (i < j) { const m = (i + j + 1) >> 1; if (words[m].t <= t) i = m; else j = m - 1; }
+  const w = words[i]; if (!w || t < w.t) return null; const u = (t - w.t) / Math.max(0.06, w.d);
+  if (u >= 1) { const sig = words[i + 1]; return sig && sig.t - t < 0.12 ? ["M", 0] : null; }
+  const ph = fonemas(w.w); if (!ph.length) return null; const k = ph.find((q) => u < q[3]) ?? ph[ph.length - 1];
+  const c = clamp01((u - k[2]) / (k[3] - k[2])); return [k[0], qn(k[1] * (0.72 + 0.28 * Math.sin(Math.PI * c)), 8)];
+};
+/** hablar con el cuerpo: boca + cabeceo y cejas en las palabras fuertes (largas, con número o antes de una pausa).
+ *  Uso: const h = E.hablar(f, WORDS, 4); actor.bob += h.bob; opts: {..., boca: h.boca, ceja: h.ceja, nod: h.nod, headTilt: g.headTilt + h.headTilt} */
+export const hablar = (f, words, seed = 1, o = {}) => {
+  const boca = habla(f, words, o), r = { boca, ceja: [0, 0], nod: 0, headTilt: 0, bob: 0, sq: 0 }; if (f < (o.desde ?? 0) || f > (o.hasta ?? Infinity)) return r;
+  const t = f / FPS;
+  words.forEach((w, i) => { const e = (t - w.t + 0.06) / 0.42; if (e < 0 || e > 1.4) return; const sig = words[i + 1], fuerte = w.w.length >= 7 || /\d/.test(w.w) || (sig && sig.t - w.t - w.d > 0.22 && w.w.length > 3); if (!fuerte) return;
+    const k = Math.sin(Math.PI * Math.min(1, e * 1.25)) * Math.exp(-1.2 * e), sg = hash(i, seed) < 0.5 ? -1 : 1;
+    r.nod += 0.55 * k; r.headTilt += 4.5 * sg * k; r.sq += -0.022 * k; r.ceja[0] -= 4.5 * k; r.ceja[1] -= 4 * k; });
+  r.ceja = r.ceja.map((v) => qn(v, 2)); r.nod = Math.min(1, r.nod); return r;
+};
+/** cambio de cara como en animación: parpadea 2 cuadros antes, cambia con los ojos cerrados y las cejas llegan con sobrepaso.
+ *  caras = [[cuadro, "neutral"], [cuadro, "asombro"], ...]. Devuelve {expr, blink, ceja, sq} (mezclar con vivo(): blink manda si no es null). */
+export const cara = (f, caras) => {
+  let i = 0; while (i + 1 < caras.length && caras[i + 1][0] <= f) i++;
+  const t = f - caras[i][0], ant = i + 1 < caras.length ? caras[i + 1][0] - f : 99, u = t / 12;
+  return { expr: caras[i][1], blink: i > 0 && t < 1 ? 1 : ant <= 2 ? (ant <= 1 ? 1 : 0.5) : null, ceja: i > 0 && t < 20 ? [qn(-5 * resorte(u, 2.2), 2), qn(-5 * resorte(u, 2.2), 2)] : [0, 0], sq: i > 0 ? 0.035 * resorte(u, 2.4) : 0 };
+};
+
+// ------------------------------------------------------------------ cámara: tomas listas con peso de cámara real (2026-12-22)
+/** movimiento de cámara en mano: suma de vaivén lento (respiración), pasos y temblor fino. k = 1 natural, 2 reportaje, 0.4 trípode suelto */
+export const enMano = (cam, f, k = 1, seed = 1) => {
+  const d = Math.hypot(cam.pos[0] - cam.look[0], cam.pos[1] - cam.look[1], cam.pos[2] - cam.look[2]), a = 0.011 * k * d;
+  const n = (s, p) => noise1(f / p, seed + s);
+  return { ...cam, pos: [cam.pos[0] + a * 0.7 * n(1, 41), cam.pos[1] + a * 0.6 * n(2, 33), cam.pos[2] + a * 0.4 * n(3, 47)],
+    look: [cam.look[0] + a * (n(4, 27) + 0.22 * n(5, 7)), cam.look[1] + a * (0.8 * n(6, 23) + 0.2 * n(7, 6)), cam.look[2]], roll: (cam.roll ?? 0) + 0.006 * k * n(8, 37) };
+};
+/** golpe de cámara (impacto, gol, explosión): sacudida que se amortigua. Suma varios: E.golpeCam(cam, f, [[cuadro, fuerza]]) */
+export const golpeCam = (cam, f, golpes) => { let x = 0, y = 0, ro = 0, z = 0;
+  for (const [f0, k = 1] of golpes) { const t = f - f0; if (t < 0 || t > 26) continue; const e = k * Math.exp(-t / 6.5); x += e * 0.05 * Math.sin(t * 2.1 + f0); y += e * 0.07 * Math.cos(t * 2.6); ro += e * 0.016 * Math.sin(t * 1.9 + 1); z += e * 1.4 * Math.exp(-t / 3); }
+  const d = Math.hypot(cam.pos[0] - cam.look[0], cam.pos[1] - cam.look[1], cam.pos[2] - cam.look[2]) / 4;
+  return { ...cam, look: [cam.look[0] + x * d, cam.look[1] + y * d, cam.look[2]], roll: (cam.roll ?? 0) + ro, fov: (cam.fov ?? 40) - z }; };
+/** toma(tipo, f, f0, f1, o): o.at = [x, y, z] lo que se mira (o función f → [x, y, z] para seguirlo), o.dist, o.alto (sobre at), o.az (grados, 0 = desde +z),
+ *  o.fov. Tipos: "empuje" (se acerca con un arco leve), "aleja", "orbita" (o.giro grados), "dron" (baja de lejos sin cortar; o.desde = {dist, alto, az}),
+ *  "grua" (sube o baja: o.sube m), "lateral" (o.recorre m, se ve la profundidad), "vertigo" (el fondo se estira y la cara queda igual),
+ *  "sigue" (persigue a un corredor con retraso: at función), "barrido" (llega de un latigazo desde o.desdeAz). Todas inclinan apenas la cámara al girar. */
+export function toma(tipo, f, f0, f1, o = {}) {
+  const u0 = clamp01((f - f0) / Math.max(1, f1 - f0)), at = (q) => (typeof o.at === "function" ? o.at(q) : o.at ?? [0, 1, 0]);
+  const suave = (x) => x * 0.35 + 0.65 * smooth(x); // nunca parte ni termina quieta
+  let u = suave(u0), dist = o.dist ?? 4, alto = o.alto ?? 0.25, az = o.az ?? 0, fov = o.fov ?? 40, look = at(f), roll = o.roll ?? 0, lado = 0;
+  if (tipo === "empuje") { dist *= lerp(1.16, 0.88, u); az += lerp(-(o.arco ?? 5), o.arco ?? 5, u); alto += lerp(0.06, -0.02, u); }
+  else if (tipo === "aleja") { dist *= lerp(0.85, 1.3, u); az += lerp(4, -4, u); alto += lerp(0, 0.15, u); }
+  else if (tipo === "orbita") { const g = o.giro ?? 50; az += g * (u - 0.5); roll += 0.0006 * g * Math.sin(Math.PI * u0); }
+  else if (tipo === "dron") { const d = { dist: 60, alto: 26, az: az - 38, ...(o.desde || {}) }, v = 1 - (1 - u0) ** 2.6; dist = Math.exp(lerp(Math.log(d.dist), Math.log(dist), v)); alto = lerp(d.alto, alto, 1 - (1 - v) ** 1.5); az = lerp(d.az, az, smooth(v)); roll += 0.05 * Math.sin(Math.PI * v) * Math.sign(az - d.az || 1); fov = lerp(d.fov ?? fov + 8, fov, v); }
+  else if (tipo === "grua") { alto += (o.sube ?? 2) * u; dist *= lerp(1, 1.1, u); }
+  else if (tipo === "lateral") lado = (o.recorre ?? 1.6) * (u - 0.5);
+  else if (tipo === "vertigo") { const f1v = o.fov1 ?? fov * 0.45, F = lerp(fov * 1.35, f1v, smooth(u0)); dist = dist * Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(F / 2)); fov = F; }
+  else if (tipo === "sigue") { look = lerp3(at(f - 5), at(f + 3), 0.5); const q = at(f - 9), v = at(f + 1); lado = 0.35 * (q[0] - v[0]); roll += clamp(0.02 * (v[0] - q[0]), -0.05, 0.05); dist *= lerp(1.06, 0.95, u); }
+  else if (tipo === "barrido") { const v = easeOut(clamp01((f - f0) / (o.golpe ?? 9))); az = lerp(o.desdeAz ?? az - 75, az, v) + 4 * u; roll += 0.09 * (1 - v); fov = lerp(fov + 14, fov, v); dist *= lerp(1, 0.93, u); }
+  const A = THREE.MathUtils.degToRad(az), s = Math.sin(A), c = Math.cos(A);
+  const pos = [look[0] + s * dist + c * lado, Math.max(o.minY ?? 0.15, look[1] + alto), look[2] + c * dist - s * lado];
+  return enMano({ pos, look: [look[0] + c * lado * 0.55, look[1] + (o.arriba ?? 0), look[2] - s * lado * 0.55], fov, roll }, f, o.mano ?? 0.5, o.seed ?? 1);
+}
+/** foco que viaja de un sujeto a otro (rack focus): devuelve el dof del cuadro */
+export const foco = (f, f0, f1, a, b, cInf = 12) => ({ at: lerp3(a, b, glide((f - f0) / Math.max(1, f1 - f0))), cInf });
 
 // ------------------------------------------------------------------ texturas pintadas
 const TEX = new Map();
@@ -341,8 +427,11 @@ export const LIGHTS = {
   manana: { top: "#6aa3dc", hor: "#f4dcc2", fog: [250, 3500], sunAz: 95, sunEl: 14, sun: "#ffd6a8", sunI: 2.5, hemiSky: "#b5cdf0", hemiGround: "#7a6a55", hemiI: 1.0, card: "#fff1e2", sat: 1.1, lift: [0.01, 0.01, 0.02], gain: [1.02, 1.0, 0.96], disc: 1, halo: 0.9, stars: 0, moon: 0, glow: 0.05, bloom: 0.3, bloomThr: 1.6 },
   mediodia: { top: "#3f8ad8", hor: "#cfe2f2", fog: [300, 4000], sunAz: 35, sunEl: 58, sun: "#fff3df", sunI: 3.0, hemiSky: "#b8d4ff", hemiGround: "#6f6046", hemiI: 1.15, card: "#ffffff", sat: 1.15, lift: [0.0, 0.0, 0.015], gain: [1.0, 1.0, 1.0], disc: 1, halo: 0.5, stars: 0, moon: 0, glow: 0, bloom: 0.22, bloomThr: 2.0 },
   tarde: { top: "#5677b8", hor: "#f6c48c", fog: [200, 3000], sunAz: 290, sunEl: 15, sun: "#ffb46a", sunI: 3.1, hemiSky: "#a9b8e6", hemiGround: "#6a4a30", hemiI: 0.85, card: "#ffe0bd", sat: 1.18, lift: [0.02, 0.0, 0.01], gain: [1.05, 0.98, 0.9], disc: 1, halo: 1.1, stars: 0, moon: 0, glow: 0.15, bloom: 0.4, bloomThr: 1.4 },
-  atardecer: { top: "#33427e", hor: "#ff925a", fog: [150, 2500], sunAz: 285, sunEl: 3, sun: "#ff7440", sunI: 2.2, hemiSky: "#8481bf", hemiGround: "#4a3020", hemiI: 0.75, card: "#ffc6a2", sat: 1.22, lift: [0.02, 0.0, 0.03], gain: [1.05, 0.95, 0.95], disc: 1, halo: 1.6, stars: 0.15, moon: 0, glow: 0.75, bloom: 0.6, bloomThr: 1.0 },
-  noche: { top: "#050b20", hor: "#1b2b52", fog: [120, 2200], sunAz: 210, sunEl: 38, sun: "#9db4ff", sunI: 0.55, hemiSky: "#3b5190", hemiGround: "#141826", hemiI: 0.55, card: "#a9b5dc", sat: 1.05, lift: [0.0, 0.01, 0.035], gain: [0.9, 0.95, 1.12], disc: 0.8, halo: 0.35, stars: 1, moon: 1, glow: 1, bloom: 0.95, bloomThr: 0.55 },
+  atardecer: { top: "#33427e", hor: "#ff925a", fog: [150, 2500], sunAz: 285, sunEl: 3, relleno: 0.5, sun: "#ff7440", sunI: 2.2, hemiSky: "#8481bf", hemiGround: "#4a3020", hemiI: 0.75, card: "#ffc6a2", sat: 1.22, lift: [0.02, 0.0, 0.03], gain: [1.05, 0.95, 0.95], disc: 1, halo: 1.6, stars: 0.15, moon: 0, glow: 0.75, bloom: 0.6, bloomThr: 1.0 },
+  noche: { top: "#0a1636", hor: "#2c4482", fog: [120, 2200], sunAz: 210, sunEl: 38, relleno: 1.5, sun: "#a9c0ff", sunI: 1.7, hemiSky: "#6482cc", hemiGround: "#2a3354", hemiI: 1.7, card: "#cbd5f6", sat: 1.1, lift: [0.0, 0.01, 0.035], gain: [0.9, 0.95, 1.12], disc: 0.8, halo: 0.35, stars: 1, moon: 1, glow: 1, bloom: 0.95, bloomThr: 0.55 },
+  // de noche bajo focos: estadio (luz blanca que cae de las torres) y concierto (contraluz violeta) (2026-12-22)
+  estadio: { top: "#060a18", hor: "#1a2544", fog: [140, 1800], sunAz: 28, sunEl: 52, sun: "#f6f8ff", sunI: 3.0, hemiSky: "#a9bdf0", hemiGround: "#3f5a34", hemiI: 1.05, card: "#fbfcff", sat: 1.18, lift: [0.0, 0.005, 0.02], gain: [1.0, 1.0, 1.03], disc: 0, halo: 0.25, stars: 0.6, moon: 1, glow: 1, bloom: 0.7, bloomThr: 1.5 },
+  concierto: { top: "#0b0820", hor: "#2a1450", fog: [60, 700], sunAz: 160, sunEl: 40, sun: "#ff8ae0", sunI: 1.7, hemiSky: "#7a6ae0", hemiGround: "#3a1c4a", hemiI: 1.0, card: "#f3ecff", sat: 1.18, lift: [0.01, 0.0, 0.03], gain: [1.02, 0.97, 1.08], disc: 0, halo: 0.25, stars: 0.3, moon: 1, glow: 1, bloom: 1.0, bloomThr: 0.9 },
   day: { top: "#4f97dd", hor: "#d3e6f2", fog: [70, 900], sunAz: 35, sunEl: 50, sun: "#fff4e0", sunI: 2.3, hemiSky: "#d2e6ff", hemiGround: "#6f6046", hemiI: 1.15, card: "#ffffff", sat: 1.12, lift: [0.0, 0.0, 0.01], gain: [1.0, 1.0, 1.0] },
   golden: { top: "#5d7fc0", hor: "#f2c890", fog: [60, 800], sunAz: 318, sunEl: 18, sun: "#ffc27a", sunI: 2.5, hemiSky: "#f4d2a8", hemiGround: "#5a4632", hemiI: 0.95, card: "#ffe6c8", sat: 1.15, lift: [0.02, 0.0, 0.0], gain: [1.04, 0.98, 0.9] },
   storm: { top: "#5e6d80", hor: "#a9b4be", fog: [40, 520], sunAz: 25, sunEl: 62, sun: "#e6ecf2", sunI: 1.1, hemiSky: "#c4cfdb", hemiGround: "#4b4a44", hemiI: 1.35, card: "#d8e0ea", sat: 0.92, lift: [0.0, 0.01, 0.02], gain: [0.95, 0.98, 1.03] },
@@ -375,9 +464,34 @@ export function applyLight(a, b, t = 0) {
   SUNDIR.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).normalize();
   const su = skyMat.uniforms; su.sunDir.value.copy(SUNDIR); su.sunCol.value.set(L.sun); su.disc.value = L.disc; su.halo.value = L.halo; su.stars.value = L.stars; su.moon.value = L.moon;
   for (const c of CARDS) c.mat.color.set(L.card);
+  entorno(L); relleno.color.set(L.hemiSky); relleno.intensity = LOOK === "suave" ? L.relleno ?? 0 : 0;
+  post.uniforms.solCol.value.set(L.sun); post.uniforms.somTinte.value.set(L.hemiSky); post.uniforms.scat.value = LOOK === "suave" ? 0.3 * L.halo * (L.moon ? 0.35 : 1) : 0;
+  { const c = post.uniforms.somTinte.value, m = Math.max(c.r, c.g, c.b, 0.01); c.multiplyScalar(1 / m); const d = post.uniforms.solTinte.value.set(L.sun), n = Math.max(d.r, d.g, d.b, 0.01); d.multiplyScalar(1 / n); }
   post.uniforms.sat.value = L.sat; post.uniforms.lift.value.set(...L.lift); post.uniforms.gain.value.set(...L.gain);
 }
 const SUNDIR = new THREE.Vector3(0, 1, 0);
+/** luz de entorno (2026-12-22): el cielo del momento se hornea en un mapa que ilumina y se refleja en TODOS los objetos (metal, agua, plástico,
+ *  vidrio, cuero...). Reemplaza parte de la luz hemisférica pareja, así cada cara del objeto recibe un color distinto según hacia dónde mira. */
+const ENTORNOS = new Map(); let PMREM = null;
+const envMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sue: { value: new THREE.Color() }, sol: { value: new THREE.Color() }, dir: { value: new THREE.Vector3() }, k: { value: 1 }, h: { value: 0 } },
+  vertexShader: "varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: `uniform vec3 top, hor, sue, sol, dir; uniform float k, h; varying vec3 v; void main(){ vec3 d = normalize(v);
+    vec3 c = d.y > 0.0 ? mix(hor, top, pow(clamp(d.y * 1.4, 0.0, 1.0), 0.6)) : mix(hor * 0.8, sue, smoothstep(0.0, -0.25, d.y));
+    float s = max(dot(d, dir), 0.0); c += sol * h * (pow(s, 8.0) * 0.9 + pow(s, 90.0) * 5.0); gl_FragColor = vec4(c * k, 1.0); }` });
+/** luz de relleno: viene desde el lado de la cámara para que de noche lo que está cerca no quede negro (campo `relleno` de cada luz) */
+const relleno = new THREE.DirectionalLight(0xffffff, 0); scene.add(relleno, relleno.target);
+const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), envMat));
+function entorno(L) {
+  if (LOOK !== "suave") { scene.environment = null; return; }
+  const q = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b].map((v) => Math.round(v * 24)).join(","); };
+  const key = [q(L.top), q(L.hor), q(L.hemiSky), q(L.hemiGround), q(L.sun), Math.round(L.sunAz / 6), Math.round(L.sunEl / 4), Math.round(L.hemiI * 12)].join("|");
+  if (!ENTORNOS.has(key)) {
+    PMREM ??= new THREE.PMREMGenerator(renderer); const u = envMat.uniforms;
+    u.top.value.set(L.top).lerp(tmpC.set(L.hemiSky), 0.6); u.hor.value.set(L.hor).lerp(tmpC.set(L.hemiSky), 0.35); u.sue.value.set(L.hemiGround); u.sol.value.set(L.sun); u.dir.value.copy(SUNDIR); u.k.value = 0.26 * L.hemiI; u.h.value = L.moon ? 0.5 : 1.1;
+    const t = renderer.getRenderTarget(); ENTORNOS.set(key, PMREM.fromScene(envScene, 0.02).texture); renderer.setRenderTarget(t);
+  }
+  scene.environment = ENTORNOS.get(key); hemi.intensity = L.hemiI * 0.6;
+}
 
 // ------------------------------------------------------------------ luces locales (faroles, ventanas, fuego)
 const LUCES = [], BRILLOS = [], EMISIVOS = [], tmpC = new THREE.Color();
@@ -405,16 +519,18 @@ function updateLuces(f) {
   for (const e of EMISIVOS) e.m.emissiveIntensity = e.k * g;
 }
 /** color de las cartas cerca de luces: se acerca al color de la luz (no lo suma), como una cara iluminada por el fuego */
+const DOM = { w: 0, dir: new THREE.Vector3(), col: new THREE.Color() };
 const cardTint = (x, y, z, out) => {
-  let W = 0; tmpC.setRGB(0, 0, 0);
+  let W = 0; tmpC.setRGB(0, 0, 0); DOM.w = 0; DOM.dir.set(0, 0, 0);
   for (const e of LUCES) {
     if (e.k <= 0.01) continue;
     const d2 = (e.l.position.x - x) ** 2 + (e.l.position.y - y - 1) ** 2 + (e.l.position.z - z) ** 2, r = e.l.distance;
     const w = (e.I * e.k * 0.07) / (1 + d2 * 0.5) * Math.max(0, 1 - Math.sqrt(d2) / r);
     tmpC.r += e.col.r * w; tmpC.g += e.col.g * w; tmpC.b += e.col.b * w; W += w;
+    const d = Math.sqrt(d2) || 1; DOM.dir.x += w * (e.l.position.x - x) / d; DOM.dir.y += w * (e.l.position.y - y - 1) / d; DOM.dir.z += w * (e.l.position.z - z) / d;
   }
-  if (W > 0.001) { const a = Math.min(0.8, W); tmpC.multiplyScalar(1.15 / W); out.lerp(tmpC, a); }
-  return out;
+  if (W > 0.001) { const a = Math.min(0.8, W); tmpC.multiplyScalar(1.15 / W); out.lerp(tmpC, a); DOM.w = W; DOM.col.copy(tmpC); DOM.dir.normalize(); }
+  return DOM;
 };
 /** centra la sombra del sol en la acción del plano */
 export function shadowFocus(x, y, z, r = 25) {
@@ -442,9 +558,23 @@ const cardDepthMat = () => new THREE.ShaderMaterial({
       gl_FragColor = packDepthToRGBA(gl_FragCoord.z);
     }`,
 });
+/** luz sobre las cartas (2026-12-22): el dibujo recibe la misma luz que el mundo: borde iluminado del lado del sol (o del farol más
+ *  cercano), sombra suave del lado contrario y un poco de color del suelo en los pies. ldir: hacia la luz en uv de la carta. */
+const cardMat = () => { const m = new THREE.MeshBasicMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
+  m.userData.u = { ldir: { value: new THREE.Vector2(0.7, 0.7) }, rimCol: { value: new THREE.Color("#ffffff") }, rimK: { value: 0 }, shCol: { value: new THREE.Color("#8090b0") }, shK: { value: 0 }, sueloCol: { value: new THREE.Color("#ffffff") }, sueloK: { value: 0 } };
+  m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, m.userData.u);
+    sh.fragmentShader = "uniform vec2 ldir; uniform vec3 rimCol, shCol, sueloCol; uniform float rimK, shK, sueloK;\n" + sh.fragmentShader.replace("#include <alphatest_fragment>", `#include <alphatest_fragment>
+      if (rimK + shK > 0.001) { vec2 q = ldir * vec2(1.0, 0.6); // la carta mide 600 x 1000
+        float luz = 0.0, som = 0.0;
+        for (int i = 0; i < 4; i++) { float fi = float(i); luz += 1.0 - texture2D(map, vMapUv + q * (0.016 + 0.008 * fi)).a; som += 1.0 - texture2D(map, vMapUv - q * (0.018 + 0.022 * fi)).a; }
+        float claro = smoothstep(0.1, 0.35, dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) / max(0.05, dot(diffuse, vec3(0.299, 0.587, 0.114))));
+        diffuseColor.rgb *= mix(vec3(1.0), shCol, shK * som * 0.25);
+        diffuseColor.rgb *= mix(vec3(1.0), sueloCol, sueloK * smoothstep(0.42, 0.03, vMapUv.y));
+        diffuseColor.rgb += rimCol * rimK * smoothstep(0.1, 0.9, luz * 0.25) * claro; }`); };
+  m.customProgramCacheKey = () => "carta-luz"; return m; };
 class Card {
   constructor() {
-    this.mat = new THREE.MeshBasicMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
+    this.mat = cardMat();
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), this.mat);
     this.mesh.customDepthMaterial = cardDepthMat();
     this.mesh.userData.nd = "card"; this.mesh.renderOrder = 1; this.mesh.castShadow = true;
@@ -470,8 +600,9 @@ const cardTex = (key, cw, ch, k, draw) => {
   e.used = FRAME; return e.tex;
 };
 let FRAME = 0;
+export const CARAS = [];
+window.caras = () => CARAS.map((c) => [...c]);
 const gc = () => { for (const [k, e] of POOL) if (FRAME - e.used > 2) { e.tex.dispose(); cardNdMats.get(e.tex)?.dispose(); cardNdMats.delete(e.tex); POOL.delete(k); } };
-const qn = (v, n = 60) => Math.round(v * n) / n;
 const tier = (d) => (d < 3 ? 2.0 : d < 6 ? 1.3 : d < 14 ? 0.7 : 0.35) * Math.max(0.5, SCALE);
 const camRight = new THREE.Vector3(), camFwd = new THREE.Vector3(), tmpV = new THREE.Vector3();
 /** ángulo 2D (canvas) desde donde viene la luz, en pasos de 45° (caché pequeña) */
@@ -483,34 +614,57 @@ const light2D = (mirror) => { const sx = SUNDIR.dot(camRight) * (mirror ? -1 : 1
  * carta: bob (m), roll (rad, gira sobre los pies), sq (estirar + / aplastar -), sx (giro: 1 → -1, ver gesto "giro")
  * Efecto: {fx: (pen, g) => ..., key, cw, ch, x, y, z, w, h, soft, flat, rot}
  */
+const OPTS = { f: null, v: [] };
+const tmpL = new THREE.Vector3(), tmpU = new THREE.Vector3();
+function luzCarta(u, dom, mirror, roll, k) {
+  if (LOOK !== "suave") { u.rimK.value = u.shK.value = u.sueloK.value = 0; return; }
+  camera.getWorldDirection(camFwd); tmpL.copy(SUNDIR); let I = 0.12 + 0.1 * Math.min(1, LIGHT.sunI / 3);
+  u.rimCol.value.set(LIGHT.sun);
+  if (dom && dom.w > 0.05) { const a = Math.min(1, dom.w * 1.3); tmpL.lerp(dom.dir, a).normalize(); u.rimCol.value.lerp(dom.col, a); I = lerp(I, 0.42, a); }
+  const contra = clamp01(tmpL.dot(camFwd) * 0.9 + 0.25); // contraluz: el borde brilla más cuando la luz viene de atrás
+  tmpU.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  let lx = tmpL.dot(camRight), ly = Math.max(-0.2, tmpL.dot(tmpU)) + 0.15; if (roll) { const c = Math.cos(roll), sn = Math.sin(roll); [lx, ly] = [lx * c + ly * sn, -lx * sn + ly * c]; } if (mirror) lx = -lx;
+  const l = Math.hypot(lx, ly) || 1; u.ldir.value.set(lx / l, ly / l);
+  u.rimK.value = k * I * (0.65 + 1.5 * contra); u.shK.value = 0.55; u.shCol.value.set(LIGHT.hemiSky).lerp(tmpC.set("#ffffff"), 0.18); u.sueloCol.value.set(LIGHT.hemiGround).lerp(tmpC.set("#ffffff"), 0.45); u.sueloK.value = 0.4;
+}
 function placeCards(actors, fxs) {
-  let i = 0;
+  let i = 0; CARAS.length = 0;
   const next = () => (CARDS[i] || new Card(), CARDS[i++]);
   camera.getWorldDirection(camFwd); camRight.crossVectors(camFwd, camera.up).normalize();
-  for (const a of actors) {
+  // el dibujo (cara, brazos, piernas) es uno solo por cuadro: con desenfoque de movimiento se corre la carta, no se mezclan dos caras
+  if (OPTS.f !== FRAME || OPTS.v.length !== actors.length) { OPTS.f = FRAME; OPTS.v = actors.map((a) => ({ o: a.opts, sq: a.sq ?? 0, sx: a.sx ?? 1 })); }
+  for (const [ia, a] of actors.entries()) {
     const c = next(), s = a.s ?? 1, d = tmpV.set(a.x, a.y ?? 0, a.z).distanceTo(camera.position);
     const k = tier(d / s), cw = Math.round(600 * k), ch = Math.round(1000 * k);
-    const mirror = !!a.mirror, opts = { light: light2D(mirror), seed: a.seed ?? 1, ...a.opts };
+    const mirror = !!a.mirror, opts = { light: light2D(mirror), seed: a.seed ?? 1, ...OPTS.v[ia].o };
     const q = { ...opts, phase: qn(opts.phase ?? 0, 24), tilt: qn(opts.tilt ?? 0, 2), headTilt: qn(opts.headTilt ?? 0, 2), blink: qn(+(opts.blink ?? 0), 2), look: qn(opts.look ?? 0, 10), nod: qn(opts.nod ?? 0, 12) };
+    if (Array.isArray(q.boca)) q.boca = [q.boca[0], qn(q.boca[1] ?? 1, 6)]; if (Array.isArray(q.ceja)) q.ceja = q.ceja.map((v) => qn(v, 1)); if (q.fase != null) q.fase = qn(q.fase, 8);
     if (Array.isArray(q.prop)) q.prop = [q.prop[0], qn(q.prop[1], 30), q.prop[2]];
     if (Array.isArray(q.brazos)) q.brazos = q.brazos.map((b) => (Array.isArray(b) ? [b[0], b[1], qn(b[2], 20)] : b));
     const key = JSON.stringify([a.outfit, q, !!a.side]);
     const tex = cardTex(key, cw, ch, k, (p) => (a.side ? bodySide(p, a.outfit, q) : bodyFront(p, a.outfit, q)));
-    c.mat.color.set(LIGHT.card); cardTint(a.x, a.y ?? 0, a.z, c.mat.color);
+    c.mat.color.set(LIGHT.card); const dom = cardTint(a.x, a.y ?? 0, a.z, c.mat.color);
+    luzCarta(c.mat.userData.u, dom, mirror, a.roll ?? 0, a.rim ?? 1);
     c.mat.map = tex; c.mesh.customDepthMaterial.uniforms.map.value = tex; c.mesh.customDepthMaterial.uniforms.d.value = 0.012; c.mesh.material = c.mat;
-    const sq = a.sq ?? 0; // estirar (+) / aplastar (-) con volumen constante; sx: giro (1 → -1) o angostar
-    c.mesh.scale.set(600 * SU * s * (mirror ? -1 : 1) * (1 - 0.5 * sq) * (a.sx ?? 1), 1000 * SU * s * (1 + sq), 1);
+    const { sq, sx } = OPTS.v[ia]; // estirar (+) / aplastar (-) con volumen constante; sx: giro (1 → -1) o angostar
+    c.mesh.scale.set(600 * SU * s * (mirror ? -1 : 1) * (1 - 0.5 * sq) * sx, 1000 * SU * s * (1 + sq), 1);
     const yb = (a.y ?? 0) - 25 * SU * s + (a.bob ?? 0);
     c.mesh.position.set(a.x, yb, a.z);
     c.mesh.rotation.set(0, a.yaw ?? Math.atan2(camera.position.x - a.x, camera.position.z - a.z), (a.roll ?? 0));
     c.mesh.visible = true; c.mesh.castShadow = false;
     c.sh.visible = a.shadow ?? true; c.sh.customDepthMaterial.uniforms.map.value = tex; c.sh.customDepthMaterial.uniforms.d.value = 0.012;
     c.sh.scale.copy(c.mesh.scale); c.sh.position.copy(c.mesh.position); c.sh.rotation.set(0, Math.atan2(SUNDIR.x, SUNDIR.z), 0);
+    { // recuadro de la cabeza en pantalla (0..1, y hacia abajo): lo usan los subtítulos para no tapar caras y la prueba del espectador
+      const hs = a.outfit?.build === "kid" ? 0.36 : 0.245, r0 = 0.27 * s, hy = 1000 * SU * s * (1 + sq) * (1 - hs), cr = Math.cos(a.roll ?? 0), sr = Math.sin(a.roll ?? 0);
+      const P = tmpV.set(a.x + camRight.x * -sr * hy, yb + cr * hy, a.z + camRight.z * -sr * hy).applyMatrix4(camera.matrixWorldInverse), z = -P.z;
+      if (z > 0.2) { const th = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), X = 0.5 + P.x / (2 * z * th * camera.aspect), Y = 0.5 - P.y / (2 * z * th), ry = r0 / (2 * z * th), rx = ry / camera.aspect;
+        if (X + rx > 0 && X - rx < 1 && Y + ry > 0 && Y - ry < 1) CARAS.push([X - rx, Y - ry, X + rx, Y + ry].map((v) => qn(v, 1000))); } }
     c.blob.visible = a.blob ?? true; c.blob.position.set(a.x, (a.y ?? 0) + 0.02, a.z); c.blob.scale.set(1.1 * s, 1, 0.8 * s);
   }
   for (const e of fxs) {
     const c = next(), k = e.k ?? 1;
     const tex = cardTex("fx|" + e.key, Math.round((e.cw ?? 512) * k), Math.round((e.ch ?? 512) * k), k, e.fx);
+    c.mat.userData.u.rimK.value = 0; c.mat.userData.u.shK.value = 0; c.mat.userData.u.sueloK.value = 0;
     const m = e.soft ? c.soft : c.mat; m.map = tex; c.mesh.material = m; m.color.set(e.tint ?? (e.lit === false ? "#ffffff" : LIGHT.card));
     c.mesh.customDepthMaterial.uniforms.map.value = tex; c.mesh.customDepthMaterial.uniforms.d.value = 0; c.mesh.castShadow = !!e.shadow;
     c.mesh.scale.set(e.w, e.h, 1); c.mesh.position.set(e.x, e.y - (e.center ? e.h / 2 : 0), e.z);
@@ -593,16 +747,36 @@ function bloomPass() {
   }
 }
 
+// rayos de sol: lo luminoso del cielo cerca del sol se estira desde él hacia afuera; edificios, árboles y tribunas lo cortan
+const rtR1 = new THREE.WebGLRenderTarget(BW, BH, rtOpts), rtR2 = new THREE.WebGLRenderTarget(BW, BH, rtOpts);
+const rayMask = new THREE.ShaderMaterial({ uniforms: { tND: { value: rtND.texture }, sol: { value: new THREE.Vector2() }, asp: { value: W / H } }, vertexShader: qVert,
+  fragmentShader: `uniform sampler2D tND; uniform vec2 sol; uniform float asp; varying vec2 vUv; void main(){ float a = texture2D(tND, vUv).a; vec2 d = (vUv - sol) * vec2(asp, 1.0); float r = length(d);
+    gl_FragColor = vec4(vec3(a >= 0.999 ? exp(-r * r * 9.0) + 0.25 * exp(-r * 3.0) : 0.0), 1.0); }` });
+const rayBlur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, sol: { value: new THREE.Vector2() }, k: { value: 1 } }, vertexShader: qVert,
+  fragmentShader: `uniform sampler2D t; uniform vec2 sol; uniform float k; varying vec2 vUv; void main(){ vec2 d = (sol - vUv) * k / 14.0; vec2 uv = vUv; float c = 0.0, w = 1.0, sw = 0.0;
+    for (int i = 0; i < 14; i++) { c += texture2D(t, clamp(uv, 0.0, 1.0)).r * w; sw += w; w *= 0.93; uv += d; } gl_FragColor = vec4(vec3(c / sw), 1.0); }` });
+function rayosPass(k) {
+  camera.getWorldDirection(camFwd); const fr = SUNDIR.dot(camFwd); post.uniforms.rayos.value = 0; if (LOOK !== "suave" || k <= 0 || fr < 0.2) return;
+  const p = tmpV.copy(camera.position).addScaledVector(SUNDIR, 500).project(camera), x = p.x * 0.5 + 0.5, y = p.y * 0.5 + 0.5, fuera = Math.max(0, Math.abs(x - 0.5) - 0.5, Math.abs(y - 0.5) - 0.5), I = k * clamp01(1 - fuera / 0.45);
+  if (I <= 0.01) return; rayMask.uniforms.sol.value.set(x, y); rayBlur.uniforms.sol.value.set(x, y);
+  quad.material = rayMask; renderer.setRenderTarget(rtR1); renderer.render(qScene, qCam); quad.material = rayBlur;
+  rayBlur.uniforms.k.value = 0.85; rayBlur.uniforms.t.value = rtR1.texture; renderer.setRenderTarget(rtR2); renderer.render(qScene, qCam);
+  rayBlur.uniforms.k.value = 0.22; rayBlur.uniforms.t.value = rtR2.texture; renderer.setRenderTarget(rtR1); renderer.render(qScene, qCam);
+  post.uniforms.tRayos.value = rtR1.texture; post.uniforms.rayos.value = I;
+}
+
 export const post = new THREE.ShaderMaterial({
   uniforms: {
     tC: { value: rtColor.texture }, tND: { value: rtND.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, inkR: { value: 2.4 * SCALE },
     inkCol: { value: new THREE.Color("#241726") }, far: { value: FAR }, sat: { value: 1.1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
     vign: { value: 0.28 }, flash: { value: 0 }, flashCol: { value: new THREE.Color("#ffffff") }, inkOn: { value: 1 }, dbg: { value: +(Q.get("view") || 0) },
     tBloom: { value: rtB1.texture }, bloomStr: { value: 0 }, aoOn: { value: 0 }, aoR: { value: 0.9 }, aoStr: { value: 0.75 }, tanH: { value: 0.364 }, aspect: { value: W / H }, tone: { value: 0 }, expo: { value: 1.0 },
+    tRayos: { value: null }, rayos: { value: 0 }, solV: { value: new THREE.Vector3(0, 0, 1) }, solCol: { value: new THREE.Color() }, scat: { value: 0 }, somTinte: { value: new THREE.Color("#ffffff") }, solTinte: { value: new THREE.Color("#ffffff") },
   },
   vertexShader: qVert,
   fragmentShader: `
     uniform sampler2D tC, tND, tBloom; uniform float bloomStr; uniform vec2 px; uniform float inkR, far, sat, vign, flash, inkOn, dbg, aoOn, aoR, aoStr, tanH, aspect, tone, expo; uniform vec3 inkCol, lift, gain, flashCol;
+    uniform sampler2D tRayos; uniform float rayos, scat; uniform vec3 solV, solCol, somTinte, solTinte;
     varying vec2 vUv;
     vec3 vpos(vec2 uv, float a){ float d = a * far; vec2 n = uv * 2.0 - 1.0; return vec3(n.x * d * tanH * aspect, n.y * d * tanH, -d); }
     float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -647,12 +821,19 @@ export const post = new THREE.ShaderMaterial({
       }
       if (dbg > 3.5) { gl_FragColor = vec4(vec3(1.0 - ao), 1.0); return; }
       if (dbg > 2.5) { gl_FragColor = vec4(vec3(ink), 1.0); return; }
-      c *= 1.0 - aoStr * ao;
+      c *= mix(vec3(1.0), somTinte * 0.3, aoStr * ao * 0.92);   // la sombra de contacto toma el color del cielo, no queda gris
+      if (scat > 0.001 && !card && s0.a < 0.999) {              // aire: la luz del sol se nota en la distancia al mirar hacia él
+        float pd = max(dot(normalize(vpos(vUv, 0.5)), solV), 0.0), d = s0.a * far;
+        c += solCol * scat * (pow(pd, 3.0) * 0.35 + pow(pd, 18.0) * 0.9) * (1.0 - exp(-d * 0.006)); }
+      if (rayos > 0.001) c += texture2D(tRayos, vUv).rgb * solCol * rayos * (card ? 0.35 : 1.0);
       vec3 bl = bloomStr > 0.0 ? texture2D(tBloom, vUv).rgb * bloomStr : vec3(0.0);
       if (tone > 0.5 && !card) c = aces((c + bl) * expo); else c = c + bl * 0.7;
       c = mix(c, inkCol * 0.25, ink * 0.92);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, sat);
+      if (tone > 0.5) { float lc = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);           // color de cine: sombras frías, luces cálidas, un poco más de contraste
+        c *= mix(vec3(1.0), somTinte, 0.2 * (1.0 - lc) * (1.0 - lc)); c *= mix(vec3(1.0), solTinte, 0.12 * lc);
+        vec3 k = clamp(c, 0.0, 1.0); c = mix(c, k * k * (3.0 - 2.0 * k), 0.1); }
       c = c * gain + lift * (1.0 - c);
       vec2 q = vUv - 0.5; q.x *= 0.5625;
       c *= 1.0 - vign * smoothstep(0.25, 0.75, length(q) * 1.25);
@@ -661,17 +842,20 @@ export const post = new THREE.ShaderMaterial({
     }`,
 });
 export const dof = new THREE.ShaderMaterial({
-  uniforms: { tC: { value: rtPost.texture }, tND: { value: rtND.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, focus: { value: 5 }, cInf: { value: 0 }, maxCoC: { value: 18 * SCALE }, far: { value: FAR }, view: { value: +(Q.get("view") || 0) } },
+  uniforms: { tC: { value: rtPost.texture }, tND: { value: rtND.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, focus: { value: 5 }, cInf: { value: 0 }, maxCoC: { value: 18 * SCALE }, far: { value: FAR }, view: { value: +(Q.get("view") || 0) }, nitidez: { value: 0 } },
   vertexShader: qVert,
   fragmentShader: `
-    uniform sampler2D tC, tND; uniform vec2 px; uniform float focus, cInf, maxCoC, far, view; varying vec2 vUv;
+    uniform sampler2D tC, tND; uniform vec2 px; uniform float focus, cInf, maxCoC, far, view, nitidez; varying vec2 vUv;
     float coc(float a){ float d = a >= 0.999 ? 1e5 : a * far; return clamp(cInf * abs(1.0 - focus / d), 0.0, maxCoC); }
     vec3 toSRGB(vec3 c){ c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
     void main(){
       vec3 c0 = texture2D(tC, vUv).rgb;
       if (view > 0.5 && view < 2.5) { vec4 s = texture2D(tND, vUv); gl_FragColor = view < 1.5 ? vec4(s.rgb, 1.0) : vec4(vec3(fract(s.a * far / 10.0)), 1.0); return; }
-      if (cInf <= 0.01) { gl_FragColor = vec4(toSRGB(c0), 1.0); return; }
+      vec3 v4 = (texture2D(tC, vUv + vec2(px.x, 0.0)).rgb + texture2D(tC, vUv - vec2(px.x, 0.0)).rgb + texture2D(tC, vUv + vec2(0.0, px.y)).rgb + texture2D(tC, vUv - vec2(0.0, px.y)).rgb) * 0.25;
+      vec3 nit = max(c0 + (c0 - v4) * nitidez, 0.0);
+      if (cInf <= 0.01) { gl_FragColor = vec4(toSRGB(nit), 1.0); return; }
       float a0 = texture2D(tND, vUv).a, k0 = coc(a0);
+      if (k0 < 0.8) c0 = nit;
       vec3 acc = c0; float wsum = 1.0;
       float R = maxCoC;
       for (int i = 1; i < 48; i++) {
@@ -712,7 +896,7 @@ export const ctx = { };
 export async function load(story) {
   STORY = story;
   LOOK = story.LOOK || "toon";
-  if (LOOK === "suave") { post.uniforms.inkOn.value = 0; post.uniforms.aoOn.value = 1; post.uniforms.tone.value = 1; post.uniforms.expo.value = story.EXPO ?? 1.15; }
+  if (LOOK === "suave") { post.uniforms.inkOn.value = 0; post.uniforms.aoOn.value = 1; post.uniforms.tone.value = 1; post.uniforms.expo.value = story.EXPO ?? 1.15; dof.uniforms.nitidez.value = 0.3; }
   // estilo de los personajes: "rick" (cabeza blanca, contorno negro, piernas de palo) por defecto en el look suave
   setStyle(story.DIBUJO ?? (LOOK === "suave" ? "rick" : "clasico"));
   applyLight("day");
@@ -763,6 +947,7 @@ function renderOnce(f, target) {
   for (const m of OUTLINES) m.uniforms.k.value = m.uniforms.px.value * 2 * tanH / 1920;
   if (st.light) Array.isArray(st.light) ? applyLight(...st.light) : applyLight(st.light);
   updateLuces(f);
+  relleno.target.position.set(...cam.look); relleno.position.copy(camera.position).y += 0.35 * camera.position.distanceTo(relleno.target.position);
   post.uniforms.bloomStr.value = LOOK === "suave" ? (st.bloom ?? LIGHT.bloom ?? 0) : (st.bloom ?? 0);
   const sf = st.shadow || [cam.look[0], cam.look[1], cam.look[2], 30]; shadowFocus(...sf);
   sky.position.copy(camera.position);
@@ -779,6 +964,8 @@ function renderOnce(f, target) {
   renderer.setRenderTarget(rtColor); renderer.clear(); renderer.render(scene, camera);
   ndPass();
   if (post.uniforms.bloomStr.value > 0) bloomPass();
+  rayosPass(st.rayos ?? (LIGHT.moon ? 0.12 : 0.32) * (LIGHT.halo ?? 0));
+  post.uniforms.solV.value.copy(SUNDIR).transformDirection(camera.matrixWorldInverse);
   quad.material = post; renderer.setRenderTarget(rtPost); renderer.render(qScene, qCam);
   quad.material = dof; renderer.setRenderTarget(target); renderer.render(qScene, qCam);
 }
