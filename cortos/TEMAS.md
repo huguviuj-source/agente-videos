@@ -1,15 +1,28 @@
 # Temas de cortos (Chile) — orden de publicación
 
-**Puntaje total (0–50) = Entretención (0–30) + Interés de la gente (0–20).** El agente hace siempre el pendiente de más
-puntaje total. Las fechas especiales (marcadas 📅) solo se hacen en las 3 semanas antes de su fecha, y en ese tiempo
-van primero. Mínimo para hacerse: 30.
+**Regla de martin (2026-12-22): temas de HOY.** Los cortos hablan de lo que la gente en Chile está comentando ahora: famosos,
+cantantes y artistas, deporte, noticias del país y cosas virales. No solo datos curiosos históricos. Tienen que ser relevantes o
+llamar la atención. **De cada 7 cortos, unos 5 son actuales y máximo 2 históricos o leyendas.**
+
+**Puntaje total (0–60) = Entretención (0–30) + Interés de la gente (0–20) + Actualidad (0–10).** Mínimo para hacerse: 38 si es
+actual, 30 (sin contar actualidad) si es histórico. Los de fecha 📅 van en las 3 semanas antes de su fecha.
 - **Entretención (6 × 1–5):** ¿qué? (suena imposible), peligro o conflicto, espectáculo visual, emoción, giro final,
   orgullo chileno. Ver `cortos/RETENCION.md`.
-- **Interés (4 × 1–5):** ¿la gente lo busca o se lo pregunta? (Google Trends, "¿por qué…?"), ¿es algo cotidiano o muy
-  conocido en Chile?, ¿da ganas de comentar o compartir?, ¿es de temporada o actualidad?
-- **Ideas nuevas:** cada lunes, el agente diario busca lo que la gente está buscando o comentando (Google Trends Chile,
-  preguntas "¿por qué…?", fechas que se vienen, noticias curiosas), agrega 3–5 temas verificados con su puntaje y
-  reordena esta lista. Nada de política ni de personas vivas con nombre.
+- **Interés (4 × 1–5):** ¿la gente lo busca o lo comenta? (Google Trends Chile, redes), ¿es alguien o algo muy conocido?,
+  ¿da ganas de comentar o compartir?, ¿afecta o emociona a mucha gente?
+- **Actualidad (0–10):** 10 = pasó en las últimas 48 h; 8 = esta semana; 6 = este mes; 4 = este año y se sigue comentando; 0 = histórico.
+
+**Búsqueda diaria (cada corrida, antes de elegir):** busca en la web qué se comenta hoy y ayer en Chile en estos 5 frentes:
+(1) cantantes y artistas, (2) deporte, (3) famosos y TV, (4) noticias del país, (5) virales e insólitos. Agrega los 2 o 3 mejores
+con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de más puntaje. No repitas frente dos días seguidos.
+
+**Personas reales (sí se puede, con cuidado):**
+- Solo figuras públicas y solo su lado público (triunfos, discos, récords, partidos, premios). Cada hecho en **2 fuentes o más**;
+  si las fuentes se contradicen, ese dato no se usa. Se vuelve a verificar el mismo día en que se escribe el guion.
+- Prohibido: inventar frases o gestos como si fueran reales, imitar su voz, rumores, peleas, parejas, salud (salvo que la persona
+  lo haya contado en una entrevista), acusaciones, delitos, muertes, menores de edad y política partidista.
+- El dibujo es una caricatura simple y respetuosa. Sin escudos de clubes ni logos: usa los colores, no la insignia.
+- Noticias en desarrollo: di "según las autoridades" y la fecha, y no culpes a nadie que la fuente oficial no señale.
 
 ## Hechos
 - [x] El Riñihuazo (1960): Valdivia salvada a pala — `rinihuazo`
@@ -26,7 +39,54 @@ van primero. Mínimo para hacerse: 30.
 - [x] 📅 El pan de pascua necesitó permiso del Papa (stollen de Sajonia, ayuno de Adviento sin mantequilla, "carta de la mantequilla" de 1490; hoy casi siempre es un queque) — `pandepascua` (agente diario 2026-12-15)
 - [x] 📅 Año Nuevo en el Mar (un doctor de Valparaíso lo propuso a la Liga Marítima en 1952; el primer show duró cuatro minutos; 2009: 25 km, 29.000 detonaciones, 11 balsas; Viña de bajo ruido) — `anonuevomar` (agente diario 2026-12-16)
 
-## Pendientes, en orden (total = entretención + interés)
+## Actuales pendientes, en orden (total = entretención + interés + actualidad; buscados el 2026-12-22)
+- [ ] **55** (27+19+9) ⚽ **Vozinha: llegó al Mundial sin club y a los 40 años salió campeón en Chile.** Su apodo significa "abuelita".
+  Hechos: arquero de Cabo Verde; 0-0 con España el 15 de junio con siete atajadas; pasó de unos 50 mil a millones de seguidores;
+  firmó en Colo-Colo en agosto; el 8 de noviembre atajó en el minuto 97 el 2-1 a Ñublense que dio el título (su primer trofeo
+  profesional); el 16 de diciembre renovó hasta 2027; segundo entre las personas más buscadas en Google Chile 2026.
+  No usar: sueldo ni plazo del primer contrato (las fuentes no calzan).
+  [Infobae](https://www.infobae.com/deportes/2026/11/09/vozinha-se-consagro-campeon-con-el-colo-colo-de-chile-la-espectacular-atajada-en-el-minuto-97-que-sello-el-titulo-ante-nublense/) ·
+  [Telemundo](https://www.telemundoatlanta.com/2026/06/16/quin-es-vozinha-el-portero-ms-viejo-del-mundial-que-dej-espaa-sin-goles/) ·
+  [RPP](https://rpp.pe/futbol/futbol-mundial/vozinha-se-queda-en-colo-colo-renovacion-del-famoso-portero-caboverdiano-hasta-2027-noticia-1723125) ·
+  [La Cuarta](https://www.lacuarta.com/tendencias/noticia/futbol-memes-y-bencina-esto-fue-lo-que-mas-buscaron-los-chilenos-en-google-este-2026/)
+- [ ] **50** (24+18+8) 🎤 **Kidd Voodoo: la pandemia lo dejó sin banda y terminó llenando el Monumental.** Hechos: de Maipú, tocaba en una
+  banda indie; 12 Movistar Arena agotados en 2025; el 7 de diciembre de 2026 cantó ante unas 45 mil personas, tres horas y 37 canciones.
+  [Forbes Chile](https://forbes.cl/30-under-30/2026-07-31/kidd-voodoo-la-estrategia-de-la-euforia/) ·
+  [Duplos](https://duplos.cl/musica/kidd-voodoo-monumental-euforia-45-mil-personas-invitados/292070/2026/12/08/) ·
+  [TVN](https://www.tvn.cl/actualidad-y-tendencias/tendencias/kidd-voodoo-desato-la-euforia-ante-45-mil-personas-en-un-inolvidable-show-en-el-estadio-monumental)
+- [ ] **48** (28+14+6) 🎯 **Héctor Flores: 125 disparos, 125 aciertos, dos años después de un cáncer.** Hechos: tirador skeet de Ovalle; marca
+  perfecta en la Emir Cup de Italia (igualó el récord mundial; dicen que no se lograba hace 26 años); él mismo contó en entrevista
+  el cáncer de 2024 y unas 21 quimioterapias; quedó a un plato de ir a Tokio.
+  [Emol](https://www.emol.com/noticias/Deportes/2026/06/04/1201937/hector-flores-record-mundial-tiro.html) ·
+  [El Ovallino](https://www.elovallino.cl/municipio-de-ovalle-reconoce-al-deportista-hector-flores-tras-historica-marca-mundial-en-italia/)
+- [ ] **47** (25+13+9) 🦌 **Newenche, el huemul chileno que cruzó solo la cordillera.** Hechos: nació libre en Huilo Huilo en noviembre de 2023;
+  en febrero de 2025 cruzó a Argentina, donde no se registraban huemules en esa zona hace casi 30 años; caminó más de 100 km; en
+  diciembre de 2026 lo llevaron en helicóptero al Parque Nacional Lanín, donde esperan llevarle hembras. (El día del traslado varía: 15 o 16.)
+  [La Nación](https://www.lanacion.com.ar/sociedad/retorno-a-la-naturaleza-nueva-etapa-para-newenche-en-una-unidad-de-aclimatacion-del-parque-nacional-nid19122026/) ·
+  [Diario Sostenible](https://www.diariosostenible.cl/noticia/actualidad/2026/12/newenche-el-huemul-que-cruzo-los-andes-inicia-nueva-etapa-en-argentina)
+- [ ] **47** (20+18+9) 📰 **¿Por qué el Mapocho se puso verde?** (vence rápido: hacerlo antes del 28-12 y verificar ese día). Hechos: sábado 19 de
+  diciembre; según Senapred, falla en la planta de neutralización de la mina Los Bronces, unos 340 litros por segundo; agua con metales
+  disueltos que tarda en mezclarse con el agua café; alerta sanitaria; las autoridades dicen que el agua potable está garantizada.
+  [BioBio](https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/19/videos-rio-mapocho-se-tine-de-verde-tras-nuevo-derrame-toxico-de-anglo-american.shtml) ·
+  [Página 7](https://www.pagina7.cl/actualidad/por-que-el-rio-mapocho-luce-una-franja-verde-la-explicacion-detras-de-su-llamativo-cambio-de-color/)
+- [ ] **44** (22+15+7) 📚 **Isabel Allende ganó un millón de euros escondida detrás de un seudónimo.** Premio Planeta, octubre de 2026, con *La hora
+  antes del alba*. Falta leer las notas completas y confirmar el seudónimo.
+  [Librofilia](https://www.librofilia.com/isabel-allende-gana-el-premio-planeta-con-la-hora-antes-del-alba/) ·
+  [Que.es](https://www.que.es/2026/10/18/isabel-allende-premio-planeta-2026-2/)
+- [ ] **43** (22+14+7) 🛶 **Coté Mailliard: le dijeron que probara la maratón y salió campeona del mundo.** Hechos: 35 años, campeona mundial en 500,
+  1.000 y 5.000 metros; en octubre de 2026, en Gualeguaychú, ganó 15,4 km con más de un minuto de ventaja; primera sudamericana en lograrlo.
+  [Emol](https://www.emol.com/noticias/Deportes/2026/10/26/1215169/mailliard-titulo-canotaje-maraton-mundial.html) ·
+  [Team Chile](https://teamchile.cl/cote-mailliard-logra-un-oro-historico-en-canotaje-maraton/)
+- [ ] **42** (19+14+9) 🐀 **La rata que se subió a un pasajero dormido en el Metro.** Viral del 20 y 21 de diciembre. Falta confirmar con un medio chileno
+  que sea el Metro de Santiago; no mostrar ni identificar al pasajero.
+  [Heraldo de México](https://heraldodemexico.com.mx/mundo/2026/12/20/rata-trepa-sobre-pasajero-dormido-en-el-metro-video-2935834.html)
+- [ ] **40** (18+14+8) ⚽ **Zampedri: 30 goles en un año y siete años seguidos como goleador**, y aun así no ganó el título.
+  [Duplos](https://duplos.cl/deportes/fernando-zampedri-heptagoleador-30-goles-universidad-catolica-liga-primera-2026/291485/2026/12/07/) ·
+  [Al Aire Libre](https://www.alairelibre.cl/futbol/campeonato-nacional/zampedri-30-goles-cero-titulos-uc-al-debe/)
+- [ ] 📅 Febrero de 2027: Festival de Viña (vuelven La Ley y Gondwana, llega el K-pop con Jihyo). Buscar la historia más loca cuando se acerque.
+  [The Clinic](https://theclinic.cl/2026/11/27/laura-pausini-arcangel-y-el-regreso-de-la-ley-vina-2027-presenta-su-parrilla-por-dia-a-la-espera-de-los-comediantes-y-el-artista-anglo)
+
+## Históricos y leyendas pendientes (máximo 2 de cada 7; total = entretención + interés)
 - [ ] **38** (22+16) ¿Por qué Chile es tan largo y flaco? — `chileflaco`: guion y meta listos (agente diario 2026-12-17); falta la voz (sin créditos de ElevenLabs hasta ~31-12). Hechos: 4.270 km (Memoria Chilena), 90 km cerca de Illapel 31°37'S, ancho medio ~177 km, en 1818 era el tercio del medio (Big Think), tratado de 1881 por las altas cumbres que dividen las aguas
 - [ ] **38** (24+14) El Chilesaurus: un niño de 7 años encontró en Aysén el "ornitorrinco de los dinosaurios" (sin nombrar al niño)
 - [ ] **37** (19+18) ¿Por qué comemos sopaipillas cuando llueve?

@@ -8,7 +8,8 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
 - Formato: **corto animado** con la skill `cartoon-audio-short` (personajes 2D cartoon en un mundo 3D toon,
   cámaras que se deslizan, música y efectos al 50 % de la voz). El kit de esa skill NO viene en su carpeta:
   el motor está en `cortos/motor/` (ver `cortos/MOTOR.md`). Usa la skill como guía de guion y planos.
-- Tema: **siempre de Chile** (historia, curiosidades, leyendas chilenas). Lista en `cortos/TEMAS.md`.
+- Tema: **siempre de Chile y de hoy** (regla de martin 2026-12-22): famosos, cantantes, artistas, deporte, noticias y virales que la gente
+  está comentando. No solo historia: máximo 2 de cada 7 cortos son históricos o leyendas. Lista y reglas en `cortos/TEMAS.md`.
 - Voz: **ElevenLabs, "Rodrigo - Spanish Entertainment Host"** (`Ol36Ik3IUXEnXKMyM7Sr`), Multilingual v2, velocidad 1.2,
   estabilidad 0.45, similitud 0.75, estilo 0, speaker boost. La genera GitHub Actions con el secreto `ELEVENLABS_API_KEY`
   (`cortos/motor/voz.py`, devuelve tiempos por palabra). Si `words.json` no dice `"motor": "elevenlabs"`, la voz está
@@ -33,15 +34,16 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
    - Agrega el tag a `publicados.txt`, commit y push.
 2. **Hacer el corto siguiente**
    - **Lee y aplica `cortos/RETENCION.md`** (pedido de martin: historias que atrapen y retención hasta el final).
-   - Toma el tema pendiente con **más puntaje total** de `cortos/TEMAS.md` (entretención + interés de la gente, mínimo 30/50;
-     los de fecha 📅 solo en las 3 semanas antes de su fecha y ahí van primero).
-   - **Cada lunes** (pedido de martin): busca qué temas le interesan a la gente (Google Trends Chile, preguntas "¿por qué…?",
-     fechas que se vienen), agrega 3–5 temas verificados con su puntaje a `cortos/TEMAS.md` y reordena la lista. Verifica los hechos con búsqueda web. Si es leyenda, dilo ("cuenta la leyenda").
+   - **Primero busca lo que se comenta hoy en Chile** (los 5 frentes de `cortos/TEMAS.md`: música y artistas, deporte, famosos y TV,
+     noticias, virales), agrega los 2 o 3 mejores temas con puntaje y enlaces, y toma el pendiente con **más puntaje total**
+     (entretención + interés + actualidad). Los de fecha 📅 solo en las 3 semanas antes de su fecha.
+   - Vuelve a verificar los hechos el mismo día en 2 fuentes o más y sigue las reglas de **personas reales** de `cortos/TEMAS.md`.
+     Si es leyenda, dilo ("cuenta la leyenda").
    - Crea `cortos/<slug>/guion.txt` (25–35 s ≈ 85–110 palabras; gancho sin introducción en la primera frase, un re-gancho
      cada 6–8 s, remate irónico al final que empalme con la primera frase para el bucle; números escritos con letras) y `cortos/<slug>/meta.json` (`titulo`, `descripcion`, `"motor": "elevenlabs"`).
      - `titulo`: corto y con gancho, máx ~60 caracteres, termina en `#shorts`.
      - `descripcion` (regla de martin): SIEMPRE una sola frase corta (máx ~90 caracteres, con un emoji) seguida de
-       6–8 hashtags: `#chile #historiadechile` + 3–4 del tema + `#curiosidades #shorts #parati` (o `#leyendas` si es leyenda). **Siempre `#parati`** (pedido de martin 2026-12-09).
+       6–8 hashtags: `#chile` (y `#historiadechile` solo si es histórico) + 3–4 del tema (nombre del artista, deporte o noticia) + `#curiosidades #shorts #parati` (o `#leyendas` si es leyenda). **Siempre `#parati`** (pedido de martin 2026-12-09).
    - **Voz (con el conector de ElevenLabs, el camino normal):**
      1. `creative_generate_speech` con el texto de `guion.txt`, `model_id: eleven_multilingual_v2`,
         `voice_id: Ol36Ik3IUXEnXKMyM7Sr`, `generations_count: 1`. Antes revisa créditos con `account_get_usage`
@@ -111,5 +113,6 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
 ## Reglas
 - Nunca publicar algo que no tenga release.
 - Siempre marcar contenido IA (TikTok `isAigc`, YouTube `isAiGeneratedContent`).
-- Historias originales; nada de personas vivas con nombre, marcas, violencia gráfica ni política.
+- Historias originales; personas reales solo según las reglas de `cortos/TEMAS.md` (figuras públicas, hechos en 2 fuentes, sin frases
+  inventadas ni vida privada). Nada de logos de marcas, violencia gráfica ni política partidista.
 - Usa solo la API REST de GitHub (`gh api`). Para bajar assets: `repos/{owner}/{repo}/releases/assets/{id}` con `Accept: application/octet-stream`.
