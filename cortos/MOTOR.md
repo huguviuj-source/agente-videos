@@ -8,7 +8,11 @@ Pases: color MSAA → normales+profundidad → tinta (bordes de silueta y pliegu
 - `web/toonbase.js` — personajes 2D (Pen, `bodyFront`, `bodySide`, efectos `fxPuff`, `fxBurst`, `fxCreak`, `fxRing`, `fxSplash`, `fxStars`).
   Basado en toon.ts de mromidev/claude-animated-shorts (MIT). Añadidos: sombreros `helmet` (casco, color en `cap`) y `chupalla`,
   `poncho` (+ `ponchoStripe`) y la herramienta `prop: ["shovel", k, conTierra]` (k 0 arriba .. 1 clavada).
-- `render.mjs <slug> <salida> <"0-99" | "5,40" | chunkI/N> [--scale 0.5]` — escribe `fNNNN.jpg` y `cues.json`.
+- `web/actualidad.js` — estadio, concierto, set de TV, pelota, copa, celular, disco de oro, confeti y público (ver "Actualidad").
+- `render.mjs <slug> <salida> <"0-99" | "5,40" | chunkI/N | pasoN> [--scale 0.5] [--procs 3]` — escribe `fNNNN.jpg`, `cues.json` y
+  `caras_*.json` (dónde están las caras). `--procs 3` usa los 4 núcleos: casi 3 veces más rápido con cuadros idénticos. `paso6` = borrador.
+- `tools/subs.py palabras guion salida.ass [cuadros]` — subtítulos; con la carpeta de cuadros cada texto busca la altura que no tapa caras.
+- `tools/espectador.py cuadros palabras guion` — **prueba del espectador**: nota 0–100 y lista de problemas con su segundo.
 - `audio.py cues.json carpeta` — música (marcha) + efectos sintetizados. `mix.py` — niveles fijos. `finish.sh` — video final + QA.
 - `tools/sheet.py carpeta hoja.jpg` — hoja de contacto.
 
@@ -155,6 +159,39 @@ Antes/después: `cortos/_pruebas/antesdespues/story.js`. Pruebas: `_pruebas/deta
   marinero, capitan, medico, enfermera, cientifico, bombero, carabinero, cura, pescador, ballenero, cocinero, obrero,
   profesor, campesino, periodista, aviador. Úsalos así: `outfit: { ...E.OFICIOS.minero, skin: ..., moustache: ... }` y agrega
   el objeto en la mano por `opts.prop` (linterna, lupa, pluma, maleta...). Si el oficio no está, arma uno con las claves de arriba.
+
+## Luz, caras, voz y cámara (pedido de martin 2026-12-22: "mejora la luz, las expresiones, el movimiento de la cámara")
+Prueba: `cortos/_pruebas/caras/story.js` (hoja de caras, bocas, ropa y carrera) y `cortos/_pruebas/actualidad/story.js` (todo junto).
+- **Luz** (automática): el cielo ilumina y se refleja en todos los objetos; los personajes tienen borde iluminado del lado del sol o del
+  foco más cercano y sombra suave del otro; rayos de sol y aire luminoso a contraluz; color de cine (sombras frías, luces cálidas).
+  `rim: 0..2` en la carta cambia el borde. `rayos: 0..1` en el cuadro fuerza los rayos. Luces nuevas: `"estadio"` y `"concierto"`. `"noche"` es más clara.
+- **Expresiones nuevas**: `feliz asombro triste llanto furia concentrado picaro guino grito miedo orgullo canta atento duda` (más las de antes).
+  `opts.ceja: [izq, der]` mueve las cejas (negativo = suben), `opts.rubor`, `opts.fase` (lágrimas).
+- `E.cara(f, [[cuadro, "neutral"], [cuadro, "asombro"], ...])` → `{expr, blink, ceja, sq}`: cambia de cara con parpadeo y rebote de cejas.
+  Úsalo siempre en vez de cambiar `expr` de golpe. `blink: c.blink ?? E.blinkAt(f, seed)`.
+- **Boca que habla**: `E.hablar(f, WORDS, seed, {desde, hasta})` → `{boca, ceja, nod, headTilt, sq}` desde las palabras de `words.json`
+  (`const { words: WORDS } = await (await fetch("/<slug>/words.json")).json();` al principio de `story.js`). Pon `boca: h.boca` en `opts` y suma lo
+  demás. Va SOLO en el que cuenta la historia en pantalla (Don Pancho); en una persona real nunca: no le inventamos palabras.
+- **Cámaras listas** `E.toma(tipo, f, f0, f1, {at, dist, alto, az, fov, mano, ...})`: `empuje` (primer plano que se acerca), `aleja`, `orbita` (`giro`),
+  `dron` (`desde: {dist, alto, az}`: del plano general al medio sin cortar), `grua` (`sube`), `lateral` (`recorre`), `vertigo`, `sigue` (`at` función: persigue
+  a alguien que corre), `barrido` (latigazo). Traen vaivén de mano (`mano` 0..2). `E.golpeCam(cam, f, [[cuadro, fuerza]])` para goles y caídas
+  (0.4 a 0.8 basta), `E.foco(f, f0, f1, a, b)` pasa el foco de uno a otro.
+- **Gestos nuevos** en `E.gesto`: `baila` (`per` = cuadros por pulso: 1800 / bpm), `tiembla`, `festejo`, `patea`, `vuela` (atajada: suma `dx` a la `x`).
+- **Carrera**: `side: true` + `mode: "corre"` (`phase` = cuadros / 17). Poses de brazos nuevas: `puno abrazo corazon aplaude oreja vuela`.
+- El dibujo del personaje es uno por cuadro: el desenfoque de movimiento ya no mezcla dos caras. Si un gesto propio salta de golpe entre dos
+  cuadros se verá doble: une los tramos con `E.lerp`.
+
+## Actualidad: estadio, concierto y TV (`web/actualidad.js`, `import * as A`)
+- `A.estadio({colores, led: ["¡VAMOS!", ...], gente, filas})`: cancha reglamentaria con césped, arcos con red, unas 17.000 personas dibujadas, letreros LED,
+  techo y torres. Arco en `(0, 0, -52.5)` mirando a +z. Cada cuadro: `est.anim(f, {festejo: 0..1, ola: 0..1})`; `est.arco.golpe(f, f0, x, y)` infla la red.
+- `A.escenario({colores, texto, publico})`: tarima (`con.alto`), pantallas, haces de luz, parlantes y público de espaldas con celulares.
+  `con.anim(f, {energia, bpm, desdeTarima})` (`desdeTarima: true` si la cámara mira al público desde el artista).
+- `A.estudio({titulo, bajada})`: set de noticias con mesa y pantalla. `A.gente(puntos, o)`: público en cualquier lugar (marcha, plaza, playa).
+- Objetos: `A.pelota(r)`, `A.copa(s)`, `A.disco(s)`, `A.telefono({alto})` con `.pantalla(clave, dibujo)` y `A.pantallaViral`, `A.confeti(n, zona, colores, f0)`.
+- Ropa (`E.OFICIOS`): futbolista, arquero, arbitro, entrenador, hincha, urbano, cantante, rockero, animador, reportera, nadador, tirador, canoista. Claves:
+  `short medias guantes numero franja gafas vincha cadena medalla pelo: "largo" hairStyle: "rulos"`; `prop: "microfono" | "celular" | "trofeo"`.
+- Personas reales: se reconocen por pelo, ropa, colores y lo que hacen, sin burlarse de su cuerpo. Camisetas lisas, sin escudos ni marcas.
+- Si una historia usa dos escenarios, mételos en grupos y muestra uno por plano (ver `_pruebas/actualidad`).
 
 ## Movimiento de personajes (pedido de martin 2026-12-14, con referencias de animación)
 Referencias: los 12 principios de animación (anticipación, estirar y aplastar, acción complementaria, entradas y salidas

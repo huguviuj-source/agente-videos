@@ -87,7 +87,7 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
   [The Clinic](https://theclinic.cl/2026/11/27/laura-pausini-arcangel-y-el-regreso-de-la-ley-vina-2027-presenta-su-parrilla-por-dia-a-la-espera-de-los-comediantes-y-el-artista-anglo)
 
 ## Históricos y leyendas pendientes (máximo 2 de cada 7; total = entretención + interés)
-- [ ] **38** (22+16) ¿Por qué Chile es tan largo y flaco? — `chileflaco`: guion y meta listos (agente diario 2026-12-17); falta la voz (sin créditos de ElevenLabs hasta ~31-12). Hechos: 4.270 km (Memoria Chilena), 90 km cerca de Illapel 31°37'S, ancho medio ~177 km, en 1818 era el tercio del medio (Big Think), tratado de 1881 por las altas cumbres que dividen las aguas
+- [x] ¿Por qué Chile es tan largo y flaco? — `chileflaco` (hecho el 2026-12-22)
 - [ ] **38** (24+14) El Chilesaurus: un niño de 7 años encontró en Aysén el "ornitorrinco de los dinosaurios" (sin nombrar al niño)
 - [ ] **37** (19+18) ¿Por qué comemos sopaipillas cuando llueve?
 - [ ] **37** (24+13) El Caleuche, el barco fantasma de Chiloé (leyenda)

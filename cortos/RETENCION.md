@@ -43,8 +43,10 @@ y leyendas de miedo (diciendo "cuenta la leyenda").
   Un corto de 30 s lleva **10–14 planos o golpes visuales**.
 - **Cada palabra clave tiene su reacción** 0–3 cuadros antes (ya es regla), y cada re-gancho lleva un "golpe":
   latigazo de cámara, flash, zoom, sacudida o un efecto de sonido.
-- **Caras fuera de la franja de los subtítulos** (centro del cuadro): encuadra las caras en el tercio de arriba o deja
-  el personaje más chico y abajo, para que el texto no tape los ojos.
+- **Caras y subtítulos**: el texto ya se corre solo para no tapar caras (`tools/subs.py`). Ayúdalo: deja la cara en la mitad de arriba.
+- **Cerca y con gente**: en ningún momento más de 4 s sin una cara que se lea (5,5 % del alto o más). Los planos generales entran con dron y
+  terminan cerca. Nada de cielo, mar o suelo vacío llenando el cuadro. De noche, siempre algo que ilumine.
+- **Gente con vida**: cara nueva en cada frase (`E.cara`), Don Pancho mueve la boca cuando cuenta (`E.hablar`).
 - **Estructuras y objetos con detalle en TODOS los videos** (regla de martin): nada de cajas lisas. Ventanas, marcos,
   molduras, tablas, techos con tejas, letreros legibles, plantas, rocas, gente o animales al fondo, humo, agua que se
   mueve, luces encendidas según la hora. Usa `K.edificio`, `K.farol`, `K.fuego`, palmas, helechos y texturas pintadas.
@@ -52,7 +54,17 @@ y leyendas de miedo (diciendo "cuenta la leyenda").
   primero (mismo lugar o personaje, normalmente Don Pancho) para que el bucle se note poco.
 - Sonido: efecto en cada cambio de plano y en cada re-gancho; la música se corta en el remate (ya es regla).
 
-## 4. Medir
+## 4. Prueba del espectador (obligatoria, pedido de martin 2026-12-22)
+Antes de subir `story.js`:
+1. `node render.mjs <slug> /tmp/borrador paso6 --scale 0.25 --procs 3` (1 a 2 minutos) y
+   `python3 tools/espectador.py /tmp/borrador ../<slug>/words.json ../<slug>/guion.txt`.
+2. Mira la hoja del borrador de corrido, como alguien que va pasando videos, y contesta con honestidad: ¿qué pregunta abre en los primeros 2 s?,
+   ¿en qué segundo lo pasaría?, ¿se lo mandaría a un amigo?, ¿el final sorprende?
+3. Con menos de 80 puntos, un problema GRAVE o una respuesta mala: arregla la historia y repite. No se publica "porque ya está hecho".
+4. La nota queda en la descripción del release y va en el resumen del día.
+Calibrado con cortos ya publicados: Viejito Pascuero 90 (pasa), Mocha Dick 60 (cuadros vacíos y gente chica), Año Nuevo en el Mar 54 (oscuro y vacío).
+
+## 5. Medir
 - Cuando haya datos, revisa en Metricool o YouTube Studio la retención promedio y "vistos vs deslizados" de los últimos
   cortos, y anota en `publicados.txt` qué tipo de tema y gancho funcionó mejor para repetirlo.
 

@@ -102,9 +102,13 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
    - Revisa el look: `cd cortos/motor && npm install && node render.mjs <slug> /tmp/st "<cuadros>" --scale 0.5`
      y `python3 tools/sheet.py /tmp/st /tmp/hoja.jpg`. Mira la hoja y corrige encuadres (cámara dentro de cerros o casas,
      personajes fuera del cuadro vertical, texto espejado).
+   - **Prueba del espectador (obligatoria, pedido de martin 2026-12-22):** ANTES de subir `story.js`, sigue la sección 4 de `cortos/RETENCION.md`
+     (`tools/espectador.py`). Con menos de 80 o un problema GRAVE no se sube: se arregla y se prueba de nuevo.
+   - **Actualidad y vida** (pedido de martin 2026-12-22): estadios, conciertos, TV y público con `cortos/motor/web/actualidad.js`; caras con `E.cara`,
+     Don Pancho hablando con `E.hablar`, cámaras con `E.toma`. Ver MOTOR.md, "Luz, caras, voz y cámara" y "Actualidad".
    - Subtítulos palabra por palabra (regla de martin): los pone solo "Render corto animado" con `tools/subs.py`
      (desde `words.json` + `guion.txt`). No escribas texto de subtítulos en `story.js`.
-   - Push de `story.js`: GitHub Actions ("Render corto animado") renderiza en paralelo y publica el release `v-corto-<slug>-<fecha>` (~15 min).
+   - Push de `story.js`: GitHub Actions ("Render corto animado") renderiza en paralelo y publica el release `v-corto-<slug>-<fecha>` (16 máquinas con 3 navegadores cada una).
    - Marca el tema como hecho en `cortos/TEMAS.md`.
 3. Revisa que la última ejecución de "Render corto animado" haya terminado bien; si falló, revisa el log y corrige.
    Si fallaron solo el sonido o el video final (job "terminar") y los cuadros salieron bien, no renderices de nuevo: corrige y sube
