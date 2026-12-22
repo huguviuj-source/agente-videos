@@ -7,9 +7,13 @@ export const LOOK = "suave";
 export const EXPO = 1.2;
 export const TOTAL = 540;
 const s = (q) => q / 30;
-export const CUES = [{ t: 0.05, k: "whoosh", g: 0.7 }, { t: s(70), k: "whoosh", g: 0.5 }, { t: s(133), k: "thunk" }, { t: s(150), k: "pop", g: 0.4 }, { t: s(194), k: "thunk", g: 0.8 }, { t: s(198), k: "whoosh", g: 0.8 }, { t: s(220), k: "thunk" }, { t: s(224), k: "ting", g: 0.7 },
-  { t: s(250), k: "sting", g: 0.7 }, { t: s(320), k: "whoosh", g: 0.8 }, { t: s(370), k: "pop", g: 0.6 }, { t: s(415), k: "whoosh", g: 0.4 }, { t: s(473), k: "pop", g: 0.5 }, { t: s(503), k: "ting", g: 0.6 }];
-export const MUSIC = { bpm: 124, stop: 13.8, drone: false };
+export const CUES = [
+  { t: 0, k: "hinchada", d: 10.6, g: 0.3 }, { t: 0.15, k: "pito", g: 0.35, d: 0.45 }, { t: s(70), k: "lazo", g: 0.4 },
+  ...[0, 1, 2, 3].map((i) => ({ t: s(70 + 13 * i), k: "patada", g: 0.28, p: 0.2 })), { t: s(133), k: "patada", g: 1 }, { t: s(150), k: "tension", d: 1.4, g: 0.35 },
+  { t: s(194), k: "patada", g: 0.7 }, { t: s(197), k: "uuh", d: 0.9, g: 0.45 }, { t: s(220), k: "guante", g: 1, p: 0.4 }, { t: s(223), k: "gol", d: 3.2, g: 0.9 }, { t: s(251), k: "remate", g: 0.6 },
+  { t: s(320), k: "bajon", g: 0.95, r: "concierto" }, { t: s(322), k: "publico", d: 3.0, g: 0.4, r: "concierto" }, { t: s(372), k: "acople", g: 0.5, r: "concierto" },
+  { t: s(415), k: "pancho", g: 0.8, r: "campo" }, { t: s(473), k: "nota", g: 0.4, r: "campo" }, { t: s(503), k: "corcho", g: 0.5, r: "campo" }];
+export const MUSIC = { estilo: [[0, "barra", 118], [s(320), "urbano", 96]], stop: 13.8, drone: false, sala: "estadio" };
 const W = {}, FZ = -52.5;
 const P = [0, 70, 150, 250, 320, 415, TOTAL]; // cortes de plano
 const DELANTERO = { ...E.OFICIOS.futbolista, jacket: "#c8322e", numeroCol: "#ffffff", short: "#23305e", medias: "#ffffff" }, ARQUERO = { ...E.OFICIOS.arquero }, CANTANTE = { ...E.OFICIOS.urbano, jacket: "#f0b429", franja: "#1c1e26", cadena: "#ffffff" };

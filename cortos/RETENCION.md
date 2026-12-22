@@ -52,7 +52,7 @@ y leyendas de miedo (diciendo "cuenta la leyenda").
   mueve, luces encendidas según la hora. Usa `K.edificio`, `K.farol`, `K.fuego`, palmas, helechos y texturas pintadas.
 - **Final**: el remate cae en la última palabra con el golpe visual, se sostiene ~1 s y el último plano se parece al
   primero (mismo lugar o personaje, normalmente Don Pancho) para que el bucle se note poco.
-- Sonido: efecto en cada cambio de plano y en cada re-gancho; la música se corta en el remate (ya es regla).
+- Sonido: efecto propio (`sonidos.py`) en cada re-gancho y en cada acción que se ve, nunca el mismo barrido en todos los cortes; la música se corta en el remate (ya es regla).
 
 ## 4. Prueba del espectador (obligatoria, pedido de martin 2026-12-22)
 Antes de subir `story.js`:

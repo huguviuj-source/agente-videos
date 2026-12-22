@@ -427,8 +427,8 @@ export const LIGHTS = {
   manana: { top: "#6aa3dc", hor: "#f4dcc2", fog: [250, 3500], sunAz: 95, sunEl: 14, sun: "#ffd6a8", sunI: 2.5, hemiSky: "#b5cdf0", hemiGround: "#7a6a55", hemiI: 1.0, card: "#fff1e2", sat: 1.1, lift: [0.01, 0.01, 0.02], gain: [1.02, 1.0, 0.96], disc: 1, halo: 0.9, stars: 0, moon: 0, glow: 0.05, bloom: 0.3, bloomThr: 1.6 },
   mediodia: { top: "#3f8ad8", hor: "#cfe2f2", fog: [300, 4000], sunAz: 35, sunEl: 58, sun: "#fff3df", sunI: 3.0, hemiSky: "#b8d4ff", hemiGround: "#6f6046", hemiI: 1.15, card: "#ffffff", sat: 1.15, lift: [0.0, 0.0, 0.015], gain: [1.0, 1.0, 1.0], disc: 1, halo: 0.5, stars: 0, moon: 0, glow: 0, bloom: 0.22, bloomThr: 2.0 },
   tarde: { top: "#5677b8", hor: "#f6c48c", fog: [200, 3000], sunAz: 290, sunEl: 15, sun: "#ffb46a", sunI: 3.1, hemiSky: "#a9b8e6", hemiGround: "#6a4a30", hemiI: 0.85, card: "#ffe0bd", sat: 1.18, lift: [0.02, 0.0, 0.01], gain: [1.05, 0.98, 0.9], disc: 1, halo: 1.1, stars: 0, moon: 0, glow: 0.15, bloom: 0.4, bloomThr: 1.4 },
-  atardecer: { top: "#33427e", hor: "#ff925a", fog: [150, 2500], sunAz: 285, sunEl: 3, sun: "#ff7440", sunI: 2.2, hemiSky: "#8481bf", hemiGround: "#4a3020", hemiI: 0.75, card: "#ffc6a2", sat: 1.22, lift: [0.02, 0.0, 0.03], gain: [1.05, 0.95, 0.95], disc: 1, halo: 1.6, stars: 0.15, moon: 0, glow: 0.75, bloom: 0.6, bloomThr: 1.0 },
-  noche: { top: "#0a1636", hor: "#2c4482", fog: [120, 2200], sunAz: 210, sunEl: 38, sun: "#a9c0ff", sunI: 1.7, hemiSky: "#6482cc", hemiGround: "#2a3354", hemiI: 1.7, card: "#cbd5f6", sat: 1.1, lift: [0.0, 0.01, 0.035], gain: [0.9, 0.95, 1.12], disc: 0.8, halo: 0.35, stars: 1, moon: 1, glow: 1, bloom: 0.95, bloomThr: 0.55 },
+  atardecer: { top: "#33427e", hor: "#ff925a", fog: [150, 2500], sunAz: 285, sunEl: 3, relleno: 0.5, sun: "#ff7440", sunI: 2.2, hemiSky: "#8481bf", hemiGround: "#4a3020", hemiI: 0.75, card: "#ffc6a2", sat: 1.22, lift: [0.02, 0.0, 0.03], gain: [1.05, 0.95, 0.95], disc: 1, halo: 1.6, stars: 0.15, moon: 0, glow: 0.75, bloom: 0.6, bloomThr: 1.0 },
+  noche: { top: "#0a1636", hor: "#2c4482", fog: [120, 2200], sunAz: 210, sunEl: 38, relleno: 1.5, sun: "#a9c0ff", sunI: 1.7, hemiSky: "#6482cc", hemiGround: "#2a3354", hemiI: 1.7, card: "#cbd5f6", sat: 1.1, lift: [0.0, 0.01, 0.035], gain: [0.9, 0.95, 1.12], disc: 0.8, halo: 0.35, stars: 1, moon: 1, glow: 1, bloom: 0.95, bloomThr: 0.55 },
   // de noche bajo focos: estadio (luz blanca que cae de las torres) y concierto (contraluz violeta) (2026-12-22)
   estadio: { top: "#060a18", hor: "#1a2544", fog: [140, 1800], sunAz: 28, sunEl: 52, sun: "#f6f8ff", sunI: 3.0, hemiSky: "#a9bdf0", hemiGround: "#3f5a34", hemiI: 1.05, card: "#fbfcff", sat: 1.18, lift: [0.0, 0.005, 0.02], gain: [1.0, 1.0, 1.03], disc: 0, halo: 0.25, stars: 0.6, moon: 1, glow: 1, bloom: 0.7, bloomThr: 1.5 },
   concierto: { top: "#0b0820", hor: "#2a1450", fog: [60, 700], sunAz: 160, sunEl: 40, sun: "#ff8ae0", sunI: 1.7, hemiSky: "#7a6ae0", hemiGround: "#3a1c4a", hemiI: 1.0, card: "#f3ecff", sat: 1.18, lift: [0.01, 0.0, 0.03], gain: [1.02, 0.97, 1.08], disc: 0, halo: 0.25, stars: 0.3, moon: 1, glow: 1, bloom: 1.0, bloomThr: 0.9 },
@@ -464,7 +464,7 @@ export function applyLight(a, b, t = 0) {
   SUNDIR.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).normalize();
   const su = skyMat.uniforms; su.sunDir.value.copy(SUNDIR); su.sunCol.value.set(L.sun); su.disc.value = L.disc; su.halo.value = L.halo; su.stars.value = L.stars; su.moon.value = L.moon;
   for (const c of CARDS) c.mat.color.set(L.card);
-  entorno(L);
+  entorno(L); relleno.color.set(L.hemiSky); relleno.intensity = LOOK === "suave" ? L.relleno ?? 0 : 0;
   post.uniforms.solCol.value.set(L.sun); post.uniforms.somTinte.value.set(L.hemiSky); post.uniforms.scat.value = LOOK === "suave" ? 0.3 * L.halo * (L.moon ? 0.35 : 1) : 0;
   { const c = post.uniforms.somTinte.value, m = Math.max(c.r, c.g, c.b, 0.01); c.multiplyScalar(1 / m); const d = post.uniforms.solTinte.value.set(L.sun), n = Math.max(d.r, d.g, d.b, 0.01); d.multiplyScalar(1 / n); }
   post.uniforms.sat.value = L.sat; post.uniforms.lift.value.set(...L.lift); post.uniforms.gain.value.set(...L.gain);
@@ -478,6 +478,8 @@ const envMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: fals
   fragmentShader: `uniform vec3 top, hor, sue, sol, dir; uniform float k, h; varying vec3 v; void main(){ vec3 d = normalize(v);
     vec3 c = d.y > 0.0 ? mix(hor, top, pow(clamp(d.y * 1.4, 0.0, 1.0), 0.6)) : mix(hor * 0.8, sue, smoothstep(0.0, -0.25, d.y));
     float s = max(dot(d, dir), 0.0); c += sol * h * (pow(s, 8.0) * 0.9 + pow(s, 90.0) * 5.0); gl_FragColor = vec4(c * k, 1.0); }` });
+/** luz de relleno: viene desde el lado de la cámara para que de noche lo que está cerca no quede negro (campo `relleno` de cada luz) */
+const relleno = new THREE.DirectionalLight(0xffffff, 0); scene.add(relleno, relleno.target);
 const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), envMat));
 function entorno(L) {
   if (LOOK !== "suave") { scene.environment = null; return; }
@@ -630,11 +632,11 @@ function placeCards(actors, fxs) {
   const next = () => (CARDS[i] || new Card(), CARDS[i++]);
   camera.getWorldDirection(camFwd); camRight.crossVectors(camFwd, camera.up).normalize();
   // el dibujo (cara, brazos, piernas) es uno solo por cuadro: con desenfoque de movimiento se corre la carta, no se mezclan dos caras
-  if (OPTS.f !== FRAME || OPTS.v.length !== actors.length) { OPTS.f = FRAME; OPTS.v = actors.map((a) => a.opts); }
+  if (OPTS.f !== FRAME || OPTS.v.length !== actors.length) { OPTS.f = FRAME; OPTS.v = actors.map((a) => ({ o: a.opts, sq: a.sq ?? 0, sx: a.sx ?? 1 })); }
   for (const [ia, a] of actors.entries()) {
     const c = next(), s = a.s ?? 1, d = tmpV.set(a.x, a.y ?? 0, a.z).distanceTo(camera.position);
     const k = tier(d / s), cw = Math.round(600 * k), ch = Math.round(1000 * k);
-    const mirror = !!a.mirror, opts = { light: light2D(mirror), seed: a.seed ?? 1, ...OPTS.v[ia] };
+    const mirror = !!a.mirror, opts = { light: light2D(mirror), seed: a.seed ?? 1, ...OPTS.v[ia].o };
     const q = { ...opts, phase: qn(opts.phase ?? 0, 24), tilt: qn(opts.tilt ?? 0, 2), headTilt: qn(opts.headTilt ?? 0, 2), blink: qn(+(opts.blink ?? 0), 2), look: qn(opts.look ?? 0, 10), nod: qn(opts.nod ?? 0, 12) };
     if (Array.isArray(q.boca)) q.boca = [q.boca[0], qn(q.boca[1] ?? 1, 6)]; if (Array.isArray(q.ceja)) q.ceja = q.ceja.map((v) => qn(v, 1)); if (q.fase != null) q.fase = qn(q.fase, 8);
     if (Array.isArray(q.prop)) q.prop = [q.prop[0], qn(q.prop[1], 30), q.prop[2]];
@@ -644,8 +646,8 @@ function placeCards(actors, fxs) {
     c.mat.color.set(LIGHT.card); const dom = cardTint(a.x, a.y ?? 0, a.z, c.mat.color);
     luzCarta(c.mat.userData.u, dom, mirror, a.roll ?? 0, a.rim ?? 1);
     c.mat.map = tex; c.mesh.customDepthMaterial.uniforms.map.value = tex; c.mesh.customDepthMaterial.uniforms.d.value = 0.012; c.mesh.material = c.mat;
-    const sq = a.sq ?? 0; // estirar (+) / aplastar (-) con volumen constante; sx: giro (1 → -1) o angostar
-    c.mesh.scale.set(600 * SU * s * (mirror ? -1 : 1) * (1 - 0.5 * sq) * (a.sx ?? 1), 1000 * SU * s * (1 + sq), 1);
+    const { sq, sx } = OPTS.v[ia]; // estirar (+) / aplastar (-) con volumen constante; sx: giro (1 → -1) o angostar
+    c.mesh.scale.set(600 * SU * s * (mirror ? -1 : 1) * (1 - 0.5 * sq) * sx, 1000 * SU * s * (1 + sq), 1);
     const yb = (a.y ?? 0) - 25 * SU * s + (a.bob ?? 0);
     c.mesh.position.set(a.x, yb, a.z);
     c.mesh.rotation.set(0, a.yaw ?? Math.atan2(camera.position.x - a.x, camera.position.z - a.z), (a.roll ?? 0));
@@ -945,6 +947,7 @@ function renderOnce(f, target) {
   for (const m of OUTLINES) m.uniforms.k.value = m.uniforms.px.value * 2 * tanH / 1920;
   if (st.light) Array.isArray(st.light) ? applyLight(...st.light) : applyLight(st.light);
   updateLuces(f);
+  relleno.target.position.set(...cam.look); relleno.position.copy(camera.position).y += 0.35 * camera.position.distanceTo(relleno.target.position);
   post.uniforms.bloomStr.value = LOOK === "suave" ? (st.bloom ?? LIGHT.bloom ?? 0) : (st.bloom ?? 0);
   const sf = st.shadow || [cam.look[0], cam.look[1], cam.look[2], 30]; shadowFocus(...sf);
   sky.position.copy(camera.position);
