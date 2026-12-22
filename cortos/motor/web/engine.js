@@ -653,7 +653,8 @@ function ponEnMano(c, prop, q, s, mirror) {
     ob.traverse((m) => { if (!m.isMesh || !m.material.isMeshStandardMaterial || m.material.userData.vidrio) return; const q = m.material = m.material.clone(), me = q.metalness > 0.5; q.emissive.copy(q.color); if (q.map) q.emissiveMap = q.map; q.emissiveIntensity = me ? 0.12 : 0.26; q.envMapIntensity *= me ? 1.7 : 1.3; });
     const pt = new THREE.Mesh(puntoGeo, new THREE.MeshBasicMaterial({ color: "#1b1820" })); pt.userData.nd = "hide"; pt.renderOrder = 3; scene.add(G, pt); e = { G, eje, pt }; l.push(e); }
   const [mx, my, mg, u, gu] = MANO, um = u * SU * s, k = D.k * um / 0.005, v = tmpV.set((mx - 300) / 600, (1000 - my) / 1000, 0); c.mesh.updateMatrixWorld(); c.mesh.localToWorld(v);
-  const n = tmpL.set(0, 0, 1).applyQuaternion(c.mesh.quaternion), sg = mirror ? -1 : 1, pr = (D.prof ?? 0.03) * k;
+  // el objeto y el punto de la mano se adelantan hacia la cámara, así en la imagen no se corren de la mano dibujada
+  const n = tmpL.copy(camera.position).sub(v).normalize(), sg = mirror ? -1 : 1, pr = (D.prof ?? 0.03) * k;
   e.G.visible = e.pt.visible = true; e.f = FRAME; e.G.position.copy(v).addScaledVector(n, pr + 0.012); e.G.quaternion.copy(c.mesh.quaternion); e.G.scale.set(D.dir ? k * sg : k, k, k);
   const gz = (D.giro ? D.giro(prop) : D.rz ?? 0) - mg; e.eje.rotation.set(D.rx ?? 0, D.ry ?? 0, D.dir ? gz : gz * sg, "ZXY");
   e.pt.position.copy(v).addScaledVector(n, 2 * pr + 0.02); e.pt.quaternion.copy(c.mesh.quaternion); e.pt.scale.setScalar(4.6 * um); e.pt.material.color.set(gu && gu[0] === "#" ? gu : "#1b1820"); enUso.push(e);
@@ -802,7 +803,7 @@ const brightMat = new THREE.ShaderMaterial({ uniforms: { tC: { value: rtColor.te
       for (int i = 0; i < 4; i++) { vec2 o = vec2(i == 0 || i == 2 ? -1.5 : 1.5, i < 2 ? -1.5 : 1.5) * px;
         vec4 s = texture2D(tND, vUv + o); vec3 n = s.rgb * 2.0 - 1.0; if (dot(n, n) < 0.1 && s.a < 0.999) continue; // las cartas no brillan
         vec3 x = texture2D(tC, vUv + o).rgb; float l = max(x.r, max(x.g, x.b)); c += x * max(l - thr, 0.0) / max(l, 1e-3); }
-      gl_FragColor = vec4(min(c * 0.25, vec3(30.0)), 1.0); }` });
+      gl_FragColor = vec4(min(c * 0.25, vec3(5.0)), 1.0); }` }); // tope bajo: un destello de pocos píxeles (el borde de una copa) no deja una mancha cuadriculada
 const blurMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: qVert,
   fragmentShader: `uniform sampler2D t; uniform vec2 dir; varying vec2 vUv;
     void main(){ vec3 c = texture2D(t, vUv).rgb * 0.227;
