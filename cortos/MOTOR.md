@@ -8,6 +8,9 @@ Pases: color MSAA → normales+profundidad → tinta (bordes de silueta y pliegu
 - `web/toonbase.js` — personajes 2D (Pen, `bodyFront`, `bodySide`, efectos `fxPuff`, `fxBurst`, `fxCreak`, `fxRing`, `fxSplash`, `fxStars`).
   Basado en toon.ts de mromidev/claude-animated-shorts (MIT). Añadidos: sombreros `helmet` (casco, color en `cap`) y `chupalla`,
   `poncho` (+ `ponchoStripe`) y la herramienta `prop: ["shovel", k, conTierra]` (k 0 arriba .. 1 clavada).
+- `web/objetos.js` — unos 50 objetos muy realistas (mesa, taza, copa, micrófono, auto, micro...), también en la mano de los personajes (ver "Objetos realistas").
+- `web/materiales.js` — materiales con relieve y brillo real (madera, metal, vidrio, cuero, loza...) y herramientas para armar objetos nuevos.
+- `web/reflejos/*.exr` — fotos de 360° (CC0, Poly Haven) que se reflejan en los objetos (`LICENCIA.md` al lado).
 - `web/actualidad.js` — estadio, concierto, set de TV, pelota, copa, celular, disco de oro, confeti y público (ver "Actualidad").
 - `render.mjs <slug> <salida> <"0-99" | "5,40" | chunkI/N | pasoN> [--scale 0.5] [--procs 3]` — escribe `fNNNN.jpg`, `cues.json` y
   `caras_*.json` (dónde están las caras). `--procs 3` usa los 4 núcleos: casi 3 veces más rápido con cuadros idénticos. `paso6` = borrador.
@@ -206,6 +209,34 @@ En `CUES`: `{t, k, d?, g?, p?, r?}`. `p` = izquierda −1 a derecha 1. `r` = eco
   `short medias guantes numero franja gafas vincha cadena medalla pelo: "largo" hairStyle: "rulos"`; `prop: "microfono" | "celular" | "trofeo"`.
 - Personas reales: se reconocen por pelo, ropa, colores y lo que hacen, sin burlarse de su cuerpo. Camisetas lisas, sin escudos ni marcas.
 - Si una historia usa dos escenarios, mételos en grupos y muestra uno por plano (ver `_pruebas/actualidad`).
+
+## Objetos realistas (`web/objetos.js`, `import * as O`; pedido de martin 2026-12-22: "que los objetos sean muy realistas, su detalle muy detallado")
+**Regla:** todo objeto que se vea en un plano medio o cercano sale de `objetos.js` o se arma con `materiales.js`. Nada de cajas o cilindros de color
+liso (`E.box`, `E.cyl`, `E.toon("#color")`) a menos de 8 m de la cámara. Los **personajes siguen dibujados planos**: el contraste es el estilo del canal.
+
+Todos aceptan `{ x, y, z, yaw, s, padre }` (metros reales, origen en la base, frente hacia +z) y devuelven un grupo. Solo look suave.
+- **Casa y mesa:** `O.mesa({w,d,h,patas:"torneada|recta|cruz",barniz})` (`.alto`), `silla`, `mantel({w,d,cuadros,caida})`, `sillon({plazas,material})`, `estante`, `lampara`,
+  `reloj` (`G.hora(h,m,s)`), `cuadro({dibujo})`, `planta`, `televisor({tipo:"plano|antiguo"})` y `notebook` (`G.pantalla(clave, (g,w,h)=>...)`), `radio`, `libro({titulo,abierto})`, `diario({titular,bajada})`.
+- **Comida:** `taza({con:"te|cafe|leche"})`, `cubierto`, `tetera("loza|enlozada|metal")`, `plato`, `pan("marraqueta|hallulla|amasado")`, `panera`, `palta("mitad|entera")`,
+  `botella({tipo:"vino|licor|bebida|agua",etiqueta})`, `vaso({tipo:"vaso|copa|jarra",con,lleno,hielo})`, `vela`, `panPascua({duro})`.
+- **Deporte y música:** `pelota(r)`, `copa(s,{texto})`, `medalla`, `microfono({pie})`, `guitarra`, `parlante`, `discoOro(s,color,{texto})`.
+- **Calle y noticias:** `auto({tipo:"auto|taxi",color,luces})`, `micro({luces})` (frente hacia +x), `semaforo({estado})`, `letrero({texto})`, `banca`, `basurero`, `grifo`, `camaraTV({canal})`, `celular({alto})` (`G.pantalla`).
+- **Campo, historia y ciencia:** `barril`, `cajon({texto,abierto,fruta})`, `herramienta("pala|picota|martillo|hacha")`, `ruedaCarreta`, `farolParafina`, `maleta({tipo:"cuero|rigida"})`, `arpon`, `pluma`,
+  `laboratorio("matraz|vaso|tubos")`, `microscopio`, `lupa`, `linternaMano`.
+
+**En la mano:** los `prop` de siempre (`taza, copa, botella, maleta, lupa, linterna, celular, trofeo, microfono, pan, panduro, arpon, pluma, ["shovel",k,tierra], ["hammer",k]`)
+salen solos como objeto real en 3D. Se cambian con `opts.objeto = { con: "cafe", color: "#b8322c", etiqueta: "..." }`; `opts.p3 = false` vuelve al dibujo.
+Las funciones de antes (`S.barril`, `S.caja`, `S.linterna`, `S.tablas`, `A.pelota`, `A.copa`, `A.telefono`, `A.disco`) y las texturas `E.PAINT.planks/plaster` ya usan las versiones nuevas.
+
+**Reflejos:** metal, vidrio y loza reflejan una foto real del lugar, elegida por la luz. Se fija con `export const REFLEJO = "casa|dia|atardecer|luces|estudio|ciudad"` o por cuadro con `st.reflejo`
+(interiores: `casa`; escenario o estadio: `luces`; set de TV: `estudio`; calle: `ciudad`).
+
+**Objeto nuevo** (primero revisa la lista): junta 2 o 3 fotos de referencia, mide en metros y ármalo por piezas; lo que da realismo son los cantos redondeados, tornillos, costuras, etiquetas y desgaste.
+`const a = new M.Arma(); a.p(M.lat(M.curva([[r,y],...]), 48), M.metal(M.LATON), M.mtx(x,y,z)); a.p(M.tabla(w,h,d), M.madera("#9a6236")); return a.fin(o);`
+Piezas: `rc` (caja redondeada), `tabla` (madera con veta a lo largo), `lat` (torno; de abajo hacia arriba por fuera), `tubo` (por una curva), `plancha` (silueta con espesor), `lienzo` + `texto` + `impreso` (etiquetas).
+Materiales: `madera metal oxido pintura loza plastico goma cuero tela mimbre costra greda hormigon papel corcho rejilla vidrio liquido luz`. Sin marcas ni escudos reales.
+Ver cada objeto: `node render.mjs _pruebas/objetos /tmp/x 5,15,...` (una vitrina cada 10 cuadros); en la mano: `_pruebas/manos`; en movimiento: `_pruebas/muestra_objetos`.
+Si un objeto está pegado a una luz (`E.luz` a menos de 20 cm) y queda blanco, baja la intensidad de la luz o usa el truco `tope` de `farolParafina`.
 
 ## Movimiento de personajes (pedido de martin 2026-12-14, con referencias de animación)
 Referencias: los 12 principios de animación (anticipación, estirar y aplastar, acción complementaria, entradas y salidas

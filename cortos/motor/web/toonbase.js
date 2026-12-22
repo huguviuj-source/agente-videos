@@ -1137,6 +1137,7 @@ export const bodyFront = (p     , o        , opts           ) => {
   for (const a of arms) if (a.front && !a.over) {
     drawArm(a); if (a.pose) continue;
     const [hx, hy] = a.pts[2];
+    if (opts.p3) { p.mano = [...p.P(hx, hy), A ? rad(A) : 0, u, o.guantes || null]; continue; } // el objeto real en 3D lo pone el motor en la mano
     if (prop === "celular") { // teléfono con pantalla encendida
       const q = rotPts(rrect(hx - 11 * u, hy - 24 * u, hx + 11 * u, hy + 16 * u, 4 * u), rad(-10), hx, hy); p.poly(q, "#1c1e26", 2.2 * u);
       p.poly(rotPts(rrect(hx - 8.6 * u, hy - 20 * u, hx + 8.6 * u, hy + 12 * u, 2 * u), rad(-10), hx, hy), "#bfe6ff", 0); p.dot(hx - 3 * u, hy - 8 * u, 4 * u, "#ff5a6e"); p.stroke([[hx - 6 * u, hy + 4 * u], [hx + 5 * u, hy + 2 * u]], 2 * u, "#5a8fc2"); p.dot(hx + 6 * u, hy + 10 * u, 5 * u);
@@ -1276,7 +1277,8 @@ export const bodyFront = (p     , o        , opts           ) => {
       p.ell(x, y, 7 * u, 3.2 * u, o.laurel, 1.3 * u, 0, 360, sd * (90 - (8 + 11 * i)) - sd * 30); } }
   // manos sobre la cara o la cabeza (mentón, boca, cabeza): van encima de la cabeza
   if (arms.some((a) => a.over)) { p.rot = A ? [rad(A), 300, hipY] : null; for (const a of arms) if (a.over) { drawArm(a);
-    if (prop === "microfono" && !a.pose) { const [hx, hy] = a.pts[2], ang = rad(-32), M = (pts) => rotPts(pts, ang, hx, hy); // micrófono de mano: mango negro, aro y rejilla plateada
+    if (prop === "microfono" && !a.pose && opts.p3) p.mano = [...p.P(...a.pts[2]), A ? rad(A) : 0, u, o.guantes || null];
+    else if (prop === "microfono" && !a.pose) { const [hx, hy] = a.pts[2], ang = rad(-32), M = (pts) => rotPts(pts, ang, hx, hy); // micrófono de mano: mango negro, aro y rejilla plateada
       p.band(M([[hx, hy + 13 * u], [hx, hy - 13 * u]]), o.micCol ?? "#2a2c34", 6 * u, 1.6 * u, "round"); p.band(M([[hx - 5 * u, hy - 15 * u], [hx + 5 * u, hy - 15 * u]]), "#c9a23a", 3 * u, 1.2 * u);
       const [bx, by] = M([[hx, hy - 22 * u]])[0]; p.ell(bx, by, 8 * u, 8.6 * u, "#c3c8d0", 2.2 * u); for (const k of [-3, 0, 3]) { p.stroke([[bx - 6 * u, by + k * u], [bx + 6 * u, by + k * u]], 0.9 * u, "#7a808a"); p.stroke([[bx + k * u, by - 6 * u], [bx + k * u, by + 6 * u]], 0.9 * u, "#7a808a"); } p.dot(bx - 2.6 * u, by - 3 * u, 1.8 * u, "#ffffff"); p.dot(hx, hy, 5.5 * u); } } }
   p.rot = null;
@@ -1415,7 +1417,8 @@ export const bodySide = (p     , o        , opts          ) => {
   }
   if (prop === "maleta") near = swingArm(rad(-14) * nearFwd);
   arm(near, armCol);
-  if (prop === "maleta") drawMaleta(p, near[2][0], near[2][1], u, o.maleta, -nearFwd);
+  if (prop === "maleta" && opts.p3) p.mano = [...p.P(near[2][0], near[2][1]), -0.12 * nearFwd, u, o.guantes || null];
+  else if (prop === "maleta") drawMaleta(p, near[2][0], near[2][1], u, o.maleta, -nearFwd);
   // ---- head ----
   const hx = 300 + 4 * u;
   hatBehind(p, o, H, hx, hc, light, thick, ow, true);

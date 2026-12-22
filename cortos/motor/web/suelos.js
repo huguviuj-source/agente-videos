@@ -389,7 +389,9 @@ export function tablas(x, z, w, d, o = {}) {
     while (px < x + w / 2 - 0.3) { const L = Math.min(x + w / 2 - px, 2.2 + rr() * 2.4); list.push({ x: px + L / 2, y: y0 - 0.045 + (rr() - 0.5) * 0.01, z: pz, sx: L - 0.02, rz: (rr() - 0.5) * 0.01, c: cols[Math.floor(rr() * cols.length)] });
       for (let k = 0.15; k < L; k += 0.9) for (const s of [-1, 1]) clavos.push({ x: px + k, y: y0 + 0.001, z: pz + s * A * 0.3, c: "#3a3530" }); px += L; }
   }
-  inst(cajaRed(1, 0.045, A, 0.012, 1), matT("tabla", T.madera("#ffffff"), 1, { bump: 1.5 }), list, { sombra: true });
+  if (E.MEJORAS.tablon) { for (let k = 0; k < 5; k++) { const [g, m] = E.MEJORAS.tablon(A, k), q = list.filter((_, i) => i % 5 === k); if (q.length) inst(g, m, q, { sombra: true }); }
+    inst(new THREE.BoxGeometry(1, 0.01, 1), mat("bajoTablas", () => std({ color: "#2a1c12", roughness: 1 })), [{ x, y: y0 - 0.075, z, sx: w - 0.06, sz: d - 0.06, c: "#ffffff" }], { sombra: false }); }
+  else inst(cajaRed(1, 0.045, A, 0.012, 1), matT("tabla", T.madera("#ffffff"), 1, { bump: 1.5 }), list, { sombra: true });
   inst(new THREE.CylinderGeometry(0.012, 0.012, 0.004, 6), mat("clavo", () => std({ metalness: 0.6, roughness: 0.4 })), clavos, { sombra: false });
   if (o.pilotes !== false) { const pil = []; for (let k = -w / 2 + 0.3; k <= w / 2; k += 2.4) for (const s of [-1, 1]) pil.push({ x: x + k, y: -1.5, z: z + s * (d / 2 - 0.15), sy: y0 + 1.5, c: "#7a5a3c" });
     inst(new THREE.CylinderGeometry(0.13, 0.15, 1, 8).translate(0, 0.5, 0), matT("pilote", T.corteza("#ffffff"), 1), pil); }
@@ -517,6 +519,7 @@ export function cerco(x0, z0, x1, z1, o = {}) {
 }
 /** barril de duelas con zunchos */
 export function barril(x, z, s = 1, yaw = 0, y = 0) {
+  if (E.MEJORAS.obj) return E.MEJORAS.obj.barril({ x, y, z, yaw, s, padre: PAD() });
   const pts = []; for (let i = 0; i <= 10; i++) { const v = i / 10; pts.push(new THREE.Vector2(0.3 + 0.06 * Math.sin(v * Math.PI), v * 0.9)); }
   const t = E.ctex("duelas", 256, 128, (g, w, h) => { const r = E.rng(3); for (let i = 0; i < 16; i++) { g.fillStyle = E.shadeHex("#9a6a40", 0.85 + r() * 0.3); g.fillRect(i * 16, 0, 16, h); g.fillStyle = "#4a3220"; g.fillRect(i * 16, 0, 2, h); } }, true);
   const gr = new THREE.Group(); gr.position.set(x, y, z); gr.rotation.y = yaw; gr.scale.setScalar(s);
@@ -527,6 +530,7 @@ export function barril(x, z, s = 1, yaw = 0, y = 0) {
 }
 /** caja de madera con marco y tablas */
 export function caja(x, z, s = 1, yaw = 0, y = 0, col = "#b88a5a", texto = null) {
+  if (E.MEJORAS.obj) return E.MEJORAS.obj.cajon({ x, y, z, yaw, s, padre: PAD(), w: 0.72, h: 0.7, d: 0.72, color: col, texto, seed: Math.round((x + z) * 10) });
   const gr = new THREE.Group(); gr.position.set(x, y, z); gr.rotation.y = yaw; gr.scale.setScalar(s);
   const t = T.madera("#ffffff"), m = std({ map: t.map, bumpMap: t.bump, bumpScale: 1.5, color: col });
   const cuerpo = new THREE.Mesh(cajaRed(0.7, 0.7, 0.7, 0.02, 1), m); gr.add(cuerpo);
@@ -629,6 +633,8 @@ export function paredRoca(x, z, w, h, o = {}) {
 }
 /** farol a parafina (de mina o de campo) que brilla y alumbra alrededor; colgado si o.colgado */
 export function linterna(x, y, z, o = {}) {
+  if (E.MEJORAS.obj) { const G = E.MEJORAS.obj.farolParafina({ x, y, z, s: (o.s ?? 1) * 1.05, yaw: (x * 7 + z * 3) % 3, color: o.color, padre: PAD() });
+    E.luz(x, y + 0.13 * (o.s ?? 1), z, "#ffb35a", o.I ?? 22, o.dist ?? 9, { flicker: true, siempre: !!o.siempre }); return G; }
   const gr = new THREE.Group(); gr.position.set(x, y, z); gr.scale.setScalar(o.s ?? 1);
   const metal = mat("linMetal", () => std({ color: o.color ?? "#8e2a22", metalness: 0.5, roughness: 0.45 })), osc = mat("linOsc", () => std({ color: "#2a2624", metalness: 0.6, roughness: 0.5 }));
   const vid = E.brillo("#ffd58a", 4.5, !!o.siempre, "#e9dcc2");
