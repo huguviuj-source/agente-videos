@@ -64,9 +64,13 @@ Antes de subir `story.js`:
 4. La nota queda en la descripción del release y va en el resumen del día.
 Calibrado con cortos ya publicados: Viejito Pascuero 90 (pasa), Mocha Dick 60 (cuadros vacíos y gente chica), Año Nuevo en el Mar 54 (oscuro y vacío).
 
-## 5. Medir
-- Cuando haya datos, revisa en Metricool o YouTube Studio la retención promedio y "vistos vs deslizados" de los últimos
-  cortos, y anota en `publicados.txt` qué tipo de tema y gancho funcionó mejor para repetirlo.
+## 5. Medir (todos los días, 2 minutos)
+- La tabla está en `/mnt/project-files/agente-videos/evaluaciones.csv` (privada). Cada corto tiene la nota del evaluador y sus resultados reales de TikTok a los 3 y a los 7 días:
+  vistas, me gusta y compartidos (Metricool `getAnalyticsDataByMetrics`, marca `8450782`: `TKPO02` fecha, `TKPO05` texto, `TKPO07` vistas, `TKPO08` me gusta,
+  `TKPO09` comentarios, `TKPO10` compartidos; piden desde y hasta con hora, ej. `2026-12-08T00:00:00-03:00`). Metricool no entrega la retención de TikTok ni los videos de YouTube uno por uno.
+- Mira **compartidos por cada 1.000 vistas**: depende menos de la suerte que las vistas.
+- Cada 10 cortos nuevos, compara el orden del evaluador con el orden real. Si no se parecen, ajusta las notas de `EVALUADOR.md` y dilo en el resumen.
+- Las vistas del canal nunca se le muestran al evaluador.
 
 Fuentes: [estudio de TikTok con datos donados](https://arxiv.org/abs/2301.04945), [vidIQ: algoritmo de Shorts 2026](https://vidiq.com/blog/post/youtube-shorts-algorithm/),
 [vidIQ: cortos en bucle](https://vidiq.com/blog/post/double-youtube-watch-time-looping-shorts/),
