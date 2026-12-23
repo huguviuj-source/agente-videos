@@ -1,6 +1,7 @@
 // Materiales realistas (pedido de martin, 2026-12-22: "que los objetos sean muy realistas, con un detalle muy detallado").
 // Cada material trae color, relieve y brillo propios (vetas, poros, rayas de uso, trama, óxido) y refleja una foto real del lugar (E.reflejo).
 // Uso:  import * as M from "/motor/web/materiales.js";   M.madera("#8a5a34", { barniz: 0.6 })   M.metal("#d8dade")   M.vidrio()   M.cuero("#5a3420")
+//       M.vidrioReal()  M.esmerilado()  M.vidrioColor("#5fa866")  M.liquidoReal("agua")  → deforman lo de atrás;  M.suaviza(geometría, { bisel, niveles })
 // Las texturas van en metros: usa M.proj(geometría) o M.lat(perfil) para que la veta y la trama tengan el tamaño real en cualquier forma.
 import * as E from "./engine.js";
 import { RoundedBoxGeometry } from "/motor/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -106,9 +107,65 @@ export const vidrio = (c = "#e6f2f2", o = {}) => guarda("vid" + c + JSON.stringi
   m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; const op = (o.op ?? 0.1).toFixed(3);
   m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `float fr = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.6), al = clamp(${op} + 0.5 * fr, 0.0, 0.92);
     vec3 esp = reflectedLight.directSpecular + reflectedLight.indirectSpecular * (1.0 + 3.0 * fr); gl_FragColor = vec4((reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * al * (0.4 + 0.5 * fr) + esp, al);`); };
-  m.customProgramCacheKey = () => "vidrio" + op; m.userData.vidrio = true; return m; });
+  m.customProgramCacheKey = () => "vidrio" + op; m.userData.vidrio = true; m.userData.real = () => refracta({ tinte: pasa(c, Math.min(1, 1.3 * (o.op ?? 0.1))), rug: Math.max(0.02, o.rug ?? 0), ...(o.macizo ? { grosor: o.macizo, fondo: o.macizo * 1.6, enLienzo: !!o.dentro } : {}) }); return m; });
+/** color con que sale la luz después de cruzar algo teñido de c. q = cuánto tiñe, g < 1 = tono menos cargado, m = claridad mínima de un color oscuro */
+const pasa = (c, q = 1, g = 1, m = 0.35) => { const t = new THREE.Color(c), x = Math.max(t.r, t.g, t.b, 0.001), k = m + (1 - m) * Math.sqrt(x); return "#" + new THREE.Color(1, 1, 1).lerp(t.setRGB(...[t.r, t.g, t.b].map((v) => k * (v / x) ** g)), q).getHexString(); };
 /** líquido: té, vino, agua, café (oscuro al centro, borde con reflejo) */
-export const liquido = (c = "#7a3a14", o = {}) => guarda("liq" + c + JSON.stringify(o), () => fis({ color: c, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02, transparent: o.op != null, opacity: o.op ?? 1 }, 1.1));
+export const liquido = (c = "#7a3a14", o = {}) => guarda("liq" + c + JSON.stringify(o), () => { const m = fis({ color: c, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02, transparent: o.op != null, opacity: o.op ?? 1 }, 1.1);
+  const denso = (o.op ?? 1) > 0.7;
+  m.userData.real = () => refracta({ tinte: pasa(c, Math.min(1, (o.op ?? 1) * 1.4), 0.62, 0.1), ...(denso ? { color: c, turbio: 0.3 } : {}), grosor: 0.06, fondo: 0.16, k: 0.9, ior: 1.33, enLienzo: true, infla: 0.0013 }); return m; });
+// ------------------------------------------------------------------ vidrio y líquido de verdad (transmisión: deforman lo que está detrás)
+// three dibuja primero lo opaco (piso, cartas con alphaTest, cielo) en un lienzo aparte y el vidrio lo lee corrido según la refracción.
+// Ese lienzo va a la mitad del tamaño (se ve igual a través del vidrio y cuesta la cuarta parte).
+E.renderer.getDrawingBufferSize = (v) => { const s = E.renderer.getSize(v); return s.set(Math.max(1, Math.ceil(s.x * 0.5)), Math.max(1, Math.ceil(s.y * 0.5))); };
+const REFRACTA = THREE.ShaderChunk.transmission_pars_fragment
+  .replace("vec4 getIBLVolumeRefraction(", "uniform float uFondo, uK;\n\tvec4 getIBLVolumeRefraction(")
+  .replace("vec3 transmissionRay = getVolumeTransmissionRay( n, v, thickness, ior, modelMatrix );", `
+    float esc = length(modelMatrix[1].xyz), camino; vec3 r1 = refract(-v, n, 1.0 / ior), transmissionRay;
+    if (uFondo > 0.0) { // cuerpo macizo (líquido, lupa, hielo): el rayo se dobla al entrar y otra vez al salir, y sigue hasta el fondo
+      camino = thickness * esc * max(dot(r1, -n), 0.12); transmissionRay = r1 * camino + (2.0 * dot(-v, r1) * r1 + v) * uFondo * esc; }
+    else { camino = thickness * esc * (1.0 + 6.0 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0)); transmissionRay = r1 * camino; } // pared delgada: casi no dobla de frente, mucho en el canto
+    transmissionRay = mix(-v * length(transmissionRay), transmissionRay, uK);`)
+  .replace("length( transmissionRay ), attenuationColor", "camino, attenuationColor")
+  .replace("refractionCoords /= 2.0;", "refractionCoords /= 2.0; refractionCoords = 1.0 - abs(1.0 - mod(refractionCoords, 2.0)); // fuera de cuadro: espejo, no borde negro ni rayas");
+/** material con transmisión. grosor = pared (m) o diámetro del cuerpo; fondo > 0 = cuerpo macizo que invierte la imagen (m hasta lo de atrás); tinte = color que queda al cruzar un grosor */
+function refracta({ tinte = "#f2faf8", grosor = 0.003, fondo = 0, rug = 0.02, ior = 1.5, k = 1.3, turbio = 0, color = "#ffffff", infla = 0, enLienzo = false, emite = null } = {}) {
+  const t = new THREE.Color(tinte); t.setRGB(...[t.r, t.g, t.b].map((x) => Math.min(0.999, Math.max(0.004, x))));
+  const m = fis({ color, roughness: rug, ior, transmission: 1 - turbio, thickness: grosor, attenuationColor: t, attenuationDistance: grosor, specularIntensity: 1, clearcoat: rug > 0.2 ? 0 : 1, clearcoatRoughness: 0.02 }, k); if (emite) m.emissive.set(emite);
+  const u = m.userData.u = { uFondo: { value: fondo }, uK: { value: 1 } };
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace("#include <transmission_pars_fragment>", REFRACTA)
+    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n normal = normalize(normal + 0.16 * normalize(vViewPosition)); // canto menos extremo: sin línea negra de un píxel")
+    .replace("#include <opaque_fragment>", "outgoingLight = min(outgoingLight, mix(totalDiffuse * 1.2 + 0.02, vec3(6.0), smoothstep(0.2, 0.5, dot(normal, normalize(vViewPosition))) * (1.0 - smoothstep(0.12, 0.45, length(fwidth(normal)))))); // sin puntos blancos que titilan en los bordes\n#include <opaque_fragment>"); if (infla) s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\n transformed += normal * ${infla.toFixed(5)};`); };
+  m.customProgramCacheKey = () => "refracta" + infla;
+  // el líquido también se pinta (por su cara de adelante) en el lienzo de three, así se ve a través de la pared del vaso
+  if (enLienzo) { let l = THREE.DoubleSide; Object.defineProperty(m, "side", { configurable: true, get: () => l, set: (v) => { l = v === THREE.BackSide ? THREE.FrontSide : v; } }); }
+  m.userData.vidrio = m.userData.refracta = true; m.userData.liquido = enLienzo; return m;
+}
+/** vidrio con transmisión: vidrioReal("#eef8f6", { grosor, fondo, rug, ior }). fondo > 0 para piezas macizas (lupa, bola, hielo) */
+export const vidrioReal = (c = "#f0faf7", o = {}) => guarda("vre" + c + JSON.stringify(o), () => refracta({ tinte: c, ...o }));
+/** vidrio esmerilado: deja pasar la luz pero borra lo de atrás. rug 0.25 (baño) .. 0.7 (ampolleta) */
+export const esmerilado = (c = "#eef6f4", o = {}) => vidrioReal(c, { rug: 0.42, grosor: 0.006, k: 0.8, ...o });
+/** vidrio de botella: el color se carga en los cantos, donde el vidrio es más grueso */
+export const vidrioColor = (c = "#5fa866", o = {}) => vidrioReal(c, { grosor: 0.0035, ...o });
+const LIQ = { agua: { tinte: "#e4f4f6", ior: 1.33 }, jugo: { tinte: "#f0a020", color: "#f59a1c", turbio: 0.55, ior: 1.35 }, vino: { tinte: "#7a0c20", ior: 1.34 }, te: { tinte: "#b8581a", ior: 1.33 } };
+/** líquido con transmisión: "agua" | "jugo" | "vino" | "te" o un color. grosor = diámetro del vaso, fondo = distancia a lo de atrás (más = imagen más chica e invertida) */
+export const liquidoReal = (c = "agua", o = {}) => guarda("lre" + c + JSON.stringify(o), () => refracta({ grosor: 0.06, fondo: 0.16, k: 0.9, enLienzo: true, ...(LIQ[c] ?? { tinte: c, ior: 1.34 }), ...o }));
+
+// Cambio automático: un objeto de vidrio usa la versión real solo si ocupa más de un 6 % del alto del cuadro (más chico no se nota y cuesta).
+// El color cambia un poco al cruzar ese límite: si la cámara lo cruza dentro de un plano, fija { real: true } en el objeto y no habrá salto.
+// AUTO.on = false lo apaga en toda la historia; { real: true | false } manda en cada objeto.
+export const AUTO = { on: true, desde: 0.06, hasta: 0.09 }; // porción del alto del cuadro
+const VASOS = [], tV = new THREE.Vector3(), tS = new THREE.Vector3();
+const eligeVidrio = (cam) => { for (const e of VASOS) {
+  let k = 1; if (e.real !== true) { if (!AUTO.on) k = 0; else { e.G.updateWorldMatrix(true, false); const d = tV.copy(e.c).applyMatrix4(e.G.matrixWorld).distanceTo(cam.position), s = tS.setFromMatrixColumn(e.G.matrixWorld, 1).length(); k = sst(AUTO.desde, AUTO.hasta, 2 * e.r * s / (2 * Math.max(0.05, d) * Math.tan(cam.fov * Math.PI / 360))); } }
+  for (const p of e.ps) { if (p.me.material !== p.a && p.me.material !== p.b) continue; // pase de normales: no tocar
+    if (k > 0 && !p.b) { p.b = p.a.userData.real(); if (p.b === p.a) p.b = null; } const re = k > 0 && !!p.b; if (re) { p.b.envMap = p.a.envMap ?? p.b.envMap; p.b.userData.u.uK.value = k; }
+    p.me.material = re ? p.b : p.a; p.me.renderOrder = re ? 0 : p.ro; p.me.userData.nd = re ? (p.b.userData.liquido ? "hide" : undefined) : p.nd; } } };
+{ const antes = E.scene.onBeforeRender; E.scene.onBeforeRender = (r, s, cam, t) => { antes?.call(E.scene, r, s, cam, t); if (VASOS.length) eligeVidrio(cam); }; }
+/** anota un grupo para que sus piezas de vidrio y líquido cambien a la versión real. real: true siempre, false nunca, undefined según tamaño en cuadro */
+export function vidriosDe(G, real) { if (real === false) return G; const ps = []; G.traverse((me) => { if (me.isMesh && me.material.userData?.real) ps.push({ me, a: me.material, b: null, ro: me.renderOrder, nd: me.userData.nd }); });
+  if (!ps.some((p) => p.a.userData.vidrio)) return G; const b = new THREE.Box3(); for (const c of G.children) if (c.isMesh) { c.geometry.computeBoundingBox(); b.union(c.geometry.boundingBox); } const s = b.getBoundingSphere(new THREE.Sphere()); VASOS.push({ G, real, ps, c: s.center, r: s.radius }); return G; }
+
 /** objeto que brilla (ampolleta, pantalla): igual que E.brillo pero con nombre corto */
 export const luz = (c = "#ffe2ad", k = 4, siempre = true, dia = null) => E.brillo(c, k, siempre, dia);
 
@@ -153,6 +210,60 @@ export function tubo(pts, r = 0.01, n = 32, k = 10, o = {}) {
 }
 /** figura plana [[x, y], ...] con espesor d (en z, centrada) y canto redondeado */
 export const plancha = (pts, d = 0.02, e = 0.003, o = {}) => { const s = Array.isArray(pts) ? new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))) : pts, g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.0005, d - 2 * e), bevelEnabled: e > 0, bevelSize: e, bevelThickness: e, bevelOffset: -e, bevelSegments: o.seg ?? 2, curveSegments: o.cs ?? 20 }); g.translate(0, 0, -d / 2 + e); return proj(g, { tile: o.tile ?? [1.2, 0.4], eje: o.eje }); };
+// ------------------------------------------------------------------ bisel + subdivisión para cualquier geometría de aristas duras
+const SUAVES = new Map();
+/** suaviza(geometría, { bisel, niveles }) → cantos redondeados y curvas subdivididas (Catmull-Clark con pliegues). Para cajas simples basta rc().
+ *  bisel = radio del canto en m (por defecto 4 % del lado menor); niveles = subdivisiones (0..3); seg = tramos del canto; angulo = desde cuántos grados una arista es dura;
+ *  pliegue = en cuántos niveles la arista resiste (Infinity = canto firme; 1 = se ablanda como cojín); tile, off, eje = como en proj; clave = guarda el resultado */
+export function suaviza(geo, o = {}) {
+  if (o.clave && SUAVES.has(o.clave)) return SUAVES.get(o.clave);
+  const V3 = THREE.Vector3, src = geo.index ? geo.toNonIndexed() : geo, sp = src.attributes.position, niveles = Math.min(3, o.niveles ?? 2), cosD = Math.cos((o.angulo ?? 35) * Math.PI / 180), seg = Math.max(1, o.seg ?? 3), KE = (a, b) => a * 4194304 + b;
+  src.computeBoundingBox(); const dim = src.boundingBox.getSize(new V3()), dia = dim.length() || 1, menor = Math.min(...[dim.x, dim.y, dim.z].filter((q) => q > dia * 1e-4)), B = o.bisel ?? menor * 0.04;
+  // 1. junta vértices repetidos y une triángulos del mismo plano en una sola cara
+  let P = [], F = []; { const id = new Map(), q = dia * 1e-5, idx = []; for (let i = 0; i < sp.count; i++) { const v = new V3().fromBufferAttribute(sp, i), k = [v.x, v.y, v.z].map((x) => Math.round(x / q)).join(","); if (!id.has(k)) { id.set(k, P.length); P.push(v); } idx.push(id.get(k)); }
+    for (let i = 0; i < idx.length; i += 3) if (idx[i] !== idx[i + 1] && idx[i + 1] !== idx[i + 2] && idx[i] !== idx[i + 2]) F.push([idx[i], idx[i + 1], idx[i + 2]]); }
+  const normal = (f) => { const n = new V3(); for (let i = 0; i < f.length; i++) { const a = P[f[i]], b = P[f[(i + 1) % f.length]]; n.x += (a.y - b.y) * (a.z + b.z); n.y += (a.z - b.z) * (a.x + b.x); n.z += (a.x - b.x) * (a.y + b.y); } return n.normalize(); };
+  const medias = () => { const h = new Map(); F.forEach((f, i) => f.forEach((a, j) => h.set(KE(a, f[(j + 1) % f.length]), i))); return h; };
+  F = F.filter((f) => normal(f).lengthSq() > 0.5);
+  { const h = medias(), N = F.map(normal), g = F.map((_, i) => i), raiz = (i) => { while (g[i] !== i) i = g[i] = g[g[i]]; return i; }; F.forEach((f, i) => f.forEach((a, j) => { const k = h.get(KE(f[(j + 1) % 3], a)); if (k !== undefined && N[i].dot(N[k]) > 0.99999) g[raiz(i)] = raiz(k); }));
+    const gr = new Map(); F.forEach((_, i) => { const r = raiz(i); (gr.get(r) ?? gr.set(r, []).get(r)).push(i); }); const out = [];
+    for (const l of gr.values()) { const sig = new Map(); let n = 0, ok = l.length > 1; for (const i of l) F[i].forEach((a, j) => { const b = F[i][(j + 1) % 3], k = h.get(KE(b, a)); if (k === undefined || raiz(k) !== raiz(i)) { if (sig.has(a)) ok = false; sig.set(a, b); n++; } });
+      if (ok) { const ini = sig.keys().next().value, f = [ini]; let c = sig.get(ini); while (c !== ini && c !== undefined && f.length <= n) { f.push(c); c = sig.get(c); }
+        if (c === ini && f.length === n) { const ce = f.reduce((s, a) => s.add(P[a]), new V3()).divideScalar(n), nn = N[l[0]]; ok = f.every((a, j) => P[a].clone().sub(ce).cross(P[f[(j + 1) % n]].clone().sub(ce)).dot(nn) > dia * dia * 1e-9); } else ok = false; if (ok) { out.push(f); continue; } }
+      for (const i of l) out.push(F[i]); } F = out; }
+  // 2. aristas duras: ángulo grande o borde abierto. dura: arista → niveles que le quedan de pliegue
+  const kE = (a, b) => a < b ? KE(a, b) : KE(b, a); let dura = new Map(), borde = new Set();
+  { const h = medias(), N = F.map(normal); F.forEach((f, i) => f.forEach((a, j) => { const b = f[(j + 1) % f.length], k = h.get(KE(b, a)); if (k === undefined) { dura.set(kE(a, b), Infinity); borde.add(kE(a, b)); } else if (N[i].dot(N[k]) < cosD) dura.set(kE(a, b), o.pliegue ?? Infinity); })); }
+  // 3. Catmull-Clark: las aristas duras se subdividen solo a lo largo de sí mismas (el cilindro se redondea, la caja no se hunde)
+  for (let L = 0; L < niveles; L++) {
+    const n0 = P.length, cf = F.map((f) => f.reduce((s, a) => s.add(P[a]), new V3()).divideScalar(f.length)), ar = new Map(), vf = P.map(() => []), ve = P.map(() => []);
+    F.forEach((f, i) => f.forEach((a, j) => { vf[a].push(i); const b = f[(j + 1) % f.length], k = kE(a, b); let e = ar.get(k); if (!e) { ar.set(k, e = { a, b, c: [], s: dura.get(k) ?? 0 }); ve[a].push(e); ve[b].push(e); } e.c.push(i); }));
+    const NP = P.map((p, i) => { const d = ve[i].filter((e) => e.s > 0), n = vf[i].length; if (!n || d.length > 2) return p.clone(); if (d.length === 2) { const q = d.map((e) => P[e.a === i ? e.b : e.a]), u = q[0].clone().sub(p).normalize(), w = q[1].clone().sub(p).normalize(); return u.dot(w) > -0.5 ? p.clone() : p.clone().multiplyScalar(0.75).addScaledVector(q[0], 0.125).addScaledVector(q[1], 0.125); }
+      const Q = new V3(), R = new V3(); for (const f of vf[i]) Q.add(cf[f]); for (const e of ve[i]) R.add(P[e.a]).add(P[e.b]); return Q.divideScalar(n * n).add(R.divideScalar(ve[i].length * n)).addScaledVector(p, (n - 3) / n); });
+    cf.forEach((c) => NP.push(c)); const nd = new Map(), nb = new Set();
+    for (const [k, e] of ar) { const m = P[e.a].clone().add(P[e.b]); e.i = NP.length; NP.push(e.s > 0 || e.c.length < 2 ? m.multiplyScalar(0.5) : m.add(cf[e.c[0]]).add(cf[e.c[1]]).multiplyScalar(0.25)); if (e.s > 1) for (const q of [e.a, e.b]) { nd.set(kE(q, e.i), e.s - 1); if (borde.has(k)) nb.add(kE(q, e.i)); } }
+    const NF = []; F.forEach((f, i) => f.forEach((a, j) => { const p = f[(j + f.length - 1) % f.length], s = f[(j + 1) % f.length]; NF.push([a, ar.get(kE(a, s)).i, n0 + i, ar.get(kE(p, a)).i]); })); P = NP; F = NF; dura = nd; borde = nb; }
+  // 4. bisel redondo: cada esquina de cara se corre hacia adentro y el hueco se llena con un arco
+  const h = medias(), N = F.map(normal), sal = { p: [], n: [] }, tri = (...v) => { const a = v[1].p.clone().sub(v[0].p).cross(v[2].p.clone().sub(v[0].p)); if (a.length() < dia * dia * 1e-12) return; for (const q of v) { sal.p.push(q.p.x, q.p.y, q.p.z); sal.n.push(q.n.x, q.n.y, q.n.z); } };
+  const esD = (a, b) => dura.has(kE(a, b)) && !borde.has(kE(a, b)); let b = B; F.forEach((f) => f.forEach((a, j) => { const s = f[(j + 1) % f.length], p = f[(j + f.length - 1) % f.length]; if (esD(a, s)) b = Math.min(b, 0.46 * P[p].distanceTo(P[a])); if (esD(p, a)) b = Math.min(b, 0.46 * P[s].distanceTo(P[a])); }));
+  const Q = F.map((f) => f.map(() => null)), sen = (u, w) => Math.max(0.3, Math.sqrt(Math.max(0, 1 - u.dot(w) ** 2))), corre = new Map(), dirDe = (a, c) => P[c].clone().sub(P[a]).normalize();
+  F.forEach((f) => f.forEach((a, j) => { const s = f[(j + 1) % f.length], p = f[(j + f.length - 1) % f.length], ds = esD(a, s), dp = esD(p, a); if (ds !== dp) { const c = ds ? p : s, k = KE(a, c), l = corre.get(k) ?? corre.set(k, []).get(k); l.push(b / sen(dirDe(a, p), dirDe(a, s))); } }));
+  const abierto = new Set(); for (const k of borde) { abierto.add(k % 4194304); abierto.add(Math.floor(k / 4194304)); }
+  const anillo = P.map(() => null); F.forEach((f, i) => f.forEach((a, j) => { anillo[a] ??= [i, j]; }));
+  F.forEach((f, i) => f.forEach((a, j) => { const s = f[(j + 1) % f.length], p = f[(j + f.length - 1) % f.length], ds = esD(a, s), dp = esD(p, a), v = P[a].clone(), us = dirDe(a, s), up = dirDe(a, p); if (!abierto.has(a)) { if (ds && dp) { const q = b / sen(us, up); v.addScaledVector(us, q).addScaledVector(up, q); } else for (const [c, u, otra] of [[s, us, dp], [p, up, ds]]) { const l = corre.get(KE(a, c)); if (l && otra) v.addScaledVector(u, l.reduce((x, y) => x + y, 0) / l.length); } }
+    // normal del sector: suma de las caras vecinas hasta la próxima arista dura
+    const n = N[i].clone(), pasa = (sent) => { let g = i, k = j; for (let t = 0; t < 40; t++) { const ff = F[g], o2 = sent > 0 ? ff[(k + 1) % ff.length] : ff[(k + ff.length - 1) % ff.length]; if (dura.has(kE(a, o2))) return false; g = h.get(sent > 0 ? KE(o2, a) : KE(a, o2)); if (g === undefined) return false; if (g === i) return true; k = F[g].indexOf(a); n.add(N[g]); } return true; }; if (!pasa(1)) pasa(-1); Q[i][j] = { p: v, n: n.normalize() }; }));
+  F.forEach((f, i) => { for (let j = 1; j < f.length - 1; j++) tri(Q[i][0], Q[i][j], Q[i][j + 1]); });
+  const nDur = P.map(() => 0); for (const k of dura.keys()) if (!borde.has(k)) { nDur[k % 4194304]++; nDur[Math.floor(k / 4194304)]++; }
+  const mez = (x, y, t) => x.n.clone().multiplyScalar(1 - t).addScaledVector(y.n, t).normalize(), arco = (a, u, x, y) => { const c = P[a].clone(); if (nDur[a] !== 2) c.addScaledVector(u, x.p.clone().add(y.p).multiplyScalar(0.5).sub(c).dot(u)); const l = []; for (let t = 0; t <= seg; t++) { const q = t / seg; l.push({ p: x.p.clone().multiplyScalar((1 - q) ** 2).addScaledVector(c, 2 * q * (1 - q)).addScaledVector(y.p, q * q), n: mez(x, y, q) }); } l.c = c; return l; };
+  F.forEach((f, i) => f.forEach((a, j) => { const s = f[(j + 1) % f.length], k = h.get(KE(s, a)); if (!esD(a, s) || k === undefined || a > s) return; const g = F[k], u = dirDe(a, s), A = arco(a, u, Q[i][j], Q[k][g.indexOf(a)]), S = arco(s, u, Q[i][(j + 1) % f.length], Q[k][g.indexOf(s)]); for (let t = 0; t < seg; t++) { tri(A[t], A[t + 1], S[t + 1]); tri(A[t], S[t + 1], S[t]); } }));
+  P.forEach((_, a) => { if (nDur[a] < 3 || abierto.has(a) || !anillo[a]) return; const [i0] = anillo[a]; let i = i0; const pts = [], ar = []; for (let t = 0; t < 40; t++) { const f = F[i], j = f.indexOf(a), p = f[(j + f.length - 1) % f.length], k = h.get(KE(a, p)); if (k === undefined) return; if (esD(p, a)) { const x = Q[i][j], y = Q[k][F[k].indexOf(a)]; pts.push(x); ar.push(arco(a, dirDe(a, p), x, y)); } i = k; if (i === i0) break; }
+    if (pts.length === 3) { const [A, B2, C] = pts, [ab, bc, ca] = ar.map((l) => l.c), pt = (x, y) => { const u = 1 - (x + y) / seg, v = x / seg, w = y / seg; return { p: A.p.clone().multiplyScalar(u * u).addScaledVector(B2.p, v * v).addScaledVector(C.p, w * w).addScaledVector(ab, 2 * u * v).addScaledVector(bc, 2 * v * w).addScaledVector(ca, 2 * w * u), n: A.n.clone().multiplyScalar(u).addScaledVector(B2.n, v).addScaledVector(C.n, w).normalize() }; };
+      for (let x = 0; x < seg; x++) for (let y = 0; x + y < seg; y++) { tri(pt(x, y), pt(x + 1, y), pt(x, y + 1)); if (x + y < seg - 1) tri(pt(x + 1, y), pt(x + 1, y + 1), pt(x, y + 1)); } }
+    else { const l = ar.flatMap((q) => q.slice(0, -1)), c = { p: l.reduce((s, q) => s.add(q.p), new V3()).divideScalar(l.length).multiplyScalar(0.8).addScaledVector(P[a], 0.2), n: l.reduce((s, q) => s.add(q.n), new V3()).normalize() }; l.forEach((q, t) => tri(c, q, l[(t + 1) % l.length])); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(sal.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(sal.n, 3));
+  const r = proj(g, { tile: o.tile ?? 0.3, eje: o.eje, off: o.off ?? [0.31, 0.17] }); if (o.clave) SUAVES.set(o.clave, r); return r;
+}
 export const mtx = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
 
 /** armador: junta piezas por material para que un objeto con 200 piezas se dibuje rápido.
@@ -160,7 +271,7 @@ export const mtx = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => new T
 export class Arma {
   constructor() { this.m = new Map(); }
   p(g, mat, M) { const q = g.index ? g.toNonIndexed() : g.clone(); for (const k of Object.keys(q.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") q.deleteAttribute(k); if (!q.attributes.uv) q.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(q.attributes.position.count * 2), 2)); if (M) { q.applyMatrix4(M); if (M.determinant() < 0) { for (const at of Object.values(q.attributes)) { const n = at.itemSize, a = at.array; for (let i = 0; i < at.count; i += 3) for (let j = 0; j < n; j++) { const t = a[(i + 1) * n + j]; a[(i + 1) * n + j] = a[(i + 2) * n + j]; a[(i + 2) * n + j] = t; } } } } if (!this.m.has(mat)) this.m.set(mat, []); this.m.get(mat).push(q); return this; }
-  fin(o = {}) { const G = new THREE.Group(); for (const [mat, gs] of this.m) { const me = new THREE.Mesh(gs.length > 1 ? mergeGeometries(gs) : gs[0], mat); const v = mat.userData?.vidrio, b = mat.isMeshBasicMaterial; me.castShadow = !v && !b; me.receiveShadow = !b; if (v) { me.renderOrder = 2; me.userData.nd = "hide"; } G.add(me); } return coloca(G, o); }
+  fin(o = {}) { const G = new THREE.Group(); for (const [mat, gs] of this.m) { const me = new THREE.Mesh(gs.length > 1 ? mergeGeometries(gs) : gs[0], mat); const v = mat.userData?.vidrio, re = mat.userData?.refracta, b = mat.isMeshBasicMaterial; me.castShadow = !v && !b; me.receiveShadow = !b; if (v && !re) me.renderOrder = 2; if (v && (!re || mat.userData.liquido)) me.userData.nd = "hide"; G.add(me); } return vidriosDe(coloca(G, o), o.real); }
 }
 export function coloca(G, o = {}) { G.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0); if (o.yaw) G.rotation.y = o.yaw; if (o.s) G.scale.setScalar(o.s); (o.padre ?? E.root).add(G); return G; }
 

@@ -327,6 +327,21 @@ export const scene = new THREE.Scene();
 export const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, FAR);
 export const root = new THREE.Group(); scene.add(root);
 export const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+// Sombra suave de verdad (PCSS): nítida donde el objeto toca el suelo y cada vez más difusa al alejarse, como con el sol real.
+// Solo para el sol: shadowFocus() le pasa el tamaño por shadow.radius (>= 100); las demás luces siguen con la sombra de three.
+{ const T = THREE.ShaderChunk, B = "#elif defined( SHADOWMAP_TYPE_PCF_SOFT )", F = "float getShadow( sampler2D shadowMap,", c = T.shadowmap_pars_fragment; if (!c.includes(B) || !c.includes(F)) throw new Error("three cambió el código de sombras");
+  T.shadowmap_pars_fragment = c.replace(F, `
+	float sombraSuave( sampler2D m, vec2 tam, float radio, vec3 q ) {
+		float cot = floor( radio / 100.0 - 1.0 ) / 20.0, k = mod( radio, 100.0 ) / 50.0, px = 1.0 / tam.x, pend = 0.036 * cot / max( k, 1e-4 );   // pend: cuánto cambia la profundidad del suelo por uv (para no darse sombra a sí mismo)
+		float giro = 6.2832 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ), R = max( k * 0.03, 3.0 * px ), suma = 0.0, n = 0.0;
+		for ( int i = 0; i < 14; i ++ ) { float t = float( i ), l = R * sqrt( ( t + 0.5 ) / 14.0 ), a = t * 2.39996 + giro; float d = unpackRGBAToDepth( texture2D( m, q.xy + l * vec2( cos( a ), sin( a ) ) ) ); if ( d < q.z - l * pend ) { suma += d; n += 1.0; } }
+		if ( n < 0.5 ) return 1.0;
+		float w = clamp( ( q.z - suma / n ) * k, 1.3 * px, R ), luz = 0.0;
+		for ( int i = 0; i < 24; i ++ ) { float t = float( i ), l = w * sqrt( ( t + 0.5 ) / 24.0 ), a = t * 2.39996 + giro; luz += step( q.z - l * pend, unpackRGBAToDepth( texture2D( m, q.xy + l * vec2( cos( a ), sin( a ) ) ) ) ); }
+		return luz / 24.0;
+	}
+	` + F).replace(B, `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+			if ( shadowRadius >= 100.0 ) return sombraSuave( shadowMap, shadowMapSize, shadowRadius, shadowCoord.xyz );`); }
 sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 export const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x6a5a40, 1.1); scene.add(hemi);
@@ -590,7 +605,12 @@ export function shadowFocus(x, y, z, r = 25) {
   // sesgo en metros según el tamaño de cada punto de sombra: antes era fijo (17 cm) y los objetos chicos (tazas, pelotas) no daban sombra
   const px = 2 * r / sun.shadow.mapSize.x, m = LOOK === "suave" ? 0.004 + px * (1.5 + 1.2 / Math.max(0.12, Math.tan(Math.asin(clamp(SUNDIR.y, 0.02, 0.999))))) : 0.176;
   sun.shadow.bias = -m / (c.far - c.near); sun.shadow.normalBias = LOOK === "suave" ? clamp(px * 3, 0.004, 0.03) : 0.03;
+  // radius lleva dos datos: 100 x (1 + 20 x cotangente de la altura del sol) + 50 x k, con k = penumbra en uv por unidad de profundidad (0.036 = sol un poco más grande que el real, para que se note)
+  const cot = clamp(1 / Math.tan(Math.asin(clamp(SUNDIR.y, 0.05, 0.99))), 0.8, 8);
+  sun.shadow.radius = LOOK === "suave" ? 100 * (1 + Math.round(cot * 20)) + Math.min(95, 50 * (c.far - c.near) * 0.036 * SOMBRA / (2 * r)) : 1;
 }
+/** qué tan difusas son las sombras del sol en este cuadro (1 = normal, 2 = nublado); se elige con `sombra` en lo que devuelve frame() */
+let SOMBRA = 1;
 
 // ------------------------------------------------------------------ cartas (personajes y efectos 2D)
 const CARDS = [];
@@ -838,18 +858,31 @@ function rayosPass(k) {
   post.uniforms.tRayos.value = rtR1.texture; post.uniforms.rayos.value = I;
 }
 
+/** gradaciones de color ("color grading"): som / luz = tinte de sombras y luces, con = contraste, vib = viveza (sube más los colores apagados), sat = saturación.
+ *  Se eligen por plano con `color` en lo que devuelve frame(): "cine", un objeto con estos campos, o ["cine", 0.6] para usar una parte */
+export const COLORES = {
+  natural: { som: [1, 1, 1], luz: [1, 1, 1], con: 0, vib: 0, sat: 1 },
+  cine: { som: [0.84, 1.0, 1.14], luz: [1.08, 1.0, 0.88], con: 0.35, vib: 0.18, sat: 1 },          // sombras azul verdosas, luces cálidas
+  vivo: { som: [0.96, 0.98, 1.06], luz: [1.03, 1.01, 0.97], con: 0.28, vib: 0.4, sat: 1.05 },      // fiesta, deporte, mercado
+  calido: { som: [1.04, 0.96, 0.94], luz: [1.1, 1.01, 0.84], con: 0.15, vib: 0.15, sat: 1.02 },    // hogar, abrazo, recuerdo feliz
+  frio: { som: [0.84, 0.95, 1.16], luz: [0.94, 1.0, 1.08], con: 0.25, vib: 0, sat: 0.86 },         // soledad, sur, madrugada
+  recuerdo: { som: [1.08, 0.98, 0.84], luz: [1.08, 1.0, 0.8], con: -0.12, vib: -0.1, sat: 0.62 },  // foto antigua
+  drama: { som: [0.82, 0.88, 1.1], luz: [1.08, 0.99, 0.9], con: 0.6, vib: -0.05, sat: 0.9 },       // tensión
+};
+const aplicaColor = (c) => { const [q, a] = Array.isArray(c) ? c : [c, 1], G = typeof q === "string" ? COLORES[q] : { ...COLORES.natural, ...q }; if (!G) throw new Error(`color "${q}" no existe: ${Object.keys(COLORES)}`);
+  const u = post.uniforms, m = (v, n) => lerp(n, v, a); u.gSom.value.set(...G.som.map((v) => m(v, 1))); u.gLuz.value.set(...G.luz.map((v) => m(v, 1))); u.gMas.value.set(m(G.con, 0), m(G.vib, 0), m(G.sat, 1)); };
 export const post = new THREE.ShaderMaterial({
   uniforms: {
     tC: { value: rtColor.texture }, tND: { value: rtND.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, inkR: { value: 2.4 * SCALE },
     inkCol: { value: new THREE.Color("#241726") }, far: { value: FAR }, sat: { value: 1.1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
     vign: { value: 0.28 }, flash: { value: 0 }, flashCol: { value: new THREE.Color("#ffffff") }, inkOn: { value: 1 }, dbg: { value: +(Q.get("view") || 0) },
     tBloom: { value: rtB1.texture }, bloomStr: { value: 0 }, aoOn: { value: 0 }, aoR: { value: 0.9 }, aoStr: { value: 0.75 }, tanH: { value: 0.364 }, aspect: { value: W / H }, tone: { value: 0 }, expo: { value: 1.0 },
-    tRayos: { value: null }, rayos: { value: 0 }, solV: { value: new THREE.Vector3(0, 0, 1) }, solCol: { value: new THREE.Color() }, scat: { value: 0 }, somTinte: { value: new THREE.Color("#ffffff") }, solTinte: { value: new THREE.Color("#ffffff") },
+    tRayos: { value: null }, rayos: { value: 0 }, solV: { value: new THREE.Vector3(0, 0, 1) }, solCol: { value: new THREE.Color() }, gSom: { value: new THREE.Vector3(1, 1, 1) }, gLuz: { value: new THREE.Vector3(1, 1, 1) }, gMas: { value: new THREE.Vector3(0, 0, 1) }, scat: { value: 0 }, somTinte: { value: new THREE.Color("#ffffff") }, solTinte: { value: new THREE.Color("#ffffff") },
   },
   vertexShader: qVert,
   fragmentShader: `
     uniform sampler2D tC, tND, tBloom; uniform float bloomStr; uniform vec2 px; uniform float inkR, far, sat, vign, flash, inkOn, dbg, aoOn, aoR, aoStr, tanH, aspect, tone, expo; uniform vec3 inkCol, lift, gain, flashCol;
-    uniform sampler2D tRayos; uniform float rayos, scat; uniform vec3 solV, solCol, somTinte, solTinte;
+    uniform sampler2D tRayos; uniform float rayos, scat; uniform vec3 solV, solCol, somTinte, solTinte, gSom, gLuz, gMas;
     varying vec2 vUv;
     vec3 vpos(vec2 uv, float a){ float d = a * far; vec2 n = uv * 2.0 - 1.0; return vec3(n.x * d * tanH * aspect, n.y * d * tanH, -d); }
     float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -908,6 +941,10 @@ export const post = new THREE.ShaderMaterial({
         c *= mix(vec3(1.0), somTinte, 0.2 * (1.0 - lc) * (1.0 - lc)); c *= mix(vec3(1.0), solTinte, 0.12 * lc);
         vec3 k = clamp(c, 0.0, 1.0); c = mix(c, k * k * (3.0 - 2.0 * k), 0.1); }
       c = c * gain + lift * (1.0 - c);
+      { float y = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0), p = pow(y, 0.4545), s = card ? 0.6 : 1.0;   // gradación del plano; los personajes la reciben más suave
+        c *= mix(vec3(1.0), gSom, s * (1.0 - smoothstep(0.0, 0.6, p))) * mix(vec3(1.0), gLuz, s * smoothstep(0.35, 1.0, p));
+        float p2 = p < 0.5 ? 0.5 * pow(2.0 * p, 1.0 + gMas.x * s) : 1.0 - 0.5 * pow(2.0 * (1.0 - p), 1.0 + gMas.x * s); c *= pow(p2 / max(p, 0.001), 2.2);
+        float y2 = dot(c, vec3(0.2126, 0.7152, 0.0722)), mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)); c = max(mix(vec3(y2), c, gMas.z * (1.0 + gMas.y * (1.0 - (mx - mn) / max(mx, 0.001)))), 0.0); }
       vec2 q = vUv - 0.5; q.x *= 0.5625;
       c *= 1.0 - vign * smoothstep(0.25, 0.75, length(q) * 1.25);
       c = mix(c, flashCol, flash);
@@ -1024,7 +1061,7 @@ function renderOnce(f, target) {
   updateLuces(f);
   relleno.target.position.set(...cam.look); relleno.position.copy(camera.position).y += 0.35 * camera.position.distanceTo(relleno.target.position);
   post.uniforms.bloomStr.value = LOOK === "suave" ? (st.bloom ?? LIGHT.bloom ?? 0) : (st.bloom ?? 0);
-  const sf = st.shadow || [cam.look[0], cam.look[1], cam.look[2], 30]; shadowFocus(...sf);
+  SOMBRA = st.sombra ?? 1; const sf = st.shadow || [cam.look[0], cam.look[1], cam.look[2], 30]; shadowFocus(...sf);
   sky.position.copy(camera.position);
   root.traverse((o) => { if (o.userData.billboard) o.quaternion.copy(camera.quaternion); });
   placeCards(st.actors || [], st.fx || []);
@@ -1033,7 +1070,7 @@ function renderOnce(f, target) {
   let focus = D.focus ?? 5;
   if (D.at) { camera.getWorldDirection(camFwd); focus = tmpV.set(...D.at).sub(camera.position).dot(camFwd); }
   dof.uniforms.focus.value = Math.max(0.3, focus); dof.uniforms.cInf.value = (D.cInf ?? 0) * SCALE;
-  post.uniforms.flash.value = st.flash ?? 0; post.uniforms.flashCol.value.set(st.flashCol || "#ffffff"); post.uniforms.vign.value = st.vign ?? 0.28;
+  aplicaColor(st.color ?? STORY.COLOR ?? "natural"); post.uniforms.flash.value = st.flash ?? 0; post.uniforms.flashCol.value.set(st.flashCol || "#ffffff"); post.uniforms.vign.value = st.vign ?? 0.28;
   // pases
   renderer.setClearColor(0x000000, 1);
   renderer.setRenderTarget(rtColor); renderer.clear(); renderer.render(scene, camera);

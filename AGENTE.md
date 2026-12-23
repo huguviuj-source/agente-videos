@@ -119,6 +119,8 @@ alcanza el tiempo, se atrasa la publicación.
    - **Objetos muy realistas y detallados** (pedido de martin 2026-12-22, obligatorio): todo objeto de un plano medio o cercano sale de `cortos/motor/web/objetos.js`
      (unos 50: mesa puesta, copa, pelota, micrófono, guitarra, auto, micro, cámara de TV, maleta...) o se arma con `materiales.js`; nada de cajas o cilindros lisos cerca de la cámara.
      En cada escena, al menos un plano cercano que luzca el objeto protagonista. Los personajes siguen dibujados planos. Guía: `cortos/MOTOR.md`, "Objetos realistas".
+   - **Técnicas de imagen** (pedido de martin 2026-12-23): en cada corto usa partículas en los golpes y ambientes, vidrio real en los planos cercanos de vasos y botellas, cantos redondeados, sombras suaves
+     y un `color` elegido por emoción. Guía: `cortos/MOTOR.md`, "Técnicas de imagen".
    - **Actualidad y vida** (pedido de martin 2026-12-22): estadios, conciertos, TV y público con `cortos/motor/web/actualidad.js`; caras con `E.cara`,
      Don Pancho hablando con `E.hablar`, cámaras con `E.toma`. Ver MOTOR.md, "Luz, caras, voz y cámara" y "Actualidad".
    - **Sonido propio** (pedido de martin 2026-12-22): efectos de `cortos/motor/sonidos.py` elegidos por lo que se ve, firma `pancho` cuando entra Don Pancho,

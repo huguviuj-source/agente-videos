@@ -10,6 +10,7 @@ Pases: color MSAA → normales+profundidad → tinta (bordes de silueta y pliegu
   `poncho` (+ `ponchoStripe`) y la herramienta `prop: ["shovel", k, conTierra]` (k 0 arriba .. 1 clavada).
 - `web/objetos.js` — unos 50 objetos muy realistas (mesa, taza, copa, micrófono, auto, micro...), también en la mano de los personajes (ver "Objetos realistas").
 - `web/materiales.js` — materiales con relieve y brillo real (madera, metal, vidrio, cuero, loza...) y herramientas para armar objetos nuevos.
+- `web/particulas.js` — sistema de partículas: chispas, humo, polvo, lluvia, nieve, hojas, papelitos... (ver "Técnicas de imagen").
 - `web/reflejos/*.exr` — fotos de 360° (CC0, Poly Haven) que se reflejan en los objetos (`LICENCIA.md` al lado).
 - `web/actualidad.js` — estadio, concierto, set de TV, pelota, copa, celular, disco de oro, confeti y público (ver "Actualidad").
 - `render.mjs <slug> <salida> <"0-99" | "5,40" | chunkI/N | pasoN> [--scale 0.5] [--procs 3]` — escribe `fNNNN.jpg`, `cues.json` y
@@ -237,6 +238,21 @@ Piezas: `rc` (caja redondeada), `tabla` (madera con veta a lo largo), `lat` (tor
 Materiales: `madera metal oxido pintura loza plastico goma cuero tela mimbre costra greda hormigon papel corcho rejilla vidrio liquido luz`. Sin marcas ni escudos reales.
 Ver cada objeto: `node render.mjs _pruebas/objetos /tmp/x 5,15,...` (una vitrina cada 10 cuadros); en la mano: `_pruebas/manos`; en movimiento: `_pruebas/muestra_objetos`.
 Si un objeto está pegado a una luz (`E.luz` a menos de 20 cm) y queda blanco, baja la intensidad de la luz o usa el truco `tope` de `farolParafina`.
+
+## Técnicas de imagen (pedido de martin 2026-12-23: "bevel, subdivision, procedural modeling, PBR, glass transmission, emissive lighting, soft shadows, particle system, depth of field, bloom y color grading")
+Muestra de todas juntas: `cortos/_pruebas/tecnicas/story.js` (también `_pruebas/vidrio` y `_pruebas/particulas`). Solo look suave.
+- **Vidrio real** (transmission, `materiales.js`): deforma lo que hay detrás. `O.vaso`, `botella`, `laboratorio`, `lupa` y `farolParafina` lo usan solos cuando se ven grandes (más del 6 %
+  del alto del cuadro). Si la cámara se acerca dentro del mismo plano, pasa `{ real: true }` para que no se note el cambio. Para objetos nuevos: `M.vidrioReal(color, {grosor, fondo})`
+  (`fondo > 0` = pieza maciza, invierte la imagen), `M.esmerilado()`, `M.vidrioColor()`, `M.liquidoReal("agua|jugo|vino|te")`. Un vidrio detrás de otro vidrio no se ve. Cuesta 1.2 veces el tiempo del cuadro.
+- **Bisel y subdivisión**: `M.suaviza(geometria, { bisel: 0.02, niveles: 2, clave })` redondea los cantos de cualquier forma cerrada (caja, cilindro, extrusión). Para cajas simples basta `M.rc`.
+  Ningún objeto cercano queda con aristas de cuchillo: el canto redondo es el que toma el brillo.
+- **Sombras suaves** (engine, automáticas con el sol): nítidas donde el objeto toca el suelo y difusas al alejarse. En lo que devuelve `frame()`: `sombra: 2` = nublado, `0.3` = sol duro.
+- **Partículas**: `PT.particulas(tipo, { en: [x, y, z], zona, n, f0, dur, dir, fuerza, viento, color, tam, semilla, bucle, suelo })` en `build()` y `.anim(f)` en cada cuadro. Tipos: `chispas`, `brasas`,
+  `humo`, `polvo`, `lluvia`, `nieve`, `petalos`, `hojas`, `gotas`, `destellos`, `pasto` (pelotazo o pisada), `papelitos`. Cada golpe, frenada, fuego, lluvia o festejo lleva las suyas. Sobre
+  `S.adoquines` usa `suelo: 0.07`. Cada sistema agrega unos 0.04 s por cuadro a media escala; esconde (`visible = false`) los que no están en el plano.
+- **Color de cine**: `color` en lo que devuelve `frame()`, o `export const COLOR` para todo el corto: `"cine"`, `"vivo"` (deporte, fiesta), `"calido"` (hogar, abrazo), `"frio"` (soledad, sur), `"recuerdo"`
+  (foto antigua), `"drama"` (tensión). `["cine", 0.6]` usa una parte. El color cuenta la historia: cambia cuando cambia la emoción, no en cada corte.
+- **Ya estaban**: modelado por fórmula (`suelos.js`, `objetos.js`), materiales PBR con reflejos de fotos reales, luces que brillan (`E.brillo`, `E.emisivo`, `E.luz`), desenfoque (`dof: { at, cInf }`) y resplandor (`bloom`).
 
 ## Movimiento de personajes (pedido de martin 2026-12-14, con referencias de animación)
 Referencias: los 12 principios de animación (anticipación, estirar y aplastar, acción complementaria, entradas y salidas
