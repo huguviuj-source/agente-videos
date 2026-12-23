@@ -16,7 +16,7 @@ const fin = WORDS[WORDS.length - 1];
 export const TOTAL = Math.round((fin.t + fin.d) * 30) + 16;
 export const s = (q) => Math.max(0, q / 30);
 // cuadro en que parte cada plano (21 planos: 0 a 20)
-export const C = [0, w("se") - 5, w("chef") - 4, w("Pedro", 1) - 5, w("fiesta") - 9, w("claro") - 4, w("Nochebuena") - 4, w("ni") - 3, w("miran", 1) - 5, w("Faltan") - 4, w("vamos") - 4,
+export const C = [0, w("se") - 5, w("chef") - 4, w("Pedro", 1) - 5, w("trata") - 4, w("claro") - 4, w("Nochebuena") - 4, w("ni") - 3, w("miran", 1) - 5, w("Faltan") - 4, w("vamos") - 4,
   w("Vuelta") - 3, w("todos") - 2, w("Pero", 1) - 3, w("Me") - 3, w("Qué", 1) - 2, w("volver") - 6, w("nadie") - 7, w("rato") - 7, w("tío", 3) - 8, w("pasó", 1) - 6, TOTAL];
 export const planoDe = (f) => { let i = 0; while (i < C.length - 2 && Math.round(f) >= C[i + 1]) i++; return i; };
 
@@ -32,7 +32,7 @@ export const NINO = { build: "kid", jacket: "#f2b52a", sleeves: true, cuello: "r
 export const NINA = { build: "kid", jacket: "#3fae6a", dress: "#3fae6a", sleeves: true, pattern: "puntos", patCol: "#f4f2ec", hat: "hair", hair: "#4a2a1a", hairStyle: "chasquilla", pelo: "largo", skin: "#eabd98", shoes: "#d8443c" };
 export const PANCHO = E.DON_PANCHO; // siempre { outfit: PANCHO, seed: 4, s: 0.85 }
 /** semilla y escala fijas de cada uno: así la cara no cambia entre planos */
-export const QUIEN = { pedro: [PEDRO, 21, 0.86], gordon: [GORDON, 33, 0.88], tio: [TIO, 17, 0.86], abuela: [ABUELA, 9, 0.76], mama: [MAMA, 14, 0.82], papa: [PAPA, 26, 0.86], nino: [NINO, 11, 0.8], nina: [NINA, 19, 0.74], pancho: [PANCHO, 4, 0.85] };
+export const QUIEN = { pedro: [PEDRO, 21, 0.86], gordon: [GORDON, 33, 0.88], tio: [TIO, 17, 0.86], abuela: [ABUELA, 9, 0.76], mama: [MAMA, 14, 0.82], papa: [PAPA, 26, 0.86], nino: [NINO, 11, 0.8], nina: [NINA, 19, 0.74], nino2: [{ ...NINO, jacket: "#e8604a", franja: "#f4f2ec", hair: "#241a14", hairStyle: "corto" }, 52, 0.78], nina2: [{ ...NINA, jacket: "#f08ab0", dress: "#f08ab0", hair: "#7a4a24" }, 57, 0.74], nino3: [{ ...NINO, jacket: "#5ab0d8", franja: null, hairStyle: "rulos" }, 63, 0.8], pancho: [PANCHO, 4, 0.85] };
 /** carta de un personaje: g = gestos (E.vivo / E.gesto / E.mezclaGestos), opts = cara y brazos, o = extras de la carta (y, mirror, side, outfit...) */
 export const carta = (quien, x, z, g = {}, opts = {}, o = {}) => { const [outfit, seed, esc] = QUIEN[quien]; return { x, y: 0, z, s: esc, outfit, seed, bob: g.bob ?? 0, sq: g.sq ?? 0, roll: g.roll ?? 0, sx: g.sx ?? 1, ...o, opts: { mode: "stand", blink: g.blink, tilt: g.tilt ?? 0, headTilt: g.headTilt ?? 0, look: g.look ?? 0, nod: g.nod ?? 0, ...opts } }; };
 

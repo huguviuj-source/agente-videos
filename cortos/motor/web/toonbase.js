@@ -1021,6 +1021,7 @@ export const bodyFront = (p     , o        , opts           ) => {
       case "encoge": return { E: [X(1.1, 4), S1 + 0.38 * HH], H: [X(1.45, 28), S1 + 0.2 * HH], palma: true };
       case "cruzados": return { E: [X(1.12, 5), S1 + 0.42 * HH], H: [tcx - s * 0.5 * T.a, S1 + 0.34 * HH], front: true };
       case "menton": return { E: [X(0.95, 4), S1 + 0.46 * HH], H: [300 + s * 0.28 * H.a, chin - 0.04 * HH], over: true };
+      case "manubrio": return { E: [X(1.16, 12), S1 + 0.42 * HH], H: [X(0.95, 14), S1 + 0.5 * HH], front: true, puno: true }; // de frente, tomando el manubrio
       case "guata": return { E: [X(1.42, 12), S1 + 0.4 * HH], H: [tcx + s * 0.26 * T.a, torsoBot - 0.3 * HH], front: true }; // manos en la guata (dolor de estómago, o satisfecho)
       case "boca": return { E: [X(0.9, 2), S1 + 0.42 * HH], H: [300 + s * 0.1 * H.a, hc + 0.48 * H.b], over: true };
       case "vuela": return { E: [X(0.85, 2), S1 - 0.5 * HH], H: [X(0.42, 0), S1 - 1.28 * HH] }; // arquero estirado: los dos brazos juntos arriba (con la carta inclinada)
@@ -1049,10 +1050,10 @@ export const bodyFront = (p     , o        , opts           ) => {
       p.dot(a.pts[2][0], a.pts[2][1], 4.6 * u); }
     else if (RK) { p.stroke(c, 3.2 * u, INK); p.dot(a.pts[2][0], a.pts[2][1], 4.2 * u); }
     else { p.stroke(c, 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); }
-    if (o.cinta && a === arms[1]) { const [x, y] = c[5], q = o.cinta; // cinta de regalo pegada en la manga
-      for (const [dx, dy] of [[-7, 15], [6, 17]]) p.band(curve([x, y], [x + dx * 0.9 * u, y + dy * 0.45 * u], [x + dx * u, y + dy * u], 6), q, 3.4 * u, 1.3 * u);
-      for (const sd of [-1, 1]) p.poly([[x, y], [x + sd * 11 * u, y - 7.5 * u], [x + sd * 13 * u, y + 1 * u], [x + sd * 9 * u, y + 5 * u]], q, 1.5 * u);
-      p.ell(x, y, 3.6 * u, 3.6 * u, shade(q, 1.25), 1.3 * u); }
+    if (o.cinta && a === arms[1]) { const [x, y] = c[5], q = o.cinta, v = 1.55 * u; // cinta de regalo pegada en la manga
+      for (const [dx, dy] of [[-7, 15], [6, 17]]) p.band(curve([x, y], [x + dx * 0.9 * v, y + dy * 0.45 * v], [x + dx * v, y + dy * v], 6), q, 3.4 * v, 1.3 * v);
+      for (const sd of [-1, 1]) p.poly([[x, y], [x + sd * 11 * v, y - 7.5 * v], [x + sd * 13 * v, y + 1 * v], [x + sd * 9 * v, y + 5 * v]], q, 1.5 * v);
+      p.ell(x, y, 3.6 * v, 3.6 * v, shade(q, 1.25), 1.3 * v); }
     if (o.guantes) { const [hx, hy] = a.pts[2], dx = hx - a.pts[1][0], dy = hy - a.pts[1][1], l = Math.hypot(dx, dy) || 1; guante(p, hx, hy, dx / l, dy / l, u, o.guantes); return; }
     if (a.puno) p.dot(a.pts[2][0], a.pts[2][1], 6.4 * u);
     if (a.dedo || a.palma) { const [hx, hy] = a.pts[2], dx = hx - a.pts[1][0], dy = hy - a.pts[1][1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
@@ -1085,10 +1086,12 @@ export const bodyFront = (p     , o        , opts           ) => {
     const D       = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 0.006, seed: seed + 9 };
     const dp = blobPts(300, sole - 0.35 * HH - D.b, D);
     p.gradFill(dp, o.dress , mul(o.dress , SH_CLOTH), light);
+    if (RK && o.pattern) p.clip(dp, () => drawPattern(p, o.pattern, o.patCol ?? shade(o.dress, 0.72), 300, sole - 0.35 * HH - D.b, D.a, D.b, u, seed)); // el mismo dibujo que de perfil o sentada
     p.inkRing(dp, ow, thick);
     const Sw       = { a: 0.37 * W, b: 0.3 * HH, nTop: 2.2, nBot: 2.4, egg: 0.1, asym: 0, rot: 0, noise: 0.006, seed: seed + 8 };
     const sp = blobPts(300, chin + 0.12 * HH, Sw);
     p.gradFill(sp, o.jacket, mul(o.jacket, SH_CLOTH), light);
+    if (RK && o.pattern) p.clip(sp, () => drawPattern(p, o.pattern, o.patCol ?? shade(o.jacket, 0.72), 300, chin + 0.12 * HH, Sw.a, Sw.b, u, seed));
     p.inkRing(sp, ow * 0.9, thick);
   } else {
     p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
