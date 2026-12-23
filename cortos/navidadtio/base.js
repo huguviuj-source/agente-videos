@@ -17,7 +17,7 @@ export const TOTAL = Math.round((fin.t + fin.d) * 30) + 16;
 export const s = (q) => Math.max(0, q / 30);
 // cuadro en que parte cada plano (21 planos: 0 a 20)
 export const C = [0, w("se") - 5, w("chef") - 4, w("Pedro", 1) - 5, w("fiesta") - 9, w("claro") - 4, w("Nochebuena") - 4, w("ni") - 3, w("miran", 1) - 5, w("Faltan") - 4, w("vamos") - 4,
-  w("Vuelta") - 3, w("todos") - 2, w("Pero", 1) - 3, w("Me") - 3, w("Qué") - 2, w("volver") - 6, w("nadie") - 7, w("rato") - 7, w("tío", 3) - 8, w("pasó", 1) - 6, TOTAL];
+  w("Vuelta") - 3, w("todos") - 2, w("Pero", 1) - 3, w("Me") - 3, w("Qué", 1) - 2, w("volver") - 6, w("nadie") - 7, w("rato") - 7, w("tío", 3) - 8, w("pasó", 1) - 6, TOTAL];
 export const planoDe = (f) => { let i = 0; while (i < C.length - 2 && Math.round(f) >= C[i + 1]) i++; return i; };
 
 // ---------------------------------------------------------------- elenco (cada uno se define una vez)
@@ -36,9 +36,13 @@ export const QUIEN = { pedro: [PEDRO, 21, 0.86], gordon: [GORDON, 33, 0.88], tio
 /** carta de un personaje: g = gestos (E.vivo / E.gesto / E.mezclaGestos), opts = cara y brazos, o = extras de la carta (y, mirror, side, outfit...) */
 export const carta = (quien, x, z, g = {}, opts = {}, o = {}) => { const [outfit, seed, esc] = QUIEN[quien]; return { x, y: 0, z, s: esc, outfit, seed, bob: g.bob ?? 0, sq: g.sq ?? 0, roll: g.roll ?? 0, sx: g.sx ?? 1, ...o, opts: { mode: "stand", blink: g.blink, tilt: g.tilt ?? 0, headTilt: g.headTilt ?? 0, look: g.look ?? 0, nod: g.nod ?? 0, ...opts } }; };
 
+/** cara con cambios suaves: caras = [[cuadro, "expr"], ...] -> { opts para la carta, sq } */
+export const cr = (f, seed, caras) => { const c = E.cara(f, caras); return { expr: c.expr, blink: c.blink ?? E.blinkAt(f, seed), ceja: c.ceja }; };
+export const vivo = (f, quien, k = 0.5) => E.vivo(f, QUIEN[quien][1], k);
+
 // ---------------------------------------------------------------- luces
 /** noche buena adentro: ampolletas cálidas, noche azul afuera */
-export const LUZ_LIVING = { ...E.LIGHTS.noche, sun: "#ffdcae", sunI: 1.25, sunAz: 150, sunEl: 60, hemiSky: "#ffe2c0", hemiGround: "#6a4630", hemiI: 1.0, card: "#fff0dc", sat: 1.12, lift: [0.02, 0.01, 0.0], gain: [1.05, 0.99, 0.93], glow: 1, bloom: 0.55, bloomThr: 0.85, fog: [200, 2500] };
+export const LUZ_LIVING = { ...E.LIGHTS.noche, sun: "#ffdcae", sunI: 0.95, sunAz: 150, sunEl: 60, hemiSky: "#ffe2c0", hemiGround: "#6a4630", hemiI: 0.8, card: "#fff0dc", sat: 1.12, lift: [0.02, 0.01, 0.0], gain: [1.05, 0.99, 0.93], glow: 1, bloom: 0.4, bloomThr: 0.95, fog: [200, 2500] };
 
 // ---------------------------------------------------------------- ayudas
 export const malla = (g, m, p = E.root, sombra = true) => { const o = new THREE.Mesh(g, m); o.castShadow = sombra; o.receiveShadow = true; p.add(o); return o; };
@@ -52,10 +56,10 @@ export function escena(fn) { const antes = new Set(E.root.children); fn(); const
 // ---------------------------------------------------------------- objetos de Navidad (todos: { x, y, z, yaw, s, padre })
 /** pavo asado en su fuente, con papas doradas, limón y hierbas (unos 55 cm de largo; el largo va por x) */
 export function pavo(o = {}) {
-  const G = new THREE.Group(), r = E.rng(5), piel = E.ctex("pielPavo", 512, 512, (g, a, b) => { g.fillStyle = "#b5642a"; g.fillRect(0, 0, a, b); const q = E.rng(3);
+  const G = new THREE.Group(), r = E.rng(5), piel = E.ctex("pielPavo", 512, 512, (g, a, b) => { g.fillStyle = "#8e4416"; g.fillRect(0, 0, a, b); const q = E.rng(3);
     for (let i = 0; i < 900; i++) { g.fillStyle = ["rgba(110,48,14,0.10)", "rgba(230,150,70,0.12)", "rgba(80,30,8,0.10)"][i % 3]; g.beginPath(); g.ellipse(q() * a, q() * b, 6 + 34 * q(), 5 + 22 * q(), q() * 3, 0, 7); g.fill(); }
     for (let i = 0; i < 2600; i++) { g.fillStyle = i % 2 ? "rgba(70,26,8,0.28)" : "rgba(255,200,130,0.2)"; g.beginPath(); g.arc(q() * a, q() * b, 1 + 1.6 * q(), 0, 7); g.fill(); } });
-  const mp = new THREE.MeshPhysicalMaterial({ map: piel, bumpMap: piel, bumpScale: 1.2, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.25 }); E.reflejo?.(mp, 0.6);
+  const mp = new THREE.MeshPhysicalMaterial({ map: piel, bumpMap: piel, bumpScale: 1.2, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.35 });
   const hueso = new THREE.MeshStandardMaterial({ color: "#f1e4c8", roughness: 0.55 });
   const deforma = (g, fn) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, ...fn(p.getX(i), p.getY(i), p.getZ(i))); g.computeVertexNormals(); return g; };
   malla(M.lat(M.curva([[0, 0], [0.2, 0], [0.29, 0.018], [0.33, 0.032], [0.335, 0.036], [0.29, 0.026], [0.2, 0.01], [0, 0.01]], 40), 72), M.loza ? M.loza("#f6f3ea") : hueso, G).scale.set(1.12, 1, 0.8);
@@ -64,7 +68,7 @@ export function pavo(o = {}) {
     malla(deforma(new THREE.SphereGeometry(1, 40, 28), (x, y, z) => { const k = 0.075 * (1 - 0.58 * E.clamp((x + 0.3) / 1.3, 0, 1)); return [x * 0.135, y * k, z * k * 0.95]; }), mp, m); malla(new THREE.CylinderGeometry(0.013, 0.016, 0.075, 16).rotateZ(Math.PI / 2).translate(0.155, 0, 0), hueso, m);
     for (const q of [-1, 1]) malla(new THREE.SphereGeometry(0.0165, 16, 12).translate(0.193, q * 0.009, 0), hueso, m);
     const al = malla(deforma(new THREE.SphereGeometry(1, 32, 22), (x, y, z) => [x * 0.1, y * 0.036, z * 0.036]), mp, G); al.position.set(-0.09, 0.135, sd * 0.165); al.rotation.set(0, sd * 0.35, -0.5); }
-  const papa = new THREE.MeshPhysicalMaterial({ color: "#e0a040", bumpMap: piel, bumpScale: 0.8, roughness: 0.5, clearcoat: 0.4 }), hoja = new THREE.MeshStandardMaterial({ color: "#3f7a34", roughness: 0.7, side: THREE.DoubleSide }), limon = new THREE.MeshPhysicalMaterial({ color: "#f3cf3a", roughness: 0.35, clearcoat: 0.5 });
+  const papa = new THREE.MeshPhysicalMaterial({ color: "#b87322", bumpMap: piel, bumpScale: 0.8, roughness: 0.5, clearcoat: 0.4 }), hoja = new THREE.MeshStandardMaterial({ color: "#3f7a34", roughness: 0.7, side: THREE.DoubleSide }), limon = new THREE.MeshPhysicalMaterial({ color: "#f3cf3a", roughness: 0.35, clearcoat: 0.5 });
   for (let i = 0; i < 17; i++) { const t = (i / 17) * 6.283, x = Math.cos(t) * 0.3, z = Math.sin(t) * 0.205; if (i % 6 === 4) malla(new THREE.SphereGeometry(0.03, 20, 14, 0, 7, 0, Math.PI / 2).rotateX(-1).translate(x, 0.045, z), limon, G); else malla(new THREE.SphereGeometry(0.026 + 0.008 * r(), 18, 14).scale(1.15, 0.85, 1).rotateY(r() * 3).translate(x, 0.05, z), papa, G);
     for (let k = 0; k < 4; k++) malla(new THREE.SphereGeometry(0.02, 8, 5).scale(1, 0.12, 0.42).rotateZ(0.5 * r()).rotateY(r() * 6).translate(x + 0.03 * (r() - 0.5), 0.06 + 0.02 * r(), z + 0.03 * (r() - 0.5)), hoja, G, false); }
   G.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0); G.rotation.y = o.yaw ?? 0; G.scale.setScalar(o.s ?? 1); (o.padre ?? E.root).add(G); return G; }
@@ -108,7 +112,7 @@ export function living() { if (armado) return armado; const R = {}; armado = R;
     const muro = (x0, x1, y0, y1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, 0.16).translate((x0 + x1) / 2, (y0 + y1) / 2, -3.28), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), p.getY(i)); malla(g, mu); };
     muro(-4.7, -3.64, 0, 3.1); muro(-3.64, -2.56, 2.18, 3.1); muro(-2.56, 0.72, 0, 3.1); muro(0.72, 1.98, 0, 1.0); muro(0.72, 1.98, 2.3, 3.1); muro(1.98, 4.7, 0, 3.1);
     for (const sd of [-1, 1]) { const g = new THREE.BoxGeometry(0.16, 3.1, 4.4).translate(sd * 4.68, 1.55, -1.1), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getZ(i), p.getY(i)); malla(g, mu); malla(M.rc(0.03, 0.16, 4.4, 0.008).translate(sd * 4.585, 0.08, -1.1), za); }
-    for (const [a, b] of [[-4.6, -3.7], [-2.5, 4.6]]) { malla(M.rc(b - a, 0.16, 0.03, 0.008).translate((a + b) / 2, 0.08, -3.185), za); malla(M.rc(b - a, 0.05, 0.03, 0.01).translate((a + b) / 2, 0.98, -3.185), za); } malla(M.rc(9.3, 0.12, 0.1, 0.03).translate(0, 3.04, -3.15), za); malla(caja(0, 3.14, -0.4, 9.5, 0.08, 6), new THREE.MeshStandardMaterial({ color: "#f6efe2", roughness: 0.95 }), E.root, false);
+    for (const [a, b] of [[-4.6, -3.7], [-2.5, 4.6]]) { malla(M.rc(b - a, 0.16, 0.03, 0.008).translate((a + b) / 2, 0.08, -3.185), za); malla(M.rc(b - a, 0.05, 0.03, 0.01).translate((a + b) / 2, 0.98, -3.185), za); } malla(M.rc(9.3, 0.12, 0.1, 0.03).translate(0, 3.04, -3.15), za); malla(caja(0, 3.14, 1.2, 9.5, 0.08, 9.4), new THREE.MeshStandardMaterial({ color: "#f6efe2", roughness: 0.95 }), E.root, false);
     // afuera: noche de barrio detrás de la ventana y la puerta
     const nt = E.ctex("nocheBarrio", 1024, 512, (g, a, b) => { const q = g.createLinearGradient(0, 0, 0, b); q.addColorStop(0, "#0c1638"); q.addColorStop(0.65, "#2c4a86"); q.addColorStop(1, "#5a6a94"); g.fillStyle = q; g.fillRect(0, 0, a, b); const r = E.rng(6); for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,240,${0.3 + 0.7 * r()})`; g.beginPath(); g.arc(r() * a, r() * b * 0.55, 0.8 + 1.4 * r(), 0, 7); g.fill(); }
       for (let i = 0; i < 9; i++) { const x = i * 118 - 20, h = 110 + 50 * r(); g.fillStyle = ["#39466e", "#2f3a60", "#44507a"][i % 3]; g.fillRect(x, b - h, 104, h); g.beginPath(); g.moveTo(x - 10, b - h); g.lineTo(x + 52, b - h - 46); g.lineTo(x + 114, b - h); g.fillStyle = "#1c2444"; g.fill(); g.fillStyle = "#ffd58a"; g.fillRect(x + 18, b - h + 30, 24, 28); g.fillRect(x + 62, b - h + 30, 24, 28); for (let k = 0; k < 9; k++) { g.fillStyle = ["#ff6a5a", "#ffd86a", "#7ae08a", "#7ac0ff"][k % 4]; g.beginPath(); g.arc(x + 4 + k * 12, b - h + 6 + 4 * Math.sin(k), 3.4, 0, 7); g.fill(); } } });
@@ -124,15 +128,15 @@ export function living() { if (armado) return armado; const R = {}; armado = R;
     // mesa servida
     const [mx, , mz] = L.mesa; O.mesa({ x: mx, z: mz, w: 2.5, d: 1.05, patas: "torneada" }); O.mantel({ x: mx, z: mz, w: 2.52, d: 1.07, cuadros: "#b8322c", caida: 0.24 }); const Y = L.mesaY; R.pavo = pavo({ x: mx, y: Y, z: mz + 0.02, yaw: 0.25, s: 1.12 });
     for (const [x, z] of [[-0.85, -0.36], [0, -0.38], [0.85, -0.36], [-0.8, 0.38], [0.75, 0.38]]) { O.plato({ x: mx + x, y: Y, z: mz + z }); O.cubierto("tenedor", { x: mx + x - 0.17, y: Y + 0.004, z: mz + z }); O.cubierto("cuchillo", { x: mx + x + 0.17, y: Y + 0.004, z: mz + z }); }
-    O.vaso({ tipo: "copa", con: "jugo", x: mx - 0.5, y: Y, z: mz - 0.28 }); O.vaso({ tipo: "copa", con: "jugo", x: mx + 0.42, y: Y, z: mz - 0.3 }); O.vaso({ con: "jugo", x: mx + 0.5, y: Y, z: mz + 0.3 }); O.vaso({ con: "jugo", x: mx - 0.52, y: Y, z: mz + 0.34 }); O.vaso({ tipo: "jarra", con: "leche", x: mx - 0.72, y: Y, z: mz + 0.02 }); O.panPascua({ x: mx + 0.78, y: Y, z: mz + 0.02 }); O.vela({ x: mx + 0.48, y: Y, z: mz - 0.04 }); O.vela({ x: mx - 0.48, y: Y, z: mz - 0.06 });
-    for (const [x, z, yw] of [[-0.85, 0.95, Math.PI], [0.75, 0.95, Math.PI]]) O.silla({ x: mx + x, z: mz + z - 0.1, yaw: yw }); R.sillasAtras = [-0.85, 0, 0.85].map((x) => O.silla({ x: mx + x, z: mz - 0.95 }));
+    O.vaso({ tipo: "copa", con: "jugo", x: mx - 0.5, y: Y, z: mz - 0.28 }); O.vaso({ tipo: "copa", con: "jugo", x: mx + 0.42, y: Y, z: mz - 0.3 }); O.vaso({ con: "jugo", x: mx + 0.5, y: Y, z: mz + 0.3 }); O.vaso({ con: "jugo", x: mx - 0.52, y: Y, z: mz + 0.34 }); O.vaso({ tipo: "jarra", con: "leche", x: mx - 0.72, y: Y, z: mz + 0.02 }); O.panPascua({ x: mx + 0.78, y: Y, z: mz + 0.02 }); O.vela({ x: mx - 1.08, y: Y, z: mz - 0.1, luz: false }); O.vela({ x: mx + 1.08, y: Y, z: mz - 0.1, luz: false });
+    R.sillasAtras = [-0.85, 0, 0.85].map((x) => O.silla({ x: mx + x, z: mz - 0.95 }));
     // reloj de pared (R.reloj.hora(23, 50, seg)), árbol, regalos (escondidos al principio), sillón, ventilador, cuadros
     R.reloj = O.reloj({ x: L.reloj[0], y: L.reloj[1], z: L.reloj[2], r: 0.3 }); R.reloj.hora(23, 40, 0); R.arbol = arbolNavidad({ x: L.arbol[0], z: L.arbol[2], alto: 2.5 });
     R.regalos = new THREE.Group(); E.root.add(R.regalos); [[1.75, -1.75, 0.46, "#d8343c", "#ffd24a", "rayas"], [2.2, -1.1, 0.4, "#2f6fd0", "#f4f2ec", "estrellas"], [2.85, -0.85, 0.5, "#2f9a56", "#d8262e", "puntos"], [3.5, -1.15, 0.42, "#f0b428", "#d8343c", "rayas"], [2.5, -0.55, 0.28, "#c03a8a", "#ffd24a", "puntos"], [1.8, -0.75, 0.3, "#f4efe2", "#2f9a56", "estrellas"], [3.9, -1.8, 0.55, "#7a4ac0", "#ffd24a", "estrellas"], [3.35, -0.5, 0.26, "#e8703a", "#f4f2ec", "puntos"]].forEach(([x, z, t, papel2, cinta, dibujo], i) => regalo({ x, z, t, papel: papel2, cinta, dibujo, yaw: i * 0.9, alto: 0.6 + 0.12 * (i % 4), padre: R.regalos })); R.regalos.visible = false;
     O.sillon({ x: 3.75, z: 1.0, yaw: -Math.PI / 2 - 0.25, plazas: 1, material: "tela", color: "#2f6a6a" }); R.vent = ventilador({ x: -4.0, z: -1.6, yaw: 0.9 }); O.cuadro({ x: -1.75, y: 1.95, z: -3.17, w: 0.6, h: 0.45 }); O.cuadro({ x: 3.95, y: 2.0, z: -3.17, w: 0.42, h: 0.55, marco: "madera" }); O.planta({ x: -4.15, z: -2.75, s: 1.1 });
     // guirnalda de luces en la pared
     R.luces = []; const cg = ["#ff5a4a", "#ffd04a", "#5ae07a", "#5ab0ff"].map((c) => E.brillo(c, 4, true)), pts = []; for (let i = 0; i <= 40; i++) { const x = -2.4 + i * 0.17; pts.push([x, 2.88 - 0.14 * Math.abs(Math.sin(i * 0.3927)), -3.13]); } malla(M.tubo(pts, 0.004, 160, 6), M.plastico("#1f4a2a"), E.root, false); pts.forEach((p, i) => { const b = malla(new THREE.SphereGeometry(0.021, 10, 8), cg[i % 4], E.root, false); b.position.set(p[0], p[1] - 0.03, p[2] + 0.01); R.luces.push(b); });
-    E.luz(L.mesa[0], 2.6, 0.7, "#ffdca8", 14, 8, { siempre: true }); E.luz(L.arbol[0] - 0.5, 1.5, -0.9, "#ffc07a", 8, 5, { siempre: true });
+    E.luz(L.mesa[0], 2.6, 0.7, "#ffdca8", 4.5, 8, { siempre: true }); E.luz(L.arbol[0] - 0.5, 1.5, -0.9, "#ffc07a", 4, 5, { siempre: true });
   });
   /** en cada cuadro de un plano del living: hora del reloj, puerta (0..1), regalos (true/false) */
   R.anim = (f, o = {}) => { R.arbol.titila(f); R.vent.gira(f); R.luces.forEach((b, i) => b.scale.setScalar(1 + 0.6 * Math.max(0, Math.sin(f / 9 + i * 1.57)))); R.abre(o.puerta ?? 0); R.regalos.visible = !!o.regalos; const [h, m, sg] = o.hora ?? [23, 45, f / 30]; R.reloj.hora(h, m, sg); };
