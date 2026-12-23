@@ -83,7 +83,7 @@ def bloques_de(wj, guion):
         texts = [t.replace("...", "…") for t in toks]
     else:
         texts = [w["w"] for w in words]
-    texts = [t.strip("¡¿\"'") for t in texts]
+    texts = [t.strip("\"'") for t in texts]
 
     # bloques
     blocks, cur = [], []
