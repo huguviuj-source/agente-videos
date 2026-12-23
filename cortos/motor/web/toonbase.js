@@ -518,6 +518,19 @@ const rickHair = (p, o, hp, H, cx, hc, light, seed, facing, side) => {
     p.ell(cx, crown + 0.17 * HH, 0.8 * H.a, 0.19 * HH, col, 0);
     for (const [x, y, q] of ri) p.ell(x, y, q, q, INK, 0); p.ell(cx, crown + 0.17 * HH, 0.76 * H.a, 0.16 * HH, col, 0); for (const [x, y, q] of ri) p.ell(x, y, q - 3.4 * u, q - 3.4 * u, col, 0);
     for (const [x, y, q] of ri) { p.arc(x, y, q * 0.55, q * 0.5, 190, 330, 1.8 * u, shade(col, 1.45)); p.arc(x, y, q * 0.62, q * 0.6, 20, 130, 1.6 * u, shade(col, 0.6)); } return; }
+  if (st === "puntas" || st === "atras") { // "puntas": mechones cortos parados hacia arriba; "atras": peinado hacia atrás con volumen y canas (o.canas) en las sienes
+    const fx = cx + 5 * u * (side ? 0 : facing), pu = st === "puntas", N3 = pu ? 9 : 7, top = [[fx - 0.99 * H.a, hc - 0.16 * H.b], [fx - 1.03 * H.a, hc - 0.5 * H.b]];
+    for (let i = 0; i <= N3; i++) { const t = (2 * i) / N3 - 1, x = fx + t * 0.93 * H.a, base = hc - (1.0 - 0.36 * t * t) * H.b, alto = pu ? (0.3 + 0.12 * rnd(seed, 80 + i)) * (1 - 0.45 * t * t) : 0.17 * (1 - 0.5 * t * t) + 0.03 * (i % 2), lad = pu ? s * 0.07 + t * 0.08 : s * 0.1;
+      if (pu) { top.push([x - 0.09 * H.a, base - 0.05 * H.b], [x + lad * H.a, base - alto * H.b], [x + 0.08 * H.a, base - 0.1 * H.b]); } else top.push([x, base - alto * H.b]); }
+    top.push([fx + 1.03 * H.a, hc - 0.5 * H.b], [fx + 0.99 * H.a, hc - 0.16 * H.b], [fx + 0.86 * H.a, hc - 0.4 * H.b]);
+    const fr = pu ? 0.5 : 0.62; for (let i = 0; i <= 8; i++) { const t = 1 - (2 * i) / 8; top.push([fx + t * 0.76 * H.a, hc - (fr + 0.1 * (1 - t * t) + (i % 2 ? 0.045 : 0)) * H.b]); }
+    top.push([fx - 0.86 * H.a, hc - 0.4 * H.b]);
+    p.shadedFill(top, col, mul(col, SH_FELT), light, H.a, 0.3);
+    p.clip(top, () => {
+      if (o.canas) for (const sd of [-1, 1]) for (let i = 0; i < 9; i++) { const y = hc - (0.18 + 0.07 * i) * H.b, x = fx + sd * (0.98 - 0.012 * i) * H.a; p.stroke([[x, y], [x - sd * (0.2 - 0.012 * i) * H.a, y - 0.12 * H.b]], 2.6 * u, i % 3 ? o.canas : shade(o.canas, 0.8)); }
+      for (let i = 0; i < 13; i++) { const t = (2 * i) / 12 - 1, x = fx + t * 0.8 * H.a, y = hc - (0.68 + 0.08 * rnd(seed, 90 + i)) * H.b, c = shade(col, i % 2 ? 0.62 : 1.5);
+        p.stroke(curve([x, y], [x + (pu ? 0.02 : 0.05) * s * H.a, y - 0.2 * H.b], [x + (pu ? 0.05 : 0.16) * s * H.a, y - (pu ? 0.42 : 0.36) * H.b], 6), 1.5 * u, c); } });
+    p.poly(top, null, ow); return; }
   p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.35);
   p.clip(arc, () => {
     for (let i = 0; i < 8; i++) {
@@ -1008,6 +1021,7 @@ export const bodyFront = (p     , o        , opts           ) => {
       case "encoge": return { E: [X(1.1, 4), S1 + 0.38 * HH], H: [X(1.45, 28), S1 + 0.2 * HH], palma: true };
       case "cruzados": return { E: [X(1.12, 5), S1 + 0.42 * HH], H: [tcx - s * 0.5 * T.a, S1 + 0.34 * HH], front: true };
       case "menton": return { E: [X(0.95, 4), S1 + 0.46 * HH], H: [300 + s * 0.28 * H.a, chin - 0.04 * HH], over: true };
+      case "guata": return { E: [X(1.42, 12), S1 + 0.4 * HH], H: [tcx + s * 0.26 * T.a, torsoBot - 0.3 * HH], front: true }; // manos en la guata (dolor de estómago, o satisfecho)
       case "boca": return { E: [X(0.9, 2), S1 + 0.42 * HH], H: [300 + s * 0.1 * H.a, hc + 0.48 * H.b], over: true };
       case "vuela": return { E: [X(0.85, 2), S1 - 0.5 * HH], H: [X(0.42, 0), S1 - 1.28 * HH] }; // arquero estirado: los dos brazos juntos arriba (con la carta inclinada)
       case "copa": return { E: [X(1.5, 20), S1 - 0.5 * HH], H: [X(0.5, 0), S1 - 1.32 * HH] }; // levanta una copa: codos abiertos por fuera del pelo y manos juntas arriba
@@ -1035,6 +1049,10 @@ export const bodyFront = (p     , o        , opts           ) => {
       p.dot(a.pts[2][0], a.pts[2][1], 4.6 * u); }
     else if (RK) { p.stroke(c, 3.2 * u, INK); p.dot(a.pts[2][0], a.pts[2][1], 4.2 * u); }
     else { p.stroke(c, 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); }
+    if (o.cinta && a === arms[1]) { const [x, y] = c[5], q = o.cinta; // cinta de regalo pegada en la manga
+      for (const [dx, dy] of [[-7, 15], [6, 17]]) p.band(curve([x, y], [x + dx * 0.9 * u, y + dy * 0.45 * u], [x + dx * u, y + dy * u], 6), q, 3.4 * u, 1.3 * u);
+      for (const sd of [-1, 1]) p.poly([[x, y], [x + sd * 11 * u, y - 7.5 * u], [x + sd * 13 * u, y + 1 * u], [x + sd * 9 * u, y + 5 * u]], q, 1.5 * u);
+      p.ell(x, y, 3.6 * u, 3.6 * u, shade(q, 1.25), 1.3 * u); }
     if (o.guantes) { const [hx, hy] = a.pts[2], dx = hx - a.pts[1][0], dy = hy - a.pts[1][1], l = Math.hypot(dx, dy) || 1; guante(p, hx, hy, dx / l, dy / l, u, o.guantes); return; }
     if (a.puno) p.dot(a.pts[2][0], a.pts[2][1], 6.4 * u);
     if (a.dedo || a.palma) { const [hx, hy] = a.pts[2], dx = hx - a.pts[1][0], dy = hy - a.pts[1][1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
@@ -1104,6 +1122,8 @@ export const bodyFront = (p     , o        , opts           ) => {
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
     if (RK) pechoDetalle(p, o, tcx, T, chin, torsoBot, HH, u, seed);
+    if (RK && o.panuelo) for (const s of [-1, 1]) { const y0 = chin - 0.02 * HH, c = curve([tcx + s * 0.16 * T.a, y0], [tcx + s * 0.24 * T.a, y0 + 0.4 * HH], [tcx + s * 0.13 * T.a, torsoBot - (s > 0 ? 0.02 : 0.1) * HH], 10); // pañuelo largo suelto sobre las solapas
+      p.band(c, o.panuelo, 9 * u, 1.4 * u); p.stroke(c.map(([x, y]) => [x + 1.6 * u, y]), 1.3 * u, shade(o.panuelo, 0.7)); }
     if (manto) for (const sd of [-1, 1]) { const y0 = chin - 0.04 * HH, y1 = chin + 0.62 * HH; // las dos puntas que caen por delante de los hombros
       manto([[tcx + sd * 0.1 * T.a, y0], ...curve([tcx + sd * 0.42 * T.a, y0 + 0.05 * HH], [tcx + sd * 0.5 * T.a, y0 + 0.3 * HH], [tcx + sd * 0.66 * T.a, y1], 8), ...curve([tcx + sd * 1.12 * T.a, y1 - 0.04 * HH], [tcx + sd * 1.12 * T.a, y0 + 0.22 * HH], [tcx + sd * 0.7 * T.a, y0 - 0.02 * HH], 8)], tcx - 1.95 * T.a, tcx + 1.95 * T.a, y0, torsoBot + 0.34 * HH); }
     if (o.toga) { // toga romana: paño que cruza del hombro izquierdo a la cadera derecha, con pliegues y ribete
@@ -1285,6 +1305,10 @@ export const bodyFront = (p     , o        , opts           ) => {
     p.poly(bp, o.beard, 2.4 * u);
     p.clip(bp, () => { for (let i = 0; i < 46; i++) { const x = 300 + (2 * rnd(seed, 300 + i) - 1) * H.a, y = hc + (0.22 + 0.85 * rnd(seed, 360 + i)) * H.b, g0 = 360 * rnd(seed, 420 + i); p.arc(x, y, 3.4 * u, 3 * u, g0, g0 + 190, 1.2 * u, shade(o.beard, i % 3 ? 0.6 : 1.7)); } });
     p.ell(mx, hc + 20.5 * u, 14.5 * u, 6.6 * u, skin, 0); // labios y piel alrededor de la boca
+  } else if (o.beard && o.beardStyle === "candado") { // perilla corta bajo el labio y sombra de barba en la mandíbula (el bigote va aparte)
+    const mx = 300 + 8 * u * facing; for (let i = 0; i < 40; i++) { const th = Math.PI * (0.16 + 0.68 * rnd(seed, 500 + i)), q = 0.84 + 0.12 * rnd(seed, 560 + i), x = 300 + 3 * u * facing + H.a * q * Math.cos(th), y = hc + H.b * q * Math.sin(th); p.stroke([[x, y], [x, y + 2.4 * u]], 0.9 * u, mix(skin, o.beard, 0.5)); }
+    p.poly([[mx - 8 * u, hc + 0.72 * H.b], [mx - 3 * u, hc + 0.66 * H.b], [mx + 3 * u, hc + 0.66 * H.b], [mx + 8 * u, hc + 0.72 * H.b], [mx + 7 * u, hc + 0.9 * H.b], [mx, hc + 0.96 * H.b], [mx - 7 * u, hc + 0.9 * H.b]], o.beard, 1.3 * u);
+    for (let i = 0; i < 6; i++) p.stroke([[mx + (i - 2.5) * 2.2 * u, hc + 0.74 * H.b], [mx + (i - 2.5) * 1.8 * u, hc + 0.88 * H.b]], 0.9 * u, shade(o.beard, i % 2 ? 0.6 : 1.6));
   } else if (o.beard) { // barba desordenada (náufrago): cubre mejillas y mentón, con mechones bajo la barbilla
     const bpts = [], fx0 = 300 + 5 * u * facing;
     for (let i = 0; i <= 22; i++) { const th = Math.PI * (i / 22), r = i % 2 ? 1.13 : 1.0;
