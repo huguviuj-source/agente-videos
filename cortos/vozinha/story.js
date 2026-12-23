@@ -3,6 +3,7 @@
 import * as E from "/motor/web/engine.js";
 import * as S from "/motor/web/suelos.js";
 import * as A from "/motor/web/actualidad.js";
+import * as PT from "/motor/web/particulas.js";
 const { THREE } = E;
 const { words: WORDS } = await (await fetch("/vozinha/words.json")).json();
 export const LOOK = "suave";
@@ -124,6 +125,9 @@ export function build() {
   W.bola = A.pelota(0.17); E.root.add(W.bola); W.copa = A.copa(1.25); E.root.add(W.copa); W.fono = A.telefono({ alto: 2.5 });
   W.conf = [A.confeti(520, [0, 2.2, FZ + 5, 9, 7, 7], undefined, C[2] - 24), A.confeti(620, [0, 2.2, FZ + 5, 9, 7, 7], undefined, C[17] - 10), A.confeti(620, [0, 2.4, FZ + 6.5, 10, 7, 6], undefined, C[19] - 14)];
   construir1(); construye2(); construye3();
+  const oro = { zona: [2.6, 2.6, 1.6], n: 70, color: ["#ffe27a", "#fff3c4"] }; // partículas: aire dorado del barrio, brillo de la copa y pasto que salta con el remate y la atajada con el pie
+  W.part = { barrio: PT.particulas("destellos", { en: [0, 0.2, 0.4], zona: [6, 3, 3.4], n: 120, color: ["#ffd9a0", "#fff0d0"], semilla: 3 }), copa1: PT.particulas("destellos", { en: [0, 1.1, FZ + 4.6], semilla: 5, ...oro }), copa2: PT.particulas("destellos", { en: [0.2, 0.6, FZ + 9.2], semilla: 6, ...oro }),
+    remate: PT.particulas("pasto", { en: [0.02, 0.03, FZ + 19.4 - 0.62], f0: REM2, dir: [-0.2, 1, -0.9], n: 220, fuerza: 1.1, tam: 1.3, semilla: 7 }), pie: PT.particulas("pasto", { en: [0.42, 0.03, FZ + 1.6], f0: GOLPES2[1] - 1, dir: [0.5, 1, 0.5], n: 160, tam: 1.2, semilla: 8 }) };
 }
 
 // --- animador 1 ---
@@ -469,12 +473,14 @@ function vuelo(ff, f0, f1, a, b, comba, rebote) { const u = (ff - f0) / (f1 - f0
   else { const t = (u - 1) * (f1 - f0) / 30; W.bola.position.set(b[0] + rebote[0] * t, Math.max(0.17, b[1] + rebote[1] * t - 4.9 * t * t), b[2] + rebote[2] * t); W.bola.rotation.set(t * 8, 0, t * 5); } }
 
 const DIA = new Set([0, 2, 14, 15, 16, 17, 18, 19]); // la final se jugó de día (el Mundial, de noche)
+// color por emoción: frío cuando se ríen de él o no tiene club, cálido con los abuelos, tenso en el minuto 97 y vivo en los festejos
+const COLOR_DE = { 1: ["frio", 0.45], 2: ["vivo", 0.8], 3: ["calido", 0.6], 4: ["frio", 0.5], 5: ["calido", 0.8], 6: ["frio", 0.3], 7: ["calido", 0.6], 8: ["frio", 0.7], 9: ["cine", 0.6], 10: ["cine", 0.7], 11: ["cine", 0.7], 12: ["vivo", 0.6], 13: ["calido", 0.4], 14: ["drama", 0.6], 15: ["drama", 0.6], 16: ["drama", 0.55], 17: ["vivo", 1], 18: ["vivo", 0.6], 19: ["vivo", 1] };
 let gancho = false; // el gancho es la atajada del 97 en cámara lenta, cortada justo antes de que toque la pelota
 export function frame(f) {
   if (!gancho && planoDe(f) === 0) { gancho = true; try { return frame(TOCA2 - 11 + (10.4 * Math.round(f)) / C[1]); } finally { gancho = false; } }
   const k = gancho ? 16 : planoDe(f), ff = Math.max(0, Math.min(TOTAL - 1, k === 17 || (k === 19 && Math.round(f) < w("entero") - 3) ? Math.round(f) : f)), a = C[k], b = C[k + 1], t = ff - a, v = (sd, q = 1) => E.vivo(ff, sd, q);
   const escenaDe = { 1: "gC", 3: "gC", 4: "gC", 5: "gC", 6: "gM", 7: "gL", 13: "gT" }[k] ?? "gE"; for (const g of ["gE", "gC", "gM", "gL", "gT"]) W[g].visible = g === escenaDe;
-  W.bola.visible = W.copa.visible = W.fono.visible = false; W.conf.forEach((c) => (c.visible = false));
+  W.bola.visible = W.copa.visible = W.fono.visible = false; W.conf.forEach((c) => (c.visible = false)); for (const q in W.part) W.part[q].visible = false; const pone = (q) => { W.part[q].visible = true; W.part[q].anim(ff); };
   let cam, actors = [], fx = [], light = DIA.has(k) ? "mediodia" : "estadio", dof = { cInf: 0 }, shadow = [0, 0, FZ + 6, 14], flash = 0;
   if (k === 1) { // los grandes se ríen y le gritan "¡ABUELITA!" al más chico, que va adelante con la pena en la cara
     light = "tarde"; shadow = [0, 0, 0, 9];
@@ -502,7 +508,7 @@ export function frame(f) {
   } else if (k === 4) { // los más grandes lo molestan
     light = "tarde"; shadow = [0, 0, 0, 9]; W.bola.visible = true; const c = E.cara(ff, [[a, "nervous"], [w("molestaban"), "triste"]]);
     const q = E.smooth((ff - a - 6) / 10); W.bola.position.set(0.8, 1.95 + 0.35 * q + 0.05 * Math.sin(t / 4), 0.35);
-    [[G1, 21, -0.78, -0.3], [G3, 23, 0.1, -0.95], [G2, 22, 0.8, -0.2]].forEach(([o, sd, x, z], i) => { const g = E.mezclaGestos(v(sd, 0.4), E.gesto(ff, a + 2 + 4 * i, "risa", { dur: 90 })); actors.push(carta(o, sd, x, z, g, { s: 1.0 }, { expr: i === 1 ? "picaro" : "laugh", brazos: i === 2 ? ["arriba", "arriba"] : ["senala", "jarra"], look: i === 2 ? -0.6 : 0.3, facing: [0.4, 0, -0.4][i] })); });
+    [[G1, 21, -0.78, -0.3], [G3, 23, 0.38, -0.95], [G2, 22, 0.8, -0.2]].forEach(([o, sd, x, z], i) => { const g = E.mezclaGestos(v(sd, 0.4), E.gesto(ff, a + 2 + 4 * i, "risa", { dur: 90 })); actors.push(carta(o, sd, x, z, g, { s: 1.0 }, { expr: i === 1 ? "picaro" : "laugh", brazos: i === 2 ? ["arriba", "arriba"] : ["senala", "jarra"], look: i === 2 ? -0.6 : 0.3, facing: [0.4, 0, -0.4][i] })); });
     actors.push(carta(NINO, 11, -0.12, 0.75, masSq(E.mezclaGestos(v(11, 0.4), E.gesto(ff, w("molestaban") - 2, "niega")), c), {}, { ...conCara(c, ff, 11), brazos: ff < w("molestaban") ? ["arriba", "cae"] : ["cae", "cae"], look: 0.5 }));
     cam = toma("empuje", ff, a, b, { at: [0.02, 1.5, 0.2], dist: 4.5, alto: -0.4, az: -9, arco: 9, fov: 44, mano: 1, arriba: -0.08 }); dof = { at: [0, 1.2, 0.5], cInf: 6 };
   } else if (k === 5) { // corre donde sus abuelos
@@ -675,5 +681,6 @@ export function frame(f) {
       const cv = E.cara(ff, [[b2, "asombro"], [U + 14, "orgullo"]]), vg = E.mezclaGestos(v(11, 0.2), E.gesto(ff, b2 - 2, "sorpresa"), { headTilt: 6 * E.smooth((t2 - 14) / 8), roll: 0.02 * Math.sin(t2 / 7) }), act = carta(V_COPA1, 11, 0.3, FZ + 9, masSq(vg, cv), {}, { ...conCara(cv, ff, 11), blink: cv.blink ?? 0, brazos: [PECHO1, PECHO1], look: -0.5 }); actors.push(act);
       cam = E.golpeCam(toma("empuje", ff, b2, b, { at: [0.16, 1.72, FZ + 9], dist: 2.95, alto: -0.08, az: -4, arco: 3, fov: 44, mano: 0.8 }), ff, [[U, 0.35]]); copaEnManos1(act, cam, fx, { esc: 1.15, giro: 0.1 * Math.sin(t2 / 8) }); const la = (ff - U - 7) / 24; if (la > 0) lagrima1(act, cam, fx, Math.min(1, la)); shadow = [0, 0, FZ + 9, 9]; dof = { at: [0.2, 1.5, FZ + 9], cInf: 9 }; }
   }
-  return { cam, actors, fx, light, shadow, dof, flash };
+  if (k === 1 || (k >= 3 && k <= 5)) pone("barrio"); else if (k === 2 && ff >= w("salió") - 3) pone("copa1"); else if (k === 10) pone("pie"); else if (k === 15) pone("remate"); else if (k === 19 && ff >= w("entero") - 3) pone("copa2");
+  return { cam, actors, fx, light, shadow, dof, flash, color: COLOR_DE[k] };
 }
