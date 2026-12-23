@@ -208,6 +208,9 @@ En `CUES`: `{t, k, d?, g?, p?, r?}`. `p` = izquierda −1 a derecha 1. `r` = eco
 - Objetos: `A.pelota(r)`, `A.copa(s)`, `A.disco(s)`, `A.telefono({alto})` con `.pantalla(clave, dibujo)` y `A.pantallaViral`, `A.confeti(n, zona, colores, f0)`.
 - Ropa (`E.OFICIOS`): futbolista, arquero, arbitro, entrenador, hincha, urbano, cantante, rockero, animador, reportera, nadador, tirador, canoista. Claves:
   `short medias guantes numero franja gafas vincha cadena medalla pelo: "largo" hairStyle: "rulos"`; `prop: "microfono" | "celular" | "trofeo"`.
+  Más claves (corto `navidadtio`): `hairStyle: "puntas"` (mechones cortos parados) y `"atras"` (hacia atrás, con `canas: true` en las sienes),
+  `beard: true` + `beardStyle: "candado"` (perilla corta), `panuelo: color` (pañuelo suelto al cuello), `cinta: color` (moño de regalo pegado en la manga);
+  poses de brazos `"guata"` (mano en la barriga) y `"manubrio"` (de frente, en bicicleta). Los vestidos llevan el `pattern` también de frente.
 - Personas reales: se reconocen por pelo, ropa, colores y lo que hacen, sin burlarse de su cuerpo. Camisetas lisas, sin escudos ni marcas.
 - Si una historia usa dos escenarios, mételos en grupos y muestra uno por plano (ver `_pruebas/actualidad`).
 
