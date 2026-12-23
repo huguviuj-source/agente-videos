@@ -28,6 +28,9 @@ que menos, las clases de historia o geografía con fechas y cifras. Después rev
 Escribe siempre una primera frase alternativa mejor que la que hay.
 
 ## Momentos 2 y 3: borrador y video final
+En el borrador (momento 2) todavía no están los subtítulos: se agregan solos al hacer el video final, palabra por palabra, donde no tapen caras. No es un problema
+que falten; sí lo es una escena sin espacio libre para ponerlos. En el video final (momento 3) sí tienen que estar.
+
 Abre las hojas en orden y **no abras la siguiente antes de anotar lo de la anterior**.
 1. `1_gancho.jpg` (0 a 3 s). Escribe qué ves en el primer cuadro en una frase, qué te preguntas y si pasas o te quedas. Si el primer
    cuadro no se entiende en medio segundo, el gancho no pasa de 5.
