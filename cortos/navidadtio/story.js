@@ -1,4 +1,4 @@
-// A Pedro Pascal se le olvidó el tío: el tío al que cada Nochebuena "le duele la guata" justo antes de las doce (2026-12-23). story.js solo junta las partes.
+// A Pedro Pascal se le olvidó el tío: el tío al que cada Nochebuena "le duele la guata" justo antes de las doce (2026-12-23). story.js solo junta las partes. Versión 2: con los arreglos de la evaluación final.
 import { C, TOTAL as T, planoDe, s, w } from "./base.js";
 import * as P1 from "./parte1.js";
 import * as P2 from "./parte2.js";
