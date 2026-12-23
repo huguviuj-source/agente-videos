@@ -234,6 +234,7 @@ export function estudio(o = {}) {
 // ================================================================== OBJETOS
 /** pelota de fútbol (r en m, 0.11 real; 0.16 se ve mejor junto a los personajes): 12 pentágonos oscuros y costuras. rodar: g.rotation */
 export function pelota(r = 0.14, o = {}) {
+  if (E.MEJORAS.obj) return E.MEJORAS.obj.pelota(r, o);
   const f = (1 + Math.sqrt(5)) / 2, V = []; for (const a of [-1, 1]) for (const b of [-f, f]) V.push([0, a, b], [a, b, 0], [b, 0, a]); const l = Math.hypot(1, f), P5 = V.map((v) => v.map((x) => x / l));
   const H6 = []; for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) { const d = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; if (d(P5[i], P5[j]) > 0.4 && d(P5[j], P5[k]) > 0.4 && d(P5[i], P5[k]) > 0.4) { const s = [0, 1, 2].map((q) => P5[i][q] + P5[j][q] + P5[k][q]), n = Math.hypot(...s); H6.push(s.map((x) => x / n)); } }
   const C = [...P5.map((v) => [...v, 1]), ...H6.map((v) => [...v, 0])], tw = 512, th = 256, t = lienzo(tw, th, (g) => { const im = g.createImageData(tw, th), ink = S.util.hex(o.tinta ?? "#1c1e28"), col = S.util.hex(o.color ?? "#fbfbf8");
@@ -243,12 +244,14 @@ export function pelota(r = 0.14, o = {}) {
 }
 /** copa dorada de campeón (alto ≈ 0.62·s m) con asas y base de madera; brilla con la luz del entorno */
 export function copa(s = 1) {
+  if (E.MEJORAS.obj) return E.MEJORAS.obj.copa(s);
   const G = new THREE.Group(), oro = std({ color: "#ffae2e", metalness: 0.6, roughness: 0.26 }), lat = (p, n = 40) => new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), n);
   malla(lat([[0, 0.14], [0.1, 0.14], [0.075, 0.17], [0.03, 0.2], [0.025, 0.25], [0.045, 0.27], [0.03, 0.29], [0.07, 0.33], [0.13, 0.4], [0.16, 0.5], [0.17, 0.62], [0.178, 0.625], [0.165, 0.625], [0.15, 0.5], [0.12, 0.41], [0, 0.35]]), oro, G);
   for (const q of [-1, 1]) malla(new THREE.TorusGeometry(0.085, 0.014, 10, 24, Math.PI * 1.15).rotateZ(q > 0 ? -Math.PI * 0.58 : Math.PI * 0.43).translate(q * 0.155, 0.5, 0), oro, G); malla(lat([[0, 0], [0.13, 0], [0.13, 0.05], [0.115, 0.06], [0.115, 0.14], [0, 0.14]]), std({ color: "#4a2c1a", roughness: 0.4 }), G); malla(new THREE.CylinderGeometry(0.117, 0.117, 0.045, 40, 1, true).translate(0, 0.1, 0), oro, G); G.scale.setScalar(s); E.root.add(G); return G;
 }
 /** celular gigante con pantalla: G.pantalla(clave, (g, w, h) => ...) la redibuja (lienzo 540 x 1080); ideal para "se hizo viral", contadores o mapas */
 export function telefono(o = {}) {
+  if (E.MEJORAS.obj) return E.MEJORAS.obj.celular({ alto: 3, ...o });
   const h = o.alto ?? 3, w = h * 0.5, G = new THREE.Group(); malla(S.util.cajaRed(w, h, h * 0.045, h * 0.02, 6), std({ color: o.color ?? "#20222c", roughness: 0.25, metalness: 0.5 }), G); const t = lienzo(540, 1080, (g, a, b) => { g.fillStyle = "#101626"; g.fillRect(0, 0, a, b); });
   const p = malla(new THREE.PlaneGeometry(w * 0.92, h * 0.94).translate(0, h / 2, h * 0.0235), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(1.12, 1.12, 1.12) }), G, { sombra: false, recibe: false }); let k = null;
   G.pantalla = (key, draw) => { if (key === k) return; k = key; t.userData.g.setTransform(1, 0, 0, 1, 0, 0); draw(t.userData.g, 540, 1080); t.needsUpdate = true; }; G.cara = p; E.root.add(G); return G;
@@ -259,6 +262,7 @@ export const pantallaViral = (g, w, h, o = {}) => { const q = g.createLinearGrad
   g.save(); g.translate(w / 2, h * 0.72); const c = o.late ?? 1; g.scale(c, c); g.beginPath(); g.moveTo(0, 60); g.bezierCurveTo(-120, -20, -70, -100, 0, -45); g.bezierCurveTo(70, -100, 120, -20, 0, 60); g.fill(); g.restore(); };
 /** disco de oro/platino enmarcado (premio de música), alto ≈ 1.3·s */
 export function disco(s = 1, color = "#ffb02e") {
+  if (E.MEJORAS.obj) return E.MEJORAS.obj.discoOro(s, color === "#ffb02e" ? undefined : color);
   const G = new THREE.Group(); malla(caja(1.1, 1.3, 0.06, 0, 0.65, 0), std({ color: "#2a1c14", roughness: 0.4 }), G); malla(caja(0.98, 1.18, 0.02, 0, 0.65, 0.03), std({ color: "#f4f0e6", roughness: 0.8 }), G);
   const surc = lienzo(256, 256, (g) => { g.fillStyle = "#808080"; g.fillRect(0, 0, 256, 256); for (let r = 40; r < 126; r += 3) { g.strokeStyle = r % 2 ? "#a0a0a0" : "#5a5a5a"; g.lineWidth = 1.4; g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); } }); malla(new THREE.CircleGeometry(0.43, 48).translate(0, 0.78, 0.048), std({ color, metalness: 0.55, roughness: 0.3, bumpMap: surc, bumpScale: 1 }), G); malla(new THREE.CircleGeometry(0.14, 32).translate(0, 0.78, 0.052), std({ color: "#c8322e", roughness: 0.5 }), G); malla(caja(0.5, 0.12, 0.012, 0, 0.18, 0.045), std({ color, metalness: 0.8, roughness: 0.3 }), G); G.scale.setScalar(s); E.root.add(G); return G;
 }

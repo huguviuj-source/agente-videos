@@ -243,7 +243,7 @@ export function ctex(key, w, h, draw, repeat = true) {
   const g = cv.getContext("2d"); draw(g, w, h);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  TEX.set(key, t); return t;
+  t.name = key; TEX.set(key, t); return t;
 }
 const speckle = (g, w, h, cols, n, r0, r1, R) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[Math.floor(R() * cols.length)]; const r = r0 + R() * (r1 - r0); g.beginPath(); g.ellipse(R() * w, R() * h, r, r * (0.5 + R() * 0.5), R() * 3, 0, 7); g.fill(); } };
 export const PAINT = {
@@ -277,9 +277,33 @@ export function toon(color = "#ffffff", map = null, opts = {}) {
   const key = LOOK + color + (map ? map.uuid : "") + JSON.stringify(opts);
   if (MATS.has(key)) return MATS.get(key);
   const m = LOOK === "suave"
-    ? new THREE.MeshStandardMaterial({ color, map, roughness: opts.roughness ?? 0.9, metalness: opts.metalness ?? 0, ...opts })
+    ? MEJORAS.pbr?.(map?.name, color, opts) ?? patina(new THREE.MeshStandardMaterial({ color, map, roughness: opts.roughness ?? 0.9, metalness: opts.metalness ?? 0, ...opts }))
     : new THREE.MeshToonMaterial({ color, map, gradientMap: GRAD, ...opts });
   MATS.set(key, m); return m;
+}
+/** pátina (2026-12-22): los objetos de un solo color dejan de verse como plástico liso. Agrega manchas suaves, relieve fino y brillo desigual,
+ *  con medidas reales (m) sobre el propio objeto. Se apaga con toon(c, null, { patina: false }). */
+let PATINA = null;
+const texPatina = () => PATINA ??= (() => { const n = 256, d = new Uint8Array(n * n * 4), r = rng(77), g = [4, 16, 64, 128].map((p) => { const a = new Float32Array(p * p); for (let i = 0; i < p * p; i++) a[i] = r(); return [p, a]; });
+  const v = ([p, a], x, y) => { x *= p / n; y *= p / n; const xi = Math.floor(x), yi = Math.floor(y), fx = smooth(x - xi), fy = smooth(y - yi), q = (i, j) => a[((j + p) % p) * p + ((i + p) % p)]; return lerp(lerp(q(xi, yi), q(xi + 1, yi), fx), lerp(q(xi, yi + 1), q(xi + 1, yi + 1), fx), fy); };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = v(g[0], x, y), b = v(g[1], x, y), c = v(g[2], x, y), e = v(g[3], x, y), i = (y * n + x) * 4; d[i] = 255 * (0.5 * a + 0.35 * b + 0.15 * c); d[i + 1] = 255 * (0.25 * b + 0.4 * c + 0.35 * e); d[i + 2] = 255 * b; d[i + 3] = 255; }
+  const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; })();
+function patina(m) {
+  if (m.map || m.bumpMap || m.transparent || m.vertexColors || m.userData.patina === false || m.emissiveIntensity * (m.emissive.r + m.emissive.g + m.emissive.b) > 0) return m;
+  m.onBeforeCompile = (s) => { s.uniforms.uPat = { value: texPatina() };
+    s.vertexShader = "varying vec3 vPp, vPn;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+      mat4 mP = modelMatrix;
+      #ifdef USE_INSTANCING
+        mP = mP * instanceMatrix;
+      #endif
+      vPp = position * vec3(length(mP[0].xyz), length(mP[1].xyz), length(mP[2].xyz)); vPn = normal;`);
+    s.fragmentShader = "uniform sampler2D uPat; varying vec3 vPp, vPn; vec4 gPa, gPb;\n" + s.fragmentShader
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        { vec3 a = abs(vPn); vec2 q = a.x > a.y && a.x > a.z ? vPp.zy : a.y > a.z ? vPp.xz : vPp.xy; gPa = texture2D(uPat, q * 0.9 + 0.13); gPb = texture2D(uPat, q * 6.0); diffuseColor.rgb *= 0.86 + 0.2 * gPa.r + 0.08 * gPb.g; }`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * (0.78 + 0.3 * gPa.b + 0.16 * gPb.g), 0.04, 1.0);")
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        { float h = (gPb.g * 0.0011 + gPb.r * 0.0016); vec3 px = dFdx(vViewPosition), py = dFdy(vViewPosition); vec3 r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 gr = sign(dt) * (dFdx(h) * r1 + dFdy(h) * r2); normal = normalize(abs(dt) * normal + gr * 0.8); }`); };
+  m.customProgramCacheKey = () => "patina"; return m;
 }
 /** contorno de tinta para mallas 3D (casco invertido, grosor constante en pantalla). px = grosor a 1080 de ancho */
 const OUTLINES = [];
@@ -348,6 +372,8 @@ export function mountain(x, z, r, h, rockMat, snow = 0.32, seed = 1) {
 }
 /** árboles: "pino" (conos), "redondo" (copa esférica), "alerce" (alto y angosto), "arbusto" */
 /** versiones con más detalle que registran otros módulos (suelos.js: árbol frondoso y arbusto con hojas en el look suave) */
+// relieve seguro: en cantos vistos de lado la derivada puede ser cero y normalizar daba puntos blancos (NaN) que el brillo agrandaba
+THREE.ShaderChunk.bumpmap_pars_fragment = THREE.ShaderChunk.bumpmap_pars_fragment.replace("return normalize( abs( fDet ) * surf_norm - vGrad );", "vec3 qN = abs( fDet ) * surf_norm - vGrad; float lN = dot( qN, qN ); return lN > 1e-20 ? qN * inversesqrt( lN ) : surf_norm;");
 export const MEJORAS = {};
 export function tree(x, z, s = 1, kind = "pino", seed = 1, y = 0) {
   if (LOOK === "suave" && MEJORAS.tree) { const r = MEJORAS.tree(x, z, s, kind, seed, y); if (r) return r; }
@@ -442,7 +468,8 @@ const mixL = (a, b, t) => {
   const o = {};
   for (const k of Object.keys(a)) {
     const va = a[k], vb = b[k];
-    if (typeof va === "number") o[k] = lerp(va, vb, t);
+    if (k === "foto") o[k] = t < 0.5 ? va : vb;
+    else if (typeof va === "number") o[k] = lerp(va, vb, t);
     else if (Array.isArray(va)) o[k] = va.map((v, i) => lerp(v, vb[i], t));
     else o[k] = "#" + C(va).lerp(C(vb), t).getHexString();
   }
@@ -450,6 +477,7 @@ const mixL = (a, b, t) => {
 };
 for (const k of Object.keys(LIGHTS)) LIGHTS[k] = { ...LDEF, ...LIGHTS[k] };
 LIGHTS.night = { ...LIGHTS.night, stars: 1, moon: 1, disc: 0.8, glow: 1, bloom: 0.9, bloomThr: 0.55 };
+LIGHTS.estadio.foto = LIGHTS.concierto.foto = "luces"; // foto que reflejan los objetos (si no se dice, se elige por la hora)
 LIGHTS.golden = { ...LIGHTS.golden, halo: 1.1, glow: 0.15, bloom: 0.4, bloomThr: 1.4 };
 export let LIGHT = LIGHTS.day;
 /** aplica un preset de luz, o una mezcla: applyLight("day", "golden", 0.3) */
@@ -464,7 +492,7 @@ export function applyLight(a, b, t = 0) {
   SUNDIR.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).normalize();
   const su = skyMat.uniforms; su.sunDir.value.copy(SUNDIR); su.sunCol.value.set(L.sun); su.disc.value = L.disc; su.halo.value = L.halo; su.stars.value = L.stars; su.moon.value = L.moon;
   for (const c of CARDS) c.mat.color.set(L.card);
-  entorno(L); relleno.color.set(L.hemiSky); relleno.intensity = LOOK === "suave" ? L.relleno ?? 0 : 0;
+  entorno(L); reflejosLuz(L); relleno.color.set(L.hemiSky); relleno.intensity = LOOK === "suave" ? L.relleno ?? 0 : 0;
   post.uniforms.solCol.value.set(L.sun); post.uniforms.somTinte.value.set(L.hemiSky); post.uniforms.scat.value = LOOK === "suave" ? 0.3 * L.halo * (L.moon ? 0.35 : 1) : 0;
   { const c = post.uniforms.somTinte.value, m = Math.max(c.r, c.g, c.b, 0.01); c.multiplyScalar(1 / m); const d = post.uniforms.solTinte.value.set(L.sun), n = Math.max(d.r, d.g, d.b, 0.01); d.multiplyScalar(1 / n); }
   post.uniforms.sat.value = L.sat; post.uniforms.lift.value.set(...L.lift); post.uniforms.gain.value.set(...L.gain);
@@ -473,11 +501,13 @@ const SUNDIR = new THREE.Vector3(0, 1, 0);
 /** luz de entorno (2026-12-22): el cielo del momento se hornea en un mapa que ilumina y se refleja en TODOS los objetos (metal, agua, plástico,
  *  vidrio, cuero...). Reemplaza parte de la luz hemisférica pareja, así cada cara del objeto recibe un color distinto según hacia dónde mira. */
 const ENTORNOS = new Map(); let PMREM = null;
-const envMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sue: { value: new THREE.Color() }, sol: { value: new THREE.Color() }, dir: { value: new THREE.Vector3() }, k: { value: 1 }, h: { value: 0 } },
+const envMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sue: { value: new THREE.Color() }, sol: { value: new THREE.Color() }, dir: { value: new THREE.Vector3() }, k: { value: 1 }, h: { value: 0 }, foto: { value: null }, fk: { value: 0 }, prom: { value: 1 } },
   vertexShader: "varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: `uniform vec3 top, hor, sue, sol, dir; uniform float k, h; varying vec3 v; void main(){ vec3 d = normalize(v);
+  fragmentShader: `uniform vec3 top, hor, sue, sol, dir; uniform float k, h, fk, prom; uniform sampler2D foto; varying vec3 v; void main(){ vec3 d = normalize(v);
     vec3 c = d.y > 0.0 ? mix(hor, top, pow(clamp(d.y * 1.4, 0.0, 1.0), 0.6)) : mix(hor * 0.8, sue, smoothstep(0.0, -0.25, d.y));
-    float s = max(dot(d, dir), 0.0); c += sol * h * (pow(s, 8.0) * 0.9 + pow(s, 90.0) * 5.0); gl_FragColor = vec4(c * k, 1.0); }` });
+    float s = max(dot(d, dir), 0.0); c += sol * h * (pow(s, 8.0) * 0.9 + pow(s, 90.0) * 5.0);
+    if (fk > 0.0) { vec3 q = min(texture2D(foto, vec2(atan(d.z, d.x) * 0.159155 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31831 + 0.5)).rgb / prom, vec3(24.0)); vec3 am = (top * 0.6 + hor + sue * 0.4) * 0.5; c = q * mix(vec3(dot(am, vec3(0.33))), am, 0.4) * fk + sol * h * pow(s, 60.0) * 3.0; }
+    gl_FragColor = vec4(c * k, 1.0); }` });
 /** luz de relleno: viene desde el lado de la cámara para que de noche lo que está cerca no quede negro (campo `relleno` de cada luz) */
 const relleno = new THREE.DirectionalLight(0xffffff, 0); scene.add(relleno, relleno.target);
 const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), envMat));
@@ -491,6 +521,27 @@ function entorno(L) {
     const t = renderer.getRenderTarget(); ENTORNOS.set(key, PMREM.fromScene(envScene, 0.02).texture); renderer.setRenderTarget(t);
   }
   scene.environment = ENTORNOS.get(key); hemi.intensity = L.hemiI * 0.6;
+}
+
+/** reflejos con fotos reales de 360° (reflejos/*.exr, dominio público CC0 de Poly Haven): metal, vidrio, loza y barniz reflejan un lugar de verdad,
+ *  teñido con la luz del momento. Lugar: casa | dia | atardecer | luces | estudio | ciudad. La historia lo fija con `export const REFLEJO = "casa"`
+ *  o por cuadro con st.reflejo; si no, se elige por la luz. */
+const FOTOS = new Map(), REFLEJAN = [], FOTO_ENV = new Map(); let FOTO = null;
+async function cargarFotos() {
+  const { EXRLoader } = await import("/motor/node_modules/three/examples/jsm/loaders/EXRLoader.js"), L = new EXRLoader(); L.setDataType(THREE.FloatType);
+  await Promise.all(["casa", "dia", "atardecer", "luces", "estudio", "ciudad"].map(async (n) => { const t = await L.loadAsync(`/motor/web/reflejos/${n}.exr`), d = t.image.data; let s = 0, c = 0; for (let i = 0; i < d.length; i += 4 * 7) { s += Math.min(20, (d[i] + d[i + 1] + d[i + 2]) / 3); c++; }
+    t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false; t.needsUpdate = true; FOTOS.set(n, { t, prom: s / c }); }));
+}
+/** hace que un material refleje la foto del lugar; k = cuánto (metal 1.2, barniz 0.7, tela 0.4) */
+export function reflejo(m, k = 1) { REFLEJAN.push([m, k]); m.envMapIntensity = k; return m; }
+function reflejosLuz(L) {
+  if (LOOK !== "suave" || !FOTOS.size || !REFLEJAN.length) return;
+  const n = FOTO ?? STORY?.REFLEJO ?? L.foto ?? (L.moon ? "ciudad" : L.sunEl < 20 ? "atardecer" : "dia"), F = FOTOS.get(n) ?? FOTOS.get("dia"), u = envMat.uniforms;
+  const q = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b].map((v) => Math.round(v * 12)).join(","); }, key = [n, q(L.hemiSky), q(L.hemiGround), q(L.sun), Math.round(L.sunAz / 12), Math.round(L.sunEl / 8), Math.round(L.hemiI * 8)].join("|");
+  if (!FOTO_ENV.has(key)) { PMREM ??= new THREE.PMREMGenerator(renderer);
+    u.top.value.set(L.hemiSky); u.hor.value.set(L.hor).lerp(tmpC.set(L.hemiSky), 0.35); u.sue.value.set(L.hemiGround); u.sol.value.set(L.sun); u.dir.value.copy(SUNDIR); u.h.value = L.moon ? 0.15 : 0.5; u.foto.value = F.t; u.prom.value = F.prom; u.fk.value = 0.85 * L.hemiI;
+    const t = renderer.getRenderTarget(); FOTO_ENV.set(key, PMREM.fromScene(envScene, 0).texture); renderer.setRenderTarget(t); u.fk.value = 0; }
+  const t = FOTO_ENV.get(key); for (const [m] of REFLEJAN) if (m.envMap !== t) m.envMap = t;
 }
 
 // ------------------------------------------------------------------ luces locales (faroles, ventanas, fuego)
@@ -535,7 +586,10 @@ const cardTint = (x, y, z, out) => {
 /** centra la sombra del sol en la acción del plano */
 export function shadowFocus(x, y, z, r = 25) {
   sun.target.position.set(x, y, z); sun.position.set(x + SUNDIR.x * 200, y + SUNDIR.y * 200, z + SUNDIR.z * 200);
-  const c = sun.shadow.camera; c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 10; c.far = 450; c.updateProjectionMatrix();
+  const c = sun.shadow.camera; c.left = -r; c.right = r; c.top = r; c.bottom = -r; const cerca = r <= 14; c.near = cerca ? 100 : 10; c.far = cerca ? 300 : 450; c.updateProjectionMatrix();
+  // sesgo en metros según el tamaño de cada punto de sombra: antes era fijo (17 cm) y los objetos chicos (tazas, pelotas) no daban sombra
+  const px = 2 * r / sun.shadow.mapSize.x, m = LOOK === "suave" ? 0.004 + px * (1.5 + 1.2 / Math.max(0.12, Math.tan(Math.asin(clamp(SUNDIR.y, 0.02, 0.999))))) : 0.176;
+  sun.shadow.bias = -m / (c.far - c.near); sun.shadow.normalBias = LOOK === "suave" ? clamp(px * 3, 0.004, 0.03) : 0.03;
 }
 
 // ------------------------------------------------------------------ cartas (personajes y efectos 2D)
@@ -588,16 +642,33 @@ class Card {
   }
   hide() { this.mesh.visible = false; this.blob.visible = false; this.sh.visible = false; }
 }
+let MANO = null; // [x, y, giro, unidad, guante]: mano que sostiene algo en la última carta dibujada
+/** objetos reales en 3D en la mano de los personajes dibujados (LOOK "suave"; con opts.objeto = {...} se cambian, opts.p3 = false vuelve al dibujo) */
+const EN_MANO = new Map(), puntoGeo = new THREE.CircleGeometry(1, 24); let enUso = [];
+function ponEnMano(c, prop, q, s, mirror) {
+  const nom = Array.isArray(prop) ? prop[0] : prop, D = MEJORAS.mano[nom], od = { ...(nom === "maleta" && q.maletaCol ? { color: q.maletaCol } : {}), ...(q.objeto ?? {}) }, id = nom + JSON.stringify(od) + (Array.isArray(prop) && prop[2] ? "+" : "");
+  let l = EN_MANO.get(id); if (!l) EN_MANO.set(id, l = []); let e = l.find((x) => x.f !== FRAME || !x.G.visible);
+  if (!e) { const G = new THREE.Group(), ob = D.crea({ ...od, s: 1, padre: G }, prop), a = D.ancla ?? [0, 0, 0]; ob.position.set(-a[0], -a[1], -a[2]); const eje = new THREE.Group(); G.remove(ob); eje.add(ob); G.add(eje);
+    // el dibujo no se oscurece a contraluz; el objeto que sostiene tampoco: relleno propio suave
+    ob.traverse((m) => { if (!m.isMesh || !m.material.isMeshStandardMaterial || m.material.userData.vidrio) return; const q = m.material = m.material.clone(), me = q.metalness > 0.5; q.emissive.copy(q.color); if (q.map) q.emissiveMap = q.map; q.emissiveIntensity = me ? 0.12 : 0.26; q.envMapIntensity *= me ? 1.7 : 1.3; });
+    const pt = new THREE.Mesh(puntoGeo, new THREE.MeshBasicMaterial({ color: "#1b1820" })); pt.userData.nd = "hide"; pt.renderOrder = 3; scene.add(G, pt); e = { G, eje, pt }; l.push(e); }
+  const [mx, my, mg, u, gu] = MANO, um = u * SU * s, k = D.k * um / 0.005, v = tmpV.set((mx - 300) / 600, (1000 - my) / 1000, 0); c.mesh.updateMatrixWorld(); c.mesh.localToWorld(v);
+  // el objeto y el punto de la mano se adelantan hacia la cámara, así en la imagen no se corren de la mano dibujada
+  const n = tmpL.copy(camera.position).sub(v).normalize(), sg = mirror ? -1 : 1, pr = (D.prof ?? 0.03) * k;
+  e.G.visible = e.pt.visible = true; e.f = FRAME; e.G.position.copy(v).addScaledVector(n, pr + 0.012); e.G.quaternion.copy(c.mesh.quaternion); e.G.scale.set(D.dir ? k * sg : k, k, k);
+  const gz = (D.giro ? D.giro(prop) : D.rz ?? 0) - mg; e.eje.rotation.set(D.rx ?? 0, D.ry ?? 0, D.dir ? gz : gz * sg, "ZXY");
+  e.pt.position.copy(v).addScaledVector(n, 2 * pr + 0.02); e.pt.quaternion.copy(c.mesh.quaternion); e.pt.scale.setScalar(4.6 * um); e.pt.material.color.set(gu && gu[0] === "#" ? gu : "#1b1820"); enUso.push(e);
+}
 const cardTex = (key, cw, ch, k, draw) => {
   const id = `${cw}x${ch}|${key}`;
   let e = POOL.get(id);
   if (!e) {
     const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
-    const g = cv.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0); draw(new Pen(g), g);
+    const g = cv.getContext("2d"), pen = new Pen(g); g.setTransform(k, 0, 0, k, 0, 0); draw(pen, g);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    e = { tex, used: 0 }; POOL.set(id, e);
+    e = { tex, used: 0, mano: pen.mano }; POOL.set(id, e);
   }
-  e.used = FRAME; return e.tex;
+  e.used = FRAME; MANO = e.mano; return e.tex;
 };
 let FRAME = 0;
 export const CARAS = [];
@@ -628,7 +699,7 @@ function luzCarta(u, dom, mirror, roll, k) {
   u.rimK.value = k * I * (0.65 + 1.5 * contra); u.shK.value = 0.55; u.shCol.value.set(LIGHT.hemiSky).lerp(tmpC.set("#ffffff"), 0.18); u.sueloCol.value.set(LIGHT.hemiGround).lerp(tmpC.set("#ffffff"), 0.45); u.sueloK.value = 0.4;
 }
 function placeCards(actors, fxs) {
-  let i = 0; CARAS.length = 0;
+  let i = 0; CARAS.length = 0; for (const e of enUso) e.G.visible = e.pt.visible = false; enUso = [];
   const next = () => (CARDS[i] || new Card(), CARDS[i++]);
   camera.getWorldDirection(camFwd); camRight.crossVectors(camFwd, camera.up).normalize();
   // el dibujo (cara, brazos, piernas) es uno solo por cuadro: con desenfoque de movimiento se corre la carta, no se mezclan dos caras
@@ -641,6 +712,7 @@ function placeCards(actors, fxs) {
     if (Array.isArray(q.boca)) q.boca = [q.boca[0], qn(q.boca[1] ?? 1, 6)]; if (Array.isArray(q.ceja)) q.ceja = q.ceja.map((v) => qn(v, 1)); if (q.fase != null) q.fase = qn(q.fase, 8);
     if (Array.isArray(q.prop)) q.prop = [q.prop[0], qn(q.prop[1], 30), q.prop[2]];
     if (Array.isArray(q.brazos)) q.brazos = q.brazos.map((b) => (Array.isArray(b) ? [b[0], b[1], qn(b[2], 20)] : b));
+    const nomP = Array.isArray(q.prop) ? q.prop[0] : q.prop, en3D = LOOK === "suave" && q.p3 !== false && !!MEJORAS.mano?.[nomP] && (!a.side || nomP === "maleta"); q.p3 = en3D || undefined;
     const key = JSON.stringify([a.outfit, q, !!a.side]);
     const tex = cardTex(key, cw, ch, k, (p) => (a.side ? bodySide(p, a.outfit, q) : bodyFront(p, a.outfit, q)));
     c.mat.color.set(LIGHT.card); const dom = cardTint(a.x, a.y ?? 0, a.z, c.mat.color);
@@ -652,6 +724,7 @@ function placeCards(actors, fxs) {
     c.mesh.position.set(a.x, yb, a.z);
     c.mesh.rotation.set(0, a.yaw ?? Math.atan2(camera.position.x - a.x, camera.position.z - a.z), (a.roll ?? 0));
     c.mesh.visible = true; c.mesh.castShadow = false;
+    if (en3D && MANO) ponEnMano(c, q.prop, { ...q, maletaCol: a.outfit?.maleta }, s, mirror !== sx < 0);
     c.sh.visible = a.shadow ?? true; c.sh.customDepthMaterial.uniforms.map.value = tex; c.sh.customDepthMaterial.uniforms.d.value = 0.012;
     c.sh.scale.copy(c.mesh.scale); c.sh.position.copy(c.mesh.position); c.sh.rotation.set(0, Math.atan2(SUNDIR.x, SUNDIR.z), 0);
     { // recuadro de la cabeza en pantalla (0..1, y hacia abajo): lo usan los subtítulos para no tapar caras y la prueba del espectador
@@ -730,7 +803,7 @@ const brightMat = new THREE.ShaderMaterial({ uniforms: { tC: { value: rtColor.te
       for (int i = 0; i < 4; i++) { vec2 o = vec2(i == 0 || i == 2 ? -1.5 : 1.5, i < 2 ? -1.5 : 1.5) * px;
         vec4 s = texture2D(tND, vUv + o); vec3 n = s.rgb * 2.0 - 1.0; if (dot(n, n) < 0.1 && s.a < 0.999) continue; // las cartas no brillan
         vec3 x = texture2D(tC, vUv + o).rgb; float l = max(x.r, max(x.g, x.b)); c += x * max(l - thr, 0.0) / max(l, 1e-3); }
-      gl_FragColor = vec4(min(c * 0.25, vec3(30.0)), 1.0); }` });
+      gl_FragColor = vec4(min(c * 0.25, vec3(5.0)), 1.0); }` }); // tope bajo: un destello de pocos píxeles (el borde de una copa) no deja una mancha cuadriculada
 const blurMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: qVert,
   fragmentShader: `uniform sampler2D t; uniform vec2 dir; varying vec2 vUv;
     void main(){ vec3 c = texture2D(t, vUv).rgb * 0.227;
@@ -804,20 +877,20 @@ export const post = new THREE.ShaderMaterial({
         float dist = s0.a * far;
         ink *= 1.0 - smoothstep(140.0, 520.0, dist);
       }
-      float ao = 0.0;
+      float ao = 0.0, ao2 = 0.0;
       if (aoOn > 0.5 && s0.a < 0.999 && !card) {
         vec3 P = vpos(vUv, s0.a), N = normalize(s0.rgb * 2.0 - 1.0);
         float rpx = clamp(aoR / (2.0 * (-P.z) * tanH) / px.y, 2.0, 90.0);
         float j = rnd(vUv * 731.0) * 6.2832;
-        for (int i = 0; i < 16; i++) {
-          float fi = float(i), r = rpx * sqrt((fi + 0.5) / 16.0), th = fi * 2.39996 + j;
+        for (int i = 0; i < 26; i++) {                         // 16 muestras de alcance normal + 10 de cerca (contacto de objetos chicos sobre la mesa)
+          bool fino = i >= 16; float fi = float(fino ? i - 16 : i), R = fino ? aoR * 0.16 : aoR, r = (fino ? max(rpx * 0.16, 2.0) : rpx) * sqrt((fi + 0.5) / (fino ? 10.0 : 16.0)), th = fi * 2.39996 + j;
           vec2 uv = vUv + vec2(cos(th), sin(th)) * r * px;
           vec4 s = texture2D(tND, uv);
           if (s.a >= 0.999) continue;
           vec3 v = vpos(uv, s.a) - P; float L = length(v);
-          ao += max(0.0, dot(N, v / L) - 0.12) * (1.0 - smoothstep(aoR * 0.6, aoR * 1.6, L));
+          float q = max(0.0, dot(N, v / L) - 0.12) * (1.0 - smoothstep(R * 0.6, R * 1.6, L)); if (fino) ao2 += q; else ao += q;
         }
-        ao = clamp(ao / 16.0 * 2.2, 0.0, 1.0);
+        ao = clamp(ao / 16.0 * 2.2 + ao2 / 10.0 * 0.9, 0.0, 1.0);
       }
       if (dbg > 3.5) { gl_FragColor = vec4(vec3(1.0 - ao), 1.0); return; }
       if (dbg > 2.5) { gl_FragColor = vec4(vec3(ink), 1.0); return; }
@@ -898,6 +971,7 @@ export async function load(story) {
   LOOK = story.LOOK || "toon";
   if (LOOK === "suave") { post.uniforms.inkOn.value = 0; post.uniforms.aoOn.value = 1; post.uniforms.tone.value = 1; post.uniforms.expo.value = story.EXPO ?? 1.15; dof.uniforms.nitidez.value = 0.3; }
   // estilo de los personajes: "rick" (cabeza blanca, contorno negro, piernas de palo) por defecto en el look suave
+  if (LOOK === "suave") { await cargarFotos(); await import("./objetos.js"); } // materiales y objetos realistas (también mejoran las historias anteriores)
   setStyle(story.DIBUJO ?? (LOOK === "suave" ? "rick" : "clasico"));
   applyLight("day");
   await story.build?.(ctx);
@@ -945,6 +1019,7 @@ function renderOnce(f, target) {
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); post.uniforms.tanH.value = tanH;
   for (const m of OUTLINES) m.uniforms.k.value = m.uniforms.px.value * 2 * tanH / 1920;
+  FOTO = st.reflejo ?? null;
   if (st.light) Array.isArray(st.light) ? applyLight(...st.light) : applyLight(st.light);
   updateLuces(f);
   relleno.target.position.set(...cam.look); relleno.position.copy(camera.position).y += 0.35 * camera.position.distanceTo(relleno.target.position);
