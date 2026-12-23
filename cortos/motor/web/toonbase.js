@@ -503,6 +503,15 @@ const rickHair = (p, o, hp, H, cx, hc, light, seed, facing, side) => {
     arc.push([x, cut(x) + tip * u + (rnd(seed, 30 + i) - 0.5) * 2 * u]);
   }
   const col = o.hair || "#4a3426";
+  if (st === "rizos") { // rizos cortos y apretados con volumen arriba y costados rebajados (pelo afro corto)
+    const fx = cx + 5 * u * (side ? 0 : facing), ri = []; // [x, y, radio]: tres hileras que forman un copete redondo, más alto al centro
+    for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) ri.push([cx + sd * H.a * (1.0 - 0.03 * i), hc - (0.12 + 0.15 * i) * H.b, (0.05 + 0.03 * i) * H.a, 1]);
+    [[11, 0.95, -0.8, 1.7, 0.13], [10, 0.92, -0.98, 0.62, 0.17], [8, 0.66, -1.22, 0.42, 0.18]].forEach(([m, rx, y0, cae, q], h) => { for (let i = 0; i < m; i++) { const t = (2 * i) / (m - 1) - 1;
+      ri.push([(h ? fx : cx) + t * rx * H.a + (rnd(seed, 70 + h * 20 + i) - 0.5) * 5 * u, hc + (y0 + cae * t * t * (h ? 0.55 : 0.12) + 0.07 * (rnd(seed, 130 + h * 20 + i) - 0.5)) * H.b, (q + 0.035 * rnd(seed, 190 + h * 20 + i)) * H.a, 0]); } });
+    for (const [x, y, q] of ri) p.ell(x, y, q + 2.2 * u, q + 2.2 * u, INK, 0);
+    p.ell(fx, hc - 0.97 * H.b, 0.8 * H.a, 0.24 * H.b, col, 0); for (const [x, y, q] of ri) p.ell(x, y, q - 1.2 * u, q - 1.2 * u, col, 0);
+    ri.forEach(([x, y, q, lado], i) => { if (lado) return; const g0 = 360 * rnd(seed, 250 + i); // cada rizo es un tirabuzón con su brillo
+      p.arc(x, y, q * 0.62, q * 0.56, g0, g0 + 230, 1.7 * u, shade(col, 0.55)); p.arc(x + 0.5 * u, y - q * 0.12, q * 0.5, q * 0.44, 200, 320, 1.6 * u, shade(col, 1.9)); p.arc(x, y, q * 0.24, q * 0.22, g0 + 90, g0 + 300, 1.3 * u, shade(col, 1.5)); }); return; }
   if (st === "rulos") { // rulos: racimos redondos alrededor del cráneo
     const N2 = 11, ri = []; for (let i = 0; i <= N2; i++) { const th = Math.PI * (1.02 + 0.96 * (i / N2)); ri.push([cx + Math.cos(th) * H.a * 0.98, hc - 0.12 * H.b + Math.sin(th) * H.b * 0.96, (0.24 + 0.05 * rnd(seed, 60 + i)) * H.a]); }
     for (let i = 0; i < 7; i++) ri.push([cx + (i - 3) * 0.25 * H.a, crown + (0.2 + 0.05 * (i % 2)) * HH, 0.2 * H.a]);
@@ -1001,6 +1010,7 @@ export const bodyFront = (p     , o        , opts           ) => {
       case "menton": return { E: [X(0.95, 4), S1 + 0.46 * HH], H: [300 + s * 0.28 * H.a, chin - 0.04 * HH], over: true };
       case "boca": return { E: [X(0.9, 2), S1 + 0.42 * HH], H: [300 + s * 0.1 * H.a, hc + 0.48 * H.b], over: true };
       case "vuela": return { E: [X(0.85, 2), S1 - 0.5 * HH], H: [X(0.42, 0), S1 - 1.28 * HH] }; // arquero estirado: los dos brazos juntos arriba (con la carta inclinada)
+      case "copa": return { E: [X(1.5, 20), S1 - 0.5 * HH], H: [X(0.5, 0), S1 - 1.32 * HH] }; // levanta una copa: codos abiertos por fuera del pelo y manos juntas arriba
       case "puno": return { E: [X(1.35, 14), S1 + 0.12 * HH], H: [X(1.18, 14), S1 - 0.36 * HH], puno: true }; // puño en alto (¡vamos!)
       case "corazon": return { E: [X(1.15, 8), S1 + 0.4 * HH], H: [tcx - 0.36 * T.a - s * 2 * u, S1 + 0.26 * HH], front: true }; // mano al corazón
       case "aplaude": return { E: [X(1.2, 8), S1 + 0.34 * HH], H: [tcx + s * 3 * u, S1 + 0.12 * HH], front: true };
@@ -1040,6 +1050,17 @@ export const bodyFront = (p     , o        , opts           ) => {
     const s0     = [tcx - 0.75 * T.a, torsoBot - 0.2 * HH];
     p.band([s0, [s0[0] - Math.sin(rad(25)) * 0.8 * HH, s0[1] + Math.cos(rad(25)) * 0.8 * HH]], "#c9ccd2", 3 * u, 1.2 * u, "round");
   }
+  // capa: bandera o manto sobre los hombros. {base, franjas: [[color, desde, hasta], ...] (0 arriba, 1 abajo), estrellas: [color, cuántas, x, y, radio]}
+  const manto = o.capa && ((pts, x0, x1, y0, y1) => { const M = o.capa, al = (t) => y0 + (y1 - y0) * t;
+    p.gradFill(pts, M.base, mul(M.base, SH_CLOTH), light);
+    p.clip(pts, () => {
+      for (const [c, d, h] of M.franjas ?? []) p.poly([[x0, al(d)], [(x0 + x1) / 2, al(d) + 5 * u], [x1, al(d)], [x1, al(h)], [(x0 + x1) / 2, al(h) + 5 * u], [x0, al(h)]], c, 0);
+      if (M.estrellas) { const [c, m, ex, ey, er] = M.estrellas; for (let i = 0; i < m; i++) { const t = (2 * Math.PI * i) / m - Math.PI / 2, cx = x0 + (x1 - x0) * ex + er * (y1 - y0) * Math.cos(t), cy = al(ey) + er * (y1 - y0) * Math.sin(t);
+        p.poly(Array.from({ length: 10 }, (_, k) => { const q = (Math.PI * k) / 5 - Math.PI / 2, r = (k % 2 ? 2.1 : 5.2) * u; return [cx + r * Math.cos(q), cy + r * Math.sin(q)]; }), c, 0); } }
+      for (let i = 1; i < 7; i++) { const x = x0 + ((x1 - x0) * i) / 7; p.stroke(curve([x + (tcx - x) * 0.45, y0], [x, (y0 + y1) / 2], [x + 3 * u, y1], 10), 2.6 * u, i % 2 ? "rgba(10,10,40,0.2)" : "rgba(255,255,255,0.13)"); } });
+    p.inkRing(pts, ow * 0.85, thick); });
+  if (manto) { const hy = torsoBot + 0.34 * HH, X0 = tcx - 1.95 * T.a, X1 = tcx + 1.95 * T.a, y0 = chin - 0.02 * HH, hem = []; for (let i = 0; i <= 16; i++) { const t = i / 16; hem.push([X0 + (X1 - X0) * t, hy + 5 * u * Math.sin(5 * Math.PI * t) + 0.12 * HH * (Math.abs(2 * t - 1) - 0.5)]); }
+    manto([...curve([tcx, y0], [tcx - 1.25 * T.a, y0 + 0.02 * HH], [X0, hy], 12), ...hem, ...curve([X1, hy], [tcx + 1.25 * T.a, y0 + 0.02 * HH], [tcx, y0], 12)], X0, X1, y0, hy); }
   for (const a of arms) if (!a.front && !a.over) drawArm(a);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
@@ -1083,6 +1104,8 @@ export const bodyFront = (p     , o        , opts           ) => {
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
     if (RK) pechoDetalle(p, o, tcx, T, chin, torsoBot, HH, u, seed);
+    if (manto) for (const sd of [-1, 1]) { const y0 = chin - 0.04 * HH, y1 = chin + 0.62 * HH; // las dos puntas que caen por delante de los hombros
+      manto([[tcx + sd * 0.1 * T.a, y0], ...curve([tcx + sd * 0.42 * T.a, y0 + 0.05 * HH], [tcx + sd * 0.5 * T.a, y0 + 0.3 * HH], [tcx + sd * 0.66 * T.a, y1], 8), ...curve([tcx + sd * 1.12 * T.a, y1 - 0.04 * HH], [tcx + sd * 1.12 * T.a, y0 + 0.22 * HH], [tcx + sd * 0.7 * T.a, y0 - 0.02 * HH], 8)], tcx - 1.95 * T.a, tcx + 1.95 * T.a, y0, torsoBot + 0.34 * HH); }
     if (o.toga) { // toga romana: paño que cruza del hombro izquierdo a la cadera derecha, con pliegues y ribete
       const tg = [[tcx - 1.02 * T.a, chin - 0.02 * HH], [tcx - 0.45 * T.a, chin - 0.06 * HH], [tcx + 1.05 * T.a, torsoBot - 0.28 * HH], [tcx + 1.0 * T.a, torsoBot + 0.08 * HH],
         [tcx + 0.55 * T.a, torsoBot + 0.12 * HH], [tcx - 1.05 * T.a, chin + 0.42 * HH]];
@@ -1255,6 +1278,13 @@ export const bodyFront = (p     , o        , opts           ) => {
     for (const [x, y, r] of rizos) p.ell(x, y, r, r * 0.9, o.beard, 2.4 * u);
     p.poly(base, o.beard, 0);
     for (const [x, y, r] of rizos) p.arc(x, y - r * 0.1, r * 0.55, r * 0.45, 200, 330, 1.4 * u, "rgba(120,110,100,0.45)");
+  } else if (o.beard && o.beardStyle === "corta") { // barba corta y tupida, unida al bigote: sigue la mandíbula y deja libre la boca
+    const fx0 = 300 + 7 * u * facing, mx = 300 + 8 * u * facing, bp = [];
+    for (let i = 0; i <= 26; i++) { const th = Math.PI * (i / 26), r = 1.035 + 0.02 * (i % 2); bp.push([300 + 1.5 * u * facing - H.a * 1.0 * r * Math.cos(th), hc + 0.02 * H.b + H.b * 1.03 * r * Math.sin(th) ** 0.92]); }
+    for (const [x, y] of [[0.95, -0.02], [0.87, 0.24], [0.74, 0.46], [0.56, 0.54], [0.42, 0.5], [0.31, 0.34], [0.14, 0.235], [0, 0.265], [-0.14, 0.235], [-0.31, 0.34], [-0.42, 0.5], [-0.56, 0.54], [-0.74, 0.46], [-0.87, 0.24], [-0.95, -0.02]]) bp.push([(Math.abs(x) > 0.7 ? 300 : fx0) + x * H.a, hc + y * H.b]);
+    p.poly(bp, o.beard, 2.4 * u);
+    p.clip(bp, () => { for (let i = 0; i < 46; i++) { const x = 300 + (2 * rnd(seed, 300 + i) - 1) * H.a, y = hc + (0.22 + 0.85 * rnd(seed, 360 + i)) * H.b, g0 = 360 * rnd(seed, 420 + i); p.arc(x, y, 3.4 * u, 3 * u, g0, g0 + 190, 1.2 * u, shade(o.beard, i % 3 ? 0.6 : 1.7)); } });
+    p.ell(mx, hc + 20.5 * u, 14.5 * u, 6.6 * u, skin, 0); // labios y piel alrededor de la boca
   } else if (o.beard) { // barba desordenada (náufrago): cubre mejillas y mentón, con mechones bajo la barbilla
     const bpts = [], fx0 = 300 + 5 * u * facing;
     for (let i = 0; i <= 22; i++) { const th = Math.PI * (i / 22), r = i % 2 ? 1.13 : 1.0;

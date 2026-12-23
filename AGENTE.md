@@ -18,6 +18,11 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
   `python3 cortos/motor/tools/align.py cortos/<slug>/voice.mp3 cortos/<slug>/guion.txt cortos/<slug>/words.json`
   (tiempos por frase con silencios + guion; marca `"fuente": "manual"` y "Voz de cortos" no la pisa). Revisa la tabla que imprime.
 
+## El equipo (pedido de martin 2026-12-23, obligatorio)
+Cada corto lo hace un equipo: tú eres el **director**, tres **animadores** trabajan a la vez en planos distintos y un **evaluador** nuevo, que no sabe cómo se hizo, revisa el guion,
+el borrador y el video final. martin pidió varios agentes de forma permanente, así que lanza los agentes sin preguntar. Pasos, reglas y encargos: `cortos/EQUIPO.md`. La calidad no baja: si no
+alcanza el tiempo, se atrasa la publicación.
+
 ## Pasos de cada día
 1. **Publicar el último corto terminado**
    - **Un solo video por día:** antes de publicar, mira en Metricool (`getScheduledPosts` de hoy) si ya hay un post
@@ -25,6 +30,8 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
    - Busca el release más reciente cuyo tag empiece con `v-corto-` y que NO esté en `publicados.txt` (ignora tags con `prueba`;
      un renglón con `*` como `v-corto-selkirk-*` cubre todos los tags de ese slug).
    - Comprueba que la URL del `.mp4` responde con `curl -s -o /dev/null -r 0-100 -L -w "%{http_code}"` → 200 o 206 (no uses HEAD: da 401 en el redireccionamiento).
+   - **Evaluación final:** si ese release no tiene su nota final en `/mnt/project-files/agente-videos/evaluaciones.csv`, bájalo y dáselo a un evaluador nuevo (`cortos/EVALUADOR.md`, momento 3).
+     Con `publicar`, sigue. Con un problema grave, no se publica hoy: se arregla en el paso 2 y se avisa a martin en una línea.
    - Prográmalo en Metricool (`createScheduledPost`) para hoy a la mejor hora (`getBestTimeToPostByNetwork`),
      o 19:00 si no hay datos; si ya pasó, mañana.
      - media: `https://github.com/huguviuj-source/agente-videos/releases/download/<tag>/<slug>.mp4`
@@ -32,6 +39,7 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      - tiktokData: `{"isAigc": true, "privacyOption": "PUBLIC_TO_EVERYONE", "title": <titulo>}`
      - youtubeData: `{"title": <titulo, máx 100 caracteres>, "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "EDUCATION"}`
    - Agrega el tag a `publicados.txt`, commit y push.
+   - **Mide** (sección 5 de `cortos/RETENCION.md`): agrega a la tabla los resultados reales de los cortos que cumplieron 3 o 7 días.
 2. **Hacer el corto siguiente**
    - **Lee y aplica `cortos/RETENCION.md`** (pedido de martin: historias que atrapen y retención hasta el final).
    - **Primero busca lo que se comenta hoy en Chile** (los 5 frentes de `cortos/TEMAS.md`: música y artistas, deporte, famosos y TV,
@@ -44,6 +52,7 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      - `titulo`: corto y con gancho, máx ~60 caracteres, termina en `#shorts`.
      - `descripcion` (regla de martin): SIEMPRE una sola frase corta (máx ~90 caracteres, con un emoji) seguida de
        6–8 hashtags: `#chile` (y `#historiadechile` solo si es histórico) + 3–4 del tema (nombre del artista, deporte o noticia) + `#curiosidades #shorts #parati` (o `#leyendas` si es leyenda). **Siempre `#parati`** (pedido de martin 2026-12-09).
+   - **Evaluador, momento 1 (antes de gastar créditos de voz):** pásale los tres temas con más puntaje; ver `cortos/EQUIPO.md`, paso 1.
    - **Voz (con el conector de ElevenLabs, el camino normal):**
      1. `creative_generate_speech` con el texto de `guion.txt`, `model_id: eleven_multilingual_v2`,
         `voice_id: Ol36Ik3IUXEnXKMyM7Sr`, `generations_count: 1`. Antes revisa créditos con `account_get_usage`
@@ -95,7 +104,9 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      `E.luz`, `E.brillo`; ver MOTOR.md). Edificios con `frente` hacia la calle para que tengan locales y balcones. Escenarios llenos de cosas (instancias: autos, casas, contenedores, gente caminando) y cámaras tipo dron que bajan
      sin cortar del plano general al plano medio. Ejemplo del look: `cortos/_pruebas/look/story.js`. Guía: `cortos/MOTOR.md`.
      Las escenas de prueba van en `cortos/_pruebas/` (nunca en `cortos/<slug>/`, porque eso se renderiza y se publica).
-   - Escribe `cortos/<slug>/story.js` con el motor, tomando `cortos/rinihuazo/story.js` como modelo de estructura y tiempos:
+   - **Personas reales parecidas** (pedido de martin 2026-12-23): antes de dibujar a alguien, mira fotos de prensa suyas y copia pelo, barba, tono de piel, ropa, número y colores de ese día.
+     Pelo afro corto `hairStyle: "rizos"`, barba `beard` + `beardStyle: "corta"`, `medalla`, bandera en los hombros `capa`. Si falta un rasgo, se agrega a `toonbase.js`. Ejemplo: `cortos/_pruebas/parecido`.
+   - Escribe el corto en partes, con los tres animadores a la vez (`cortos/EQUIPO.md`; plantilla `cortos/_pruebas/equipo/`: `base.js`, `story.js` y un `parteN.js` por animador):
      un plano por frase, cada reacción 0–3 cuadros antes de su palabra (tiempos en `words.json`, cuadro = t × 30;
      no copies el bloque `WARP` del Riñihuazo, que solo existe porque ese corto se re-sincronizó a una voz nueva),
      `TOTAL` = duración de la voz × 30 redondeado, `CUES` de efectos y `MUSIC.stop` en la frase del remate.
@@ -103,7 +114,8 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
      y `python3 tools/sheet.py /tmp/st /tmp/hoja.jpg`. Mira la hoja y corrige encuadres (cámara dentro de cerros o casas,
      personajes fuera del cuadro vertical, texto espejado).
    - **Prueba del espectador (obligatoria, pedido de martin 2026-12-22):** ANTES de subir `story.js`, sigue la sección 4 de `cortos/RETENCION.md`
-     (`tools/espectador.py`). Con menos de 80 o un problema GRAVE no se sube: se arregla y se prueba de nuevo.
+     (`tools/espectador.py`). Con menos de 80 o un problema GRAVE no se sube: se arregla y se prueba de nuevo. Es solo la revisión técnica (a Vozinha le dio 100 con la copa pegada al pelo):
+     después va siempre el **evaluador, momento 2**. Con `arreglar`, corrige lo grave; máximo dos vueltas.
    - **Objetos muy realistas y detallados** (pedido de martin 2026-12-22, obligatorio): todo objeto de un plano medio o cercano sale de `cortos/motor/web/objetos.js`
      (unos 50: mesa puesta, copa, pelota, micrófono, guitarra, auto, micro, cámara de TV, maleta...) o se arma con `materiales.js`; nada de cajas o cilindros lisos cerca de la cámara.
      En cada escena, al menos un plano cercano que luzca el objeto protagonista. Los personajes siguen dibujados planos. Guía: `cortos/MOTOR.md`, "Objetos realistas".

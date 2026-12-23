@@ -18,3 +18,4 @@ v-corto-pascuero-202612142036  # programado en Metricool para el 2026-12-17 18:0
 v-corto-pandepascua-202612151959  # programado en Metricool para el 2026-12-18 18:00 Santiago (TikTok + YouTube, post 471657901)
 v-corto-anonuevomar-202612162025  # programado en Metricool para el 2026-12-19 18:00 Santiago (TikTok + YouTube, post 473335446)
 v-corto-chileflaco-*  # v-corto-chileflaco-202612221541 programado en Metricool para el 2026-12-22 18:00 Santiago (TikTok + YouTube, post 480722247)
+v-corto-vozinha-202612221932  # primera versión, reemplazada por la que se hizo con el equipo de animadores y evaluador (2026-12-23); no publicar
