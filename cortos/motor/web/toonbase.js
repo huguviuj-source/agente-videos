@@ -911,7 +911,8 @@ export const bodyFront = (p     , o        , opts           ) => {
   // (referencias de ciclo de caminata: contacto → bajada → paso → subida; la cabeza y los brazos llegan unos cuadros tarde)
   const bobAt = (ph        ) => mode === "march" ? 0.025 * tall * Math.cos(2 * two * (ph - 0.04)) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * (ph - 0.04)) : 0;
   const bob = bobAt(phase), headLag = (mode === "march" || mode === "stroll") ? 0.7 * (bobAt(phase - 0.07) - bob) : 0;
-  const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
+  const bici = mode === "sit" && brazos === "manubrio"; // en bicicleta: manos al manubrio y piernas que pedalean con phase (0..1)
+  const torsoBot = bici ? sole - 0.62 * HH : mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const RK = STYLE.rick, thick = thickAngle(light), ow = (RK ? 4.4 : 5) * u;
   const legCol = RK ? INK : mix(o.pants, INK, 0.55), armCol = RK ? (o.sleeves ? o.jacket : INK) : mix(o.jacket, INK, 0.5);
@@ -920,7 +921,10 @@ export const bodyFront = (p     , o        , opts           ) => {
   // ---- legs + feet (not rotated) ----
   p.rot = null;
   if (mode === "sit") {
-    for (const side of [-1, 1]) {
+    if (bici) for (const side of [-1, 1]) {
+      const up = 0.5 + 0.5 * side * Math.sin(two * phase), y = sole - 8 * u - 0.24 * HH * up;
+      p.stroke(curve([300 + side * 15 * u, hipY], [300 + side * (30 + 12 * up) * u, (hipY + y) / 2 - 0.1 * HH * up], [300 + side * 17 * u, y], 10), legW, legCol); footStroke(p, [300 + side * 15 * u, y], [300 + side * 26 * u, y - 3 * u], footW, footCol);
+    } else for (const side of [-1, 1]) {
       const h     = [300 + side * 15 * u, hipY], k     = [300 + side * 36 * u, hipY + 0.2 * HH], f     = [300 + side * 44 * u, sole - 8 * u];
       p.stroke(curve(h, k, f), legW, legCol);
       footStroke(p, [f[0] - side * 2 * u, f[1]], [f[0] + side * 12 * u, f[1] - 5 * u], footW, footCol);
@@ -1021,7 +1025,7 @@ export const bodyFront = (p     , o        , opts           ) => {
       case "encoge": return { E: [X(1.1, 4), S1 + 0.38 * HH], H: [X(1.45, 28), S1 + 0.2 * HH], palma: true };
       case "cruzados": return { E: [X(1.12, 5), S1 + 0.42 * HH], H: [tcx - s * 0.5 * T.a, S1 + 0.34 * HH], front: true };
       case "menton": return { E: [X(0.95, 4), S1 + 0.46 * HH], H: [300 + s * 0.28 * H.a, chin - 0.04 * HH], over: true };
-      case "manubrio": return { E: [X(1.16, 12), S1 + 0.42 * HH], H: [X(0.95, 14), S1 + 0.5 * HH], front: true, puno: true }; // de frente, tomando el manubrio
+      case "manubrio": return { E: [X(1.3, 12), S1 + 0.42 * HH], H: [X(1.42, 16), S1 + 0.2 * HH], front: true, puno: true }; // de frente, tomando el manubrio
       case "guata": return { E: [X(1.42, 12), S1 + 0.4 * HH], H: [tcx + s * 0.26 * T.a, torsoBot - 0.3 * HH], front: true }; // manos en la guata (dolor de estómago, o satisfecho)
       case "boca": return { E: [X(0.9, 2), S1 + 0.42 * HH], H: [300 + s * 0.1 * H.a, hc + 0.48 * H.b], over: true };
       case "vuela": return { E: [X(0.85, 2), S1 - 0.5 * HH], H: [X(0.42, 0), S1 - 1.28 * HH] }; // arquero estirado: los dos brazos juntos arriba (con la carta inclinada)
@@ -1039,7 +1043,7 @@ export const bodyFront = (p     , o        , opts           ) => {
     const [qa, qb, t0] = q, t = clamp(t0, -0.1, 1.15), a = POSE(qa, s), b = POSE(qb, s), mezcla = (A, B) => { const [aa, ra] = polar(S, A), [ab, rb] = polar(S, B); let d = ab - aa; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
       const ang = aa + d * t, r = ra + (rb - ra) * t; return [S[0] + Math.cos(ang) * r, S[1] + Math.sin(ang) * r]; };
     const k = t < 0.5 ? a : b; return { pts: [S, mezcla(a.E, b.E), mezcla(a.H, b.H)], front: !!k.front, over: !!k.over, dedo: k.dedo, palma: k.palma, puno: k.puno, pose: true }; };
-  if (brazos && mode !== "sit" && mode !== "fall") { const lst = typeof brazos === "string" ? [brazos, brazos] : brazos;
+  if (brazos && (mode !== "sit" || bici) && mode !== "fall") { const lst = typeof brazos === "string" ? [brazos, brazos] : brazos;
     for (const [k, s] of [[0, -1], [1, 1]]) { const q = lst[k]; if (!q || (k === 1 && (prop || rifle || wave !== undefined))) continue; arms[k] = brazoPose(q, s); } }
   const drawArm = (a     ) => {
     const c = curve(a.pts[0], a.pts[1], a.pts[2]);

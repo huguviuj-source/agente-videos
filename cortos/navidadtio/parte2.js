@@ -7,7 +7,7 @@ export const CUES = [
   { t: s(C[6] + 2), k: "charango", g: 0.5 }, { t: s(w("pavo") - 4), k: "burbujas", d: 0.6, g: 0.3 }, ...[0, 1, 2, 3].map((i) => ({ t: s(C[8] + 2 + i * 9), k: "palma", g: 0.28 })), { t: s(w("diez") - 2), k: "tormento", g: 0.6 }, { t: s(w("doce") - 1), k: "tension", d: 0.6, g: 0.4 }, { t: s(GR), k: "bombo", g: 0.7 },
   { t: s(C[10]), k: "arrastre", d: 0.4, g: 0.5 }, { t: s(w("buscar")), k: "palma", g: 0.45, p: -0.3 }, { t: s(w("buscar") + 6), k: "palma", g: 0.45, p: 0.3 }, { t: s(w("Viejito")), k: "publico", d: 0.8, g: 0.35 }];
 let R;
-export function build() { R = living(); W.vapor = PT.particulas("humo", { en: [L.mesa[0], 1.08, 0.25], n: 24, f0: C[7] - 70, dur: 200, tam: 0.3, fuerza: 0.45, op: 0.45, semilla: 6 }); W.pap = PT.particulas("papelitos", { en: [0.5, 1.2, 0.8], zona: [3.4, 3, 2.2], n: 240, f0: C[4] - 40, semilla: 7, suelo: 0.02 }); }
+export function build() { R = living(); W.vapor = PT.particulas("humo", { en: [L.mesa[0], 1.08, 0.25], n: 24, f0: C[7] - 70, dur: 200, tam: 0.3, fuerza: 0.45, op: 0.2, semilla: 6 }); W.pap = PT.particulas("papelitos", { en: [0.5, 1.2, 0.8], zona: [3.4, 3, 2.2], n: 240, f0: C[4] - 40, semilla: 7, suelo: 0.02 }); }
 export function mostrar(k) { R.mostrar(PLANOS.includes(k) || [13, 14, 16, 17, 19, 20].includes(k)); W.vapor.visible = W.pap.visible = false; }
 const base = (o) => ({ light: LUZ_LIVING, reflejo: "casa", color: "calido", shadow: [0, 0, 0.5, 7], ...o });
 const MX = L.mesa[0];
