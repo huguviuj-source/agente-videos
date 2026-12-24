@@ -42,6 +42,23 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
   ([Cooperativa](https://www.cooperativa.cl/noticias/deportes/futbol/colo-colo/fichaje-mundial-vozinha-firmo-su-contrato-como-refuerzo-estrella-de/2026-08-03/172901.html), [El Tiempo](https://www.eltiempo.com/amp/deportes/que-significa-vozinha-el-origen-del-apodo-del-arquero-de-cabo-verde-que-se-enfrento-a-messi-en-el-mundial-3568985)),
   siete atajadas y 0-0 con España, de 50 mil a millones de seguidores ([El Diario NY](https://eldiariony.com/2026/06/16/de-50000-a-7-4-millones-de-seguidores-en-unas-horas-el-fenomeno-viral-de-vozinha-el-arquero-de-40-anos-de-cabo-verde/)), atajada del 97 en el 2-1 a Ñublense
   ([Infobae](https://www.infobae.com/deportes/2026/11/09/vozinha-se-consagro-campeon-con-el-colo-colo-de-chile-la-espectacular-atajada-en-el-minuto-97-que-sello-el-titulo-ante-nublense/)). No decir "primer título": ganó la Copa de Chipre 2019 con el AEL Limassol.
+- [x] 📅 🎄 A Pedro Pascal se le olvidó el tío de la Navidad chilena — `navidadtio` (agente diario 2026-12-23; solo sirve el 24-12). Verificado: Pedro a Gordon Ramsay,
+  "no se trata de la comida... es una fiesta" ([BioBio](https://www.biobiochile.cl/noticias/espectaculos-y-tv/celebridades/2026/12/21/pedro-pascal-saca-risas-al-revelar-como-celebran-los-chilenos-la-navidad-nos-emborrachamos.shtml), también La Cuarta, T13 y Cooperativa);
+  la vuelta a la manzana buscando al Viejito es costumbre conocida. Nunca se muestra al tío con los regalos: lo ven niños.
+- [x] 🎄 La batalla de aura del almuerzo de Navidad — `abuelaaura` (agente diario 2026-12-24; para el 25-12). La familia es inventada. Verificado: poses, el público decide
+  y los puntos son imaginarios ([Publimetro](https://www.publimetro.cl/social/2026/08/24/que-es-farmear-aura-la-tendencia-de-la-generacion-z-que-desconcierta-a-los-adultos/),
+  [Cooperativa](https://www.cooperativa.cl/noticias/magazine/tendencias/farmear-aura-el-fenonemo-que-se-toma-el-costanera-center/2026-08-22/184948.html),
+  [T13](https://www.t13.cl/noticia/tendencias/las-batallas-aura-saltan-las-redes-las-calles-latinoamericanas-26-8-2026)).
+
+## Primero estos: lista para jóvenes, de adolescentes a 30 y tantos (martin, 2026-12-23), en orden
+- [ ] 🕶️ **ZigZagueando, el joven que llena locales vacíos.** Una sola fuente hasta el 24-12 ([Página 7](https://www.pagina7.cl/entrevistas/zigzagueando-el-joven-que-se-hizo-viral-visitando-locales-vacios-y-cambio-vidas-de-manera-anonima/)):
+  no se hace sin una segunda. Cuida su anonimato: sin cara, contado desde los lentes, solo "ZigZagueando".
+- [ ] ⚽ **¿Cuántos completos cuesta traer a Alexis?** En desarrollo: la U reconoce contactos sin oferta formal, y el 21-12 se publicó que Montreal cuenta con él para 2027. Verificar el mismo día, no dar el fichaje por hecho.
+  [Emol](https://www.emol.com/noticias/Deportes/2026/12/23/1220774/alexissanchez-dilema-regreso-chile.html) · [Al Aire Libre](https://www.alairelibre.cl/futbol/alexis-sanchez-montreal-pretemporada-ventana-u/)
+- [ ] 🎤 **Jere Klein: de las discotecas a 512 millones de reproducciones en Chile.** 20 años, tercer Santander Arena el 11-12.
+  [The Clinic](https://www.theclinic.cl/2026/12/02/spotify-wrapped-2026-chile-ranking) · [TVN](https://www.tvn.cl/actualidad-y-tendencias/tendencias/de-las-discotecas-a-su-tercer-santander-arena-jere-klein-sigue-volando)
+- [ ] 🏠 **El 53% de los jóvenes de 25 a 29 años vive con sus papás** (11ª Encuesta Nacional de Juventudes; decir siempre el rango de edad). Tono de humor.
+  [G5](https://g5noticias.cl/2026/09/23/jovenes-en-chile-enfrentan-mayores-barreras-para-acceder-a-la-casa-propia/) · [Agricultura](https://www.radioagricultura.cl/noticias/economia/el-dificil-camino-a-la-casa-propia-mas-de-la-mitad-de-los-jovenes-de-25-a-29-anos-vive-con-sus-padres_20260922/)
 
 ## Actuales pendientes, en orden (total = entretención + interés + actualidad; buscados el 2026-12-22)
 - [ ] **50** (24+18+8) 🎤 **Kidd Voodoo: la pandemia lo dejó sin banda y terminó llenando el Monumental.** Hechos: de Maipú, tocaba en una
@@ -54,6 +71,9 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
   el cáncer de 2024 y unas 21 quimioterapias; quedó a un plato de ir a Tokio.
   [Emol](https://www.emol.com/noticias/Deportes/2026/06/04/1201937/hector-flores-record-mundial-tiro.html) ·
   [El Ovallino](https://www.elovallino.cl/municipio-de-ovalle-reconoce-al-deportista-hector-flores-tras-historica-marca-mundial-en-italia/)
+- [ ] **47** (22+16+9) 🔎 **Lo que Chile le preguntó a Google en 2026 (y Vozinha quedó entre los primeros).** Hechos: entre lo que más creció están Vozinha,
+  Haaland, "therian", "farmear aura" y el Mepco; no es lo más buscado, sino lo que más creció. Falta una segunda fuente y el orden exacto; dejar fuera los casos policiales.
+  [Radio Concierto](https://www.concierto.cl/2026/12/que-desperto-mas-curiosidad-en-chile-este-ano-google-publica-su-ranking-anual-de-tendencias-2026-con-varias-sorpresas)
 - [ ] **47** (25+13+9) 🦌 **Newenche, el huemul chileno que cruzó solo la cordillera.** Hechos: nació libre en Huilo Huilo en noviembre de 2023;
   en febrero de 2025 cruzó a Argentina, donde no se registraban huemules en esa zona hace casi 30 años; caminó más de 100 km; en
   diciembre de 2026 lo llevaron en helicóptero al Parque Nacional Lanín, donde esperan llevarle hembras. (El día del traslado varía: 15 o 16.)
