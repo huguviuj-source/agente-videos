@@ -23,3 +23,4 @@ v-corto-vozinha-202612231816  # segunda versión, el evaluador le puso 69 (míni
 v-corto-vozinha-*  # v-corto-vozinha-202612231906 programado en Metricool para el 2026-12-23 19:00 Santiago (TikTok + YouTube, post 483211740)
 v-corto-navidadtio-202612232138  # primera versión, el evaluador le puso 67,5 (mínimo 70); reemplazada por la siguiente; no publicar
 v-corto-navidadtio-*  # v-corto-navidadtio-202612232248 programado en Metricool para el 2026-12-24 18:00 Santiago (TikTok + YouTube, post 483315288)
+v-corto-abuelaaura-202612242108  # primera versión: el subtítulo tapaba el -10.000 de la pizarra; reemplazada; no publicar

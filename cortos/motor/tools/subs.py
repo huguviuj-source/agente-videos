@@ -7,6 +7,8 @@ Estilo: Archivo Black (cortos/motor/fonts), blanco con borde negro grueso, al ce
 fuera de la zona de botones de TikTok/YouTube. Si se da la carpeta de cuadros (con los caras_*.json que escribe
 render.mjs), cada bloque busca la altura que no tapa ninguna cara; si no hay choque se queda en la de siempre. Cada bloque tiene 1-3 palabras (máx ~14 letras, corta en la
 puntuación) y aparece con un pequeño "pop".
+Si al lado de words.json hay un zonas.json, sus cajas tampoco se tapan (un puntaje, un letrero, un animal):
+[{"de": cuadro, "a": cuadro, "caja": [x0, y0, x1, y1]}], en fracciones de la pantalla.
 """
 import glob, json, os, re, sys
 from pathlib import Path
@@ -31,6 +33,15 @@ def leer_caras(carpeta):
     caras = {}
     for a in glob.glob(os.path.join(carpeta, "caras_*.json")):
         caras.update({int(k): v for k, v in json.loads(Path(a).read_text()).items()})
+    return caras
+
+
+def sumar_zonas(caras, wj):
+    """agrega a las caras las cajas de zonas.json (junto a words.json), si existe"""
+    z = Path(wj).with_name("zonas.json")
+    for d in json.loads(z.read_text()) if z.exists() else []:
+        for f in range(d["de"], d["a"] + 1):
+            caras[f] = caras.get(f, []) + [d["caja"]]
     return caras
 
 
@@ -64,7 +75,7 @@ def elegir_alturas(bloques, caras):
 
 def main():
     wj, guion, out = sys.argv[1:4]
-    caras = leer_caras(sys.argv[4]) if len(sys.argv) > 4 else {}
+    caras = sumar_zonas(leer_caras(sys.argv[4]) if len(sys.argv) > 4 else {}, wj)
     evs = bloques_de(wj, guion)
     ys = elegir_alturas(evs, caras)
     ev = [f"Dialogue: 0,{tc(t0)},{tc(t1)},W,,0,0,0,,{{\\pos(540,{y})\\fscx112\\fscy112\\t(0,90,\\fscx100\\fscy100)}}{txt}"

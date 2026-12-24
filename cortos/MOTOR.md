@@ -293,3 +293,5 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
 - `cortos/abuelaaura/base.js` se puede importar desde otro corto: patio con parrón y mesa, `marcador` (pizarra de puntaje de Don Pancho),
   `numero` (número dorado que flota), `papasMayo` y `ensalada`. Los postes del parrón van en x -2,85 y 1,95 para no tapar la puerta.
 - Lección: un número en pantalla tiene que verse desde la palabra que lo dice y quedarse al menos medio segundo.
+- `cortos/<slug>/zonas.json` (opcional): cajas que el subtítulo no puede tapar, además de las caras. Úsalo siempre que haya un número o un letrero
+  a la altura normal del subtítulo (62 % del alto). Formato en `tools/subs.py`. Si el video ya se renderizó, basta con subir `terminar.txt`.
