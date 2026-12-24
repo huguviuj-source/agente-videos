@@ -45,6 +45,20 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
 - [x] 📅 🎄 A Pedro Pascal se le olvidó el tío de la Navidad chilena — `navidadtio` (agente diario 2026-12-23; solo sirve el 24-12). Verificado: Pedro a Gordon Ramsay,
   "no se trata de la comida... es una fiesta" ([BioBio](https://www.biobiochile.cl/noticias/espectaculos-y-tv/celebridades/2026/12/21/pedro-pascal-saca-risas-al-revelar-como-celebran-los-chilenos-la-navidad-nos-emborrachamos.shtml), también La Cuarta, T13 y Cooperativa);
   la vuelta a la manzana buscando al Viejito es costumbre conocida. Nunca se muestra al tío con los regalos: lo ven niños.
+- [x] 🎄 La batalla de aura del almuerzo de Navidad — `abuelaaura` (agente diario 2026-12-24; para el 25-12). La familia es inventada. Verificado: poses, el público decide
+  y los puntos son imaginarios ([Publimetro](https://www.publimetro.cl/social/2026/08/24/que-es-farmear-aura-la-tendencia-de-la-generacion-z-que-desconcierta-a-los-adultos/),
+  [Cooperativa](https://www.cooperativa.cl/noticias/magazine/tendencias/farmear-aura-el-fenonemo-que-se-toma-el-costanera-center/2026-08-22/184948.html),
+  [T13](https://www.t13.cl/noticia/tendencias/las-batallas-aura-saltan-las-redes-las-calles-latinoamericanas-26-8-2026)).
+
+## Primero estos: lista para jóvenes, de adolescentes a 30 y tantos (martin, 2026-12-23), en orden
+- [ ] 🕶️ **ZigZagueando, el joven que llena locales vacíos.** Una sola fuente hasta el 24-12 ([Página 7](https://www.pagina7.cl/entrevistas/zigzagueando-el-joven-que-se-hizo-viral-visitando-locales-vacios-y-cambio-vidas-de-manera-anonima/)):
+  no se hace sin una segunda. Cuida su anonimato: sin cara, contado desde los lentes, solo "ZigZagueando".
+- [ ] ⚽ **¿Cuántos completos cuesta traer a Alexis?** En desarrollo: la U reconoce contactos sin oferta formal, y el 21-12 se publicó que Montreal cuenta con él para 2027. Verificar el mismo día, no dar el fichaje por hecho.
+  [Emol](https://www.emol.com/noticias/Deportes/2026/12/23/1220774/alexissanchez-dilema-regreso-chile.html) · [Al Aire Libre](https://www.alairelibre.cl/futbol/alexis-sanchez-montreal-pretemporada-ventana-u/)
+- [ ] 🎤 **Jere Klein: de las discotecas a 512 millones de reproducciones en Chile.** 20 años, tercer Santander Arena el 11-12.
+  [The Clinic](https://www.theclinic.cl/2026/12/02/spotify-wrapped-2026-chile-ranking) · [TVN](https://www.tvn.cl/actualidad-y-tendencias/tendencias/de-las-discotecas-a-su-tercer-santander-arena-jere-klein-sigue-volando)
+- [ ] 🏠 **El 53% de los jóvenes de 25 a 29 años vive con sus papás** (11ª Encuesta Nacional de Juventudes; decir siempre el rango de edad). Tono de humor.
+  [G5](https://g5noticias.cl/2026/09/23/jovenes-en-chile-enfrentan-mayores-barreras-para-acceder-a-la-casa-propia/) · [Agricultura](https://www.radioagricultura.cl/noticias/economia/el-dificil-camino-a-la-casa-propia-mas-de-la-mitad-de-los-jovenes-de-25-a-29-anos-vive-con-sus-padres_20260922/)
 
 ## Actuales pendientes, en orden (total = entretención + interés + actualidad; buscados el 2026-12-22)
 - [ ] **50** (24+18+8) 🎤 **Kidd Voodoo: la pandemia lo dejó sin banda y terminó llenando el Monumental.** Hechos: de Maipú, tocaba en una

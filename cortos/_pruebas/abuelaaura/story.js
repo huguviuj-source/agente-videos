@@ -1,0 +1,10 @@
+// Prueba: patio con parrón, marcador de aura, números y elenco del corto "la batalla de aura del almuerzo de Navidad".
+import { E, O, carta, patio, P, LUZ_PATIO, LUZ_ABUELA, GAFAS, marcador, numero } from "/abuelaaura/base.js";
+export const LOOK = "suave", EXPO = 1.25, TOTAL = 8, CUES = [], MUSIC = { bpm: 100, stop: 99, drone: false };
+let R, B, N1;
+export function build() { R = patio(); B = marcador(); N1 = numero("+1.000"); }
+export function frame(f) { const n = Math.round(f); R.anim(f, { luces: n !== 4, agua: n === 5, cortina: n === 6 ? 1 : 0 }); B.pon(9, [[0, n === 1 ? "-10.000" : "+100"]], { x: 1.5, z: 2.2 }); N1.pon(20, 0, { x: -2.1, y: 2.35, z: 0.6 }); if (n !== 3) N1.fuera();
+  const cam = [{ pos: [0.2, 1.7, 5.4], look: [0.2, 1.3, -1], fov: 52 }, { pos: [0.75, 1.5, 5.0], look: [0.75, 1.1, 2], fov: 44 }, { pos: [0.3, 1.45, 1.3], look: [0.3, 0.9, -0.6], fov: 48 }, { pos: [-1.9, 0.9, 4.0], look: [-2.0, 1.45, 0.7], fov: 50 }, { pos: [0.6, 1.7, 3.8], look: [2.0, 1.3, -2], fov: 52 }, { pos: [-1.7, 1.6, 0.9], look: [-4.0, 1.05, -0.5], fov: 48 }, { pos: [-1.4, 1.3, 0.4], look: [-1.5, 1.15, -3.5], fov: 46 }, { pos: [3.6, 1.8, 1.2], look: [-4, 1.6, 2.0], fov: 55 }][n];
+  const comen = [["mama", -0.8], ["nino", -0.05], ["nina", 0.7], ["papa", 1.45]].map(([q, x]) => carta(q, x, -1.42, {}, { expr: "feliz" }, { blob: false, y: q[0] === "n" ? 0.25 : 0 }));
+  const actors = n === 1 ? [carta("pancho", 0.35, 2.0, {}, { expr: "orgullo", brazos: ["jarra", "senala"] })] : n === 3 ? [carta("primo", P.silla[0], P.silla[2], {}, { expr: "picaro", brazos: "cruzados" }, { y: P.asiento }, { gafas: GAFAS })] : n === 5 ? [carta("primo", -3.4, -0.6, {}, { expr: "triste", brazos: ["explica", "explica"] }, {}, { mayo: 1 })] : n === 6 ? [carta("abuela", -1.55, -3.5, {}, { expr: "stern", brazos: "jarra" })] : [...comen, carta("abuela", -1.35, 0.5, {}, { expr: "stern", brazos: "jarra" }), carta("primo", 1.0, 1.3, {}, { expr: "nervous", gafasY: 14 }, {}, { gafas: GAFAS, mayo: 1 })];
+  return { cam, actors: n === 2 ? comen : actors, light: n === 4 || n === 6 ? LUZ_ABUELA : LUZ_PATIO, reflejo: "dia", color: "vivo", shadow: [0, 0, 0, 7], dof: { cInf: 0 } }; }

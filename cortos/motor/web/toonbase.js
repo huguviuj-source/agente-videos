@@ -892,6 +892,11 @@ const pechoDetalle = (p, o, tcx, T, chin, torsoBot, HH, u, seed) => {
     p.poly([[pk - 11 * u, py], [pk + 11 * u, py], [pk + 11 * u, py + 18 * u], [pk - 11 * u, py + 18 * u]], shade(o.jacket, 0.93), 1.3 * u); }
   if (o.nombre) { const nx = tcx + 0.5 * T.a, ny = chin + 0.25 * HH; p.poly([[nx - 12 * u, ny], [nx + 12 * u, ny], [nx + 12 * u, ny + 9 * u], [nx - 12 * u, ny + 9 * u]], "#fbfaf6", 1.2 * u); p.stroke([[nx - 9 * u, ny + 3.5 * u], [nx + 7 * u, ny + 3.5 * u]], 1.3 * u, "#5a6470"); p.stroke([[nx - 9 * u, ny + 6.5 * u], [nx + 3 * u, ny + 6.5 * u]], 1 * u, "#8a949e"); p.ell(nx - 9 * u, ny + 1.5 * u, 2 * u, 1.2 * u, o.nombreCol ?? "#2f6fb5", 0); }
   if (o.insignia) { const ix = tcx - 0.5 * T.a, iy = chin + 0.22 * HH; p.poly([[ix - 7 * u, iy], [ix + 7 * u, iy], [ix + 7 * u, iy + 8 * u], [ix, iy + 14 * u], [ix - 7 * u, iy + 8 * u]], o.insignia, 1.3 * u); p.dot(ix, iy + 6 * u, 2.4 * u, shade(o.insignia, 0.7)); p.dot(ix - 2 * u, iy + 4 * u, 1 * u, "rgba(255,255,255,0.7)"); }
+  if (o.mayo) { const k = Math.min(1, o.mayo), mx = tcx + 0.1 * T.a, my = chin + 0.42 * HH, cr = "#fff3c4", bo = 1.6 * u; // plasta de papa mayo en el pecho que chorrea (0..1)
+    for (const [dx, l, r] of [[-11, 26, 4.2], [2, 40, 5], [13, 20, 3.8]]) p.band([[mx + dx * u, my], [mx + dx * u, my + l * k * u]], cr, 2 * r * u, bo, "round");
+    p.poly(Array.from({ length: 44 }, (_, i) => { const t = (i / 44) * 6.283, r = (20 + 3.2 * Math.sin(t * 5 + 1) + 1.8 * Math.sin(t * 3)) * u * (0.35 + 0.65 * k); return [mx + r * 1.15 * Math.cos(t), my + r * 0.85 * Math.sin(t)]; }), cr, bo);
+    for (const [dx, dy, a, c] of [[-8, -4, 20, "#f0cf5a"], [7, 3, -15, "#f3d768"], [0, 9, 40, "#ecc84e"]]) { const q = 6 * u * k, A = (a * Math.PI) / 180, R = ([x, y]) => [mx + dx * u + x * Math.cos(A) - y * Math.sin(A), my + dy * u + x * Math.sin(A) + y * Math.cos(A)]; p.poly([[-q, -q], [q, -q], [q, q], [-q, q]].map(R), c, 1.2 * u); }
+    for (let i = 0; i < 7; i++) p.dot(mx + (rnd(seed, 200 + i) - 0.5) * 34 * u, my + (rnd(seed, 210 + i) - 0.5) * 22 * u, 1.5 * u, "#4f9a3e"); }
   if (o.franja) p.band([[tcx - 1.0 * T.a, chin + 0.36 * HH], [tcx + 1.0 * T.a, chin + 0.36 * HH]], o.franja, 0.13 * HH, 1.2 * u);
   if (o.numero != null) { const g = p.g, [nx, ny] = p.P(tcx, chin + 0.58 * HH); g.save(); g.translate(nx, ny); if (p.rot) g.rotate(p.rot[0]); g.font = `900 ${0.46 * HH}px "Archivo Black", "DejaVu Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 5 * u; g.strokeStyle = INK; g.strokeText(o.numero, 0, 0); g.fillStyle = o.numeroCol ?? "#ffffff"; g.fillText(o.numero, 0, 0); g.restore(); }
   if (o.cadena) { const c = curve([tcx - 0.42 * T.a, y], [tcx, chin + 0.62 * HH], [tcx + 0.42 * T.a, y], 22); p.stroke(c, 3.6 * u, INK); for (const q of c) p.dot(q[0], q[1], 1.9 * u, o.cadena); const [mx, my] = c[11]; p.ell(mx, my + 5 * u, 5 * u, 5 * u, o.cadena, 1.6 * u); p.dot(mx - 1.4 * u, my + 3.6 * u, 1.2 * u, "#fff6cc"); }
@@ -1326,9 +1331,9 @@ export const bodyFront = (p     , o        , opts           ) => {
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "casco";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", opts);
-  if (o.gafas) { const fx = 300 + 7 * u * facing; // lentes de sol (cantantes): cristal oscuro con reflejo
+  if (o.gafas) { const fx = 300 + 7 * u * facing, hc0 = hc; { const hc = hc0 + (opts.gafasY ?? 0) * u; // opts.gafasY: baja (+) o sube (-) los lentes; 16 = se le caen a la nariz. lentes de sol (cantantes): cristal oscuro con reflejo
     for (const sd of [-1, 1]) { p.poly(rrect(fx + sd * 13 * u - 10.5 * u, hc - 7 * u, fx + sd * 13 * u + 10.5 * u, hc + 7.5 * u, 5 * u), o.gafas, 2.2 * u); p.stroke([[fx + sd * 13 * u - 5 * u, hc + 3 * u], [fx + sd * 13 * u, hc - 4 * u]], 2 * u, "rgba(255,255,255,0.55)"); }
-    p.stroke([[fx - 3 * u, hc - 3 * u], [fx + 3 * u, hc - 3 * u]], 3 * u); for (const sd of [-1, 1]) p.stroke([[fx + sd * 23 * u, hc - 3 * u], [300 + sd * H.a * 0.98, hc - 5 * u]], 2.6 * u); }
+    p.stroke([[fx - 3 * u, hc - 3 * u], [fx + 3 * u, hc - 3 * u]], 3 * u); for (const sd of [-1, 1]) p.stroke([[fx + sd * 23 * u, hc - 3 * u], [300 + sd * H.a * 0.98, hc0 - 5 * u]], 2.6 * u); } }
   if (o.vincha) p.band(curve([300 - H.a * 0.97, hc - 0.36 * H.b], [300, hc - 0.6 * H.b], [300 + H.a * 0.97, hc - 0.36 * H.b], 14), o.vincha, 0.1 * HH, 1.6 * u); // vincha de deportista
   if (o.glasses) { const fx = 300 + 7 * u * facing; // anteojos redondos de marco fino
     for (const sd of [-1, 1]) p.arc(fx + sd * 13 * u, hc, 10 * u, 10 * u, 0, 360, 2.2 * u, o.glasses);

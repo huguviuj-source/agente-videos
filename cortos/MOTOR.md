@@ -286,3 +286,10 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
   `const g = E.mezclaGestos(E.vivo(f, 4), E.gesto(f, 86, "sorpresa"));
    actors.push({ x, y: 0, z, outfit: E.DON_PANCHO, seed: 4, s: 0.85, bob: g.bob, sq: g.sq, roll: g.roll, sx: g.sx,
      opts: { mode: "stand", expr: "shock", blink: g.blink, tilt: g.tilt, headTilt: g.headTilt, look: g.look, nod: g.nod } });`
+
+## Piezas nuevas del corto `abuelaaura` (2026-12-24)
+- Personajes: `opts.gafasY` mueve los lentes en la cara (para ponérselos o sacárselos); ropa `mayo: 0..1` hace crecer una mancha en la polera.
+- Perro (`animales.js`): `orejas: "caidas"`, `collar: "#d8262e"`, `lengua: true`. Sin orejas caídas ni collar, de cerca parece venado.
+- `cortos/abuelaaura/base.js` se puede importar desde otro corto: patio con parrón y mesa, `marcador` (pizarra de puntaje de Don Pancho),
+  `numero` (número dorado que flota), `papasMayo` y `ensalada`. Los postes del parrón van en x -2,85 y 1,95 para no tapar la puerta.
+- Lección: un número en pantalla tiene que verse desde la palabra que lo dice y quedarse al menos medio segundo.
