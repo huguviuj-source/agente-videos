@@ -208,6 +208,9 @@ En `CUES`: `{t, k, d?, g?, p?, r?}`. `p` = izquierda −1 a derecha 1. `r` = eco
 - Objetos: `A.pelota(r)`, `A.copa(s)`, `A.disco(s)`, `A.telefono({alto})` con `.pantalla(clave, dibujo)` y `A.pantallaViral`, `A.confeti(n, zona, colores, f0)`.
 - Ropa (`E.OFICIOS`): futbolista, arquero, arbitro, entrenador, hincha, urbano, cantante, rockero, animador, reportera, nadador, tirador, canoista. Claves:
   `short medias guantes numero franja gafas vincha cadena medalla pelo: "largo" hairStyle: "rulos"`; `prop: "microfono" | "celular" | "trofeo"`.
+  Más claves (corto `navidadtio`): `hairStyle: "puntas"` (mechones cortos parados) y `"atras"` (hacia atrás, con `canas: true` en las sienes),
+  `beard: true` + `beardStyle: "candado"` (perilla corta), `panuelo: color` (pañuelo suelto al cuello), `cinta: color` (moño de regalo pegado en la manga);
+  poses de brazos `"guata"` (mano en la barriga) y `"manubrio"` (de frente, en bicicleta). Los vestidos llevan el `pattern` también de frente.
 - Personas reales: se reconocen por pelo, ropa, colores y lo que hacen, sin burlarse de su cuerpo. Camisetas lisas, sin escudos ni marcas.
 - Si una historia usa dos escenarios, mételos en grupos y muestra uno por plano (ver `_pruebas/actualidad`).
 
@@ -283,3 +286,12 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
   `const g = E.mezclaGestos(E.vivo(f, 4), E.gesto(f, 86, "sorpresa"));
    actors.push({ x, y: 0, z, outfit: E.DON_PANCHO, seed: 4, s: 0.85, bob: g.bob, sq: g.sq, roll: g.roll, sx: g.sx,
      opts: { mode: "stand", expr: "shock", blink: g.blink, tilt: g.tilt, headTilt: g.headTilt, look: g.look, nod: g.nod } });`
+
+## Piezas nuevas del corto `abuelaaura` (2026-12-24)
+- Personajes: `opts.gafasY` mueve los lentes en la cara (para ponérselos o sacárselos); ropa `mayo: 0..1` hace crecer una mancha en la polera.
+- Perro (`animales.js`): `orejas: "caidas"`, `collar: "#d8262e"`, `lengua: true`. Sin orejas caídas ni collar, de cerca parece venado.
+- `cortos/abuelaaura/base.js` se puede importar desde otro corto: patio con parrón y mesa, `marcador` (pizarra de puntaje de Don Pancho),
+  `numero` (número dorado que flota), `papasMayo` y `ensalada`. Los postes del parrón van en x -2,85 y 1,95 para no tapar la puerta.
+- Lección: un número en pantalla tiene que verse desde la palabra que lo dice y quedarse al menos medio segundo.
+- `cortos/<slug>/zonas.json` (opcional): cajas que el subtítulo no puede tapar, además de las caras. Úsalo siempre que haya un número o un letrero
+  a la altura normal del subtítulo (62 % del alto). Formato en `tools/subs.py`. Si el video ya se renderizó, basta con subir `terminar.txt`.

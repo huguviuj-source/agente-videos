@@ -142,7 +142,7 @@ const ESP = {
     cuello: [0.3, 40, 0.13, 0.1, 0, 0, 0.95], cabeza: [0.29, 0.112, 0.66, -42, 0.1, 1.0, 0.08], oreja: [0.13, 0.05, "horiz", -15], cola: [0.14, 0.06, "corta", -40], ojo: 0.38,
     pelo: "lana", pezuna: "dos", lanuda: true, colores: [["#f1ece0", "#f1ece0", "#2a2420"], ["#ece5d6", "#ece5d6", "#e6dccb"], ["#3a3230", "#3a3230", "#2a2420"]] },
   perro: { pata: 0.46, L: 0.62, rw: 0.135, rh: 0.18, panza: 0.88, talle: 0.78, cruz: 0.03, prop: [0.32, 0.36, 0.07], grosor: 0.85,
-    cuello: [0.26, 50, 0.1, 0.075, 0.02, 0.05, 0.9], cabeza: [0.3, 0.1, 0.42, -12, 0.1, 0.85, 0.2], oreja: [0.13, 0.065, "punta", 5], cola: [0.32, 0.04, "rulo", 60], ojo: 0.3,
+    cuello: [0.18, 50, 0.112, 0.088, 0.02, 0.05, 0.9], cabeza: [0.29, 0.112, 0.46, -12, 0.1, 0.85, 0.2], oreja: [0.13, 0.065, "punta", 5], cola: [0.32, 0.04, "rulo", 60], ojo: 0.3,
     pelo: "corto", pezuna: "pata", marca: "pecho", colores: [["#b5763a", "#f0e2c8", "#2a1e18"], ["#2a2624", "#d8cfc0", "#161210"], ["#d9b27a", "#f4ead6", "#3a2a20"], ["#6a4a34", "#c9b090", "#2a1e18"]] },
 };
 // pasos (referencia: animación de cuadrúpedos): fase de pisada de cada pata [DI, DD, TI, TD], fracción de apoyo, amplitud
@@ -451,12 +451,14 @@ export function animal(tipo, x, z, o = {}) {
     const m = malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, hr * 0.022, 5), mLab, cabRot, false); m.userData.nd = "hide"; }
   if (D.labio) { const pts = [[0.95, 0], [0.985, 0], [1, 0], [0.985, Math.PI]].map(([t, a]) => new THREE.Vector3(...surf(atH, t, a, 0.004))); const m = malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 6, hr * 0.02, 5), mLab, cabRot, false); m.userData.nd = "hide"; }
   // orejas (con interior más oscuro o rosado)
-  const [ol, ow, oTipo, oAng] = D.oreja, orejas = [];
+  const caidas = tipo === "perro" && o.orejas === "caidas", [ol, ow, oTipo, oAng] = caidas ? [0.19, 0.085, "caida", 0] : D.oreja, orejas = []; // perro quiltro: { orejas: "caidas", collar: "#d8262e", lengua: true }
+  if (o.lengua) { const le = malla(new THREE.SphereGeometry(1, 20, 14), matLiso("#e8788a", 0.35), cabRot); le.scale.set(hl * 0.2, hr * 0.06, hr * 0.26); le.position.set(hl * 0.84, -hr * 0.62, hr * 0.12); le.rotation.z = -1.0; }
+  if (o.collar) { const co = new THREE.Group(); co.position.set(-hr * 0.35, -hr * 0.95, 0); co.rotation.z = -0.6; cabRot.add(co); const t = malla(new THREE.TorusGeometry(hr * 0.93, hr * 0.13, 12, 40).rotateX(Math.PI / 2), matLiso(o.collar, 0.5), co); t.scale.set(1.12, 1, 1); const pl = malla(new THREE.CylinderGeometry(hr * 0.24, hr * 0.24, hr * 0.06, 24).rotateZ(Math.PI / 2), matLiso("#f2c14a", 0.2), co); pl.position.set(hr * 1.2, -hr * 0.25, 0); }
   for (const sz of [-1, 1]) { const op = new THREE.Group(); op.position.set(-hr * 0.18, hr * 0.7, sz * hr * 0.5); cabRot.add(op);
     const g = new THREE.SphereGeometry(1, 12, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let px = p.getX(i) * ow, py = (p.getY(i) + 1) * ol / 2, pz = p.getZ(i) * ow * 0.35; const v = py / ol; px *= 1 - 0.55 * v * v; if (oTipo === "banana") px += ow * (0.6 * v * v - 0.3 * v * v * v); pz -= ow * 0.25 * (1 - Math.abs(p.getX(i))) * (p.getZ(i) > 0 ? 1 : 0) * 0.8; p.setXYZ(i, px, py, pz); }
-    g.computeVertexNormals(); colorear(g, cara); malla(g, mC, op);
+    g.computeVertexNormals(); colorear(g, caidas ? cOsc : cara); malla(g, mC, op);
     const gi = g.clone(); gi.scale(0.62, 0.84, 0.45); colorear(gi, tipo === "vaca" || tipo === "oveja" || tipo === "perro" ? [196, 130, 120] : cOsc.map((q) => q * 0.55)); const inn = malla(gi, mC, op, false); inn.position.set(0, ol * 0.06, sz * ow * 0.16);
-    const base = oTipo === "horiz" ? [sz * 1.35, 0, 0.2] : oTipo === "banana" ? [sz * 0.18, 0, -0.1] : [sz * 0.35, 0, -0.15];
+    const base = oTipo === "caida" ? [sz * 2.55, 0, 0.1] : oTipo === "horiz" ? [sz * 1.35, 0, 0.2] : oTipo === "banana" ? [sz * 0.18, 0, -0.1] : [sz * 0.35, 0, -0.15];
     op.rotation.set(base[0], base[1], base[2] + (oAng * Math.PI) / 180 - ha); op.userData.base = op.rotation.clone(); orejas.push(op);
     if (o.adornos && tipo === "llama") { const cols = ["#e2453c", "#f4c430", "#3d8fd6", "#e85fa0", "#3fae5a"]; for (let k = 0; k < 3; k++) { const cc = cols[(sd + k + (sz > 0 ? 2 : 0)) % 5], b = bola(0.026 + 0.006 * k, cc, op, 0, ol * (0.3 + 0.2 * k), sz * 0.012, 1, 1, 1, 0.95); b.material = mat("animPompon" + cc, () => { const t = PELO.lana(); return std({ color: cc, map: t.map, bumpMap: t.bump, bumpScale: 1.5, roughness: 1 }); }); }
       const lazo = malla(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 4), matLiso(cols[(sd + 1) % 5], 0.9), op, false); lazo.position.set(0.02, ol * 0.28, sz * 0.02); lazo.rotation.z = 0.5; }
