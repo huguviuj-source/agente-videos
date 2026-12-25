@@ -45,16 +45,28 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
 - [x] 📅 🎄 A Pedro Pascal se le olvidó el tío de la Navidad chilena — `navidadtio` (agente diario 2026-12-23; solo sirve el 24-12). Verificado: Pedro a Gordon Ramsay,
   "no se trata de la comida... es una fiesta" ([BioBio](https://www.biobiochile.cl/noticias/espectaculos-y-tv/celebridades/2026/12/21/pedro-pascal-saca-risas-al-revelar-como-celebran-los-chilenos-la-navidad-nos-emborrachamos.shtml), también La Cuarta, T13 y Cooperativa);
   la vuelta a la manzana buscando al Viejito es costumbre conocida. Nunca se muestra al tío con los regalos: lo ven niños.
+- [x] ⚽ ¿Cuántos completos cuesta Alexis Sánchez? — `alexiscompletos` (agente diario 2026-12-25; para el 26-12). Verificado: sueldo base US$2.640.000 al año
+  ([Prensa Fútbol](https://www.prensafutbol.cl/alexis-sanchez-y-un-sueldo-que-complica-a-la-u/), [Emol](https://www.emol.com/noticias/Deportes/2026/12/23/1220774/alexissanchez-dilema-regreso-chile.html)),
+  en la U ganaría menos ([RedGol](https://redgol.cl/udechile/mientras-en-cf-montreal-recibe-us26-millones-este-seria-el-sueldo-de-alexis-sanchez-en-universidad-de-chile)),
+  la U reconoce el interés ([La Nación](https://www.lanacion.cl/presidente-de-azul-azul-confirmo-acercamientos-para-el-fichaje-de-alexis-es-alguien-que-nos-interesa/)),
+  sin acuerdo al 25-12 ([Cooperativa](https://www.cooperativa.cl/noticias/deportes/futbol/universidad-de-chile/la-u-afronta-dificultades-en-el-sueno-de-fichar-a-alexis-sanchez/2026-12-24/151104.html),
+  [Al Aire Libre](https://alairelibre.cl/futbol/campeonato-nacional/mercado-de-fichajes-hoy-viernes-25-diciembre)), completo a $3.000
+  ([Fudo](https://blog.fu.do/cuatro-regiones-de-chile-cobran-exactamente-3.000-por-el-completo)), dólar a $1.012,93
+  ([Infobae](https://www.infobae.com/noticias/2026/12/24/dolar-hoy-en-chile-cotizacion-de-cierre-del-24-de-diciembre/)). Cuenta: unos 891.000 completos al año, 102 por hora;
+  18 por hincha con unos 48 mil en el Nacional; en fila (18 cm) unos 160 km. El fin de su contrato sale distinto según la fuente: no se usó.
 - [x] 🎄 La batalla de aura del almuerzo de Navidad — `abuelaaura` (agente diario 2026-12-24; para el 25-12). La familia es inventada. Verificado: poses, el público decide
   y los puntos son imaginarios ([Publimetro](https://www.publimetro.cl/social/2026/08/24/que-es-farmear-aura-la-tendencia-de-la-generacion-z-que-desconcierta-a-los-adultos/),
   [Cooperativa](https://www.cooperativa.cl/noticias/magazine/tendencias/farmear-aura-el-fenonemo-que-se-toma-el-costanera-center/2026-08-22/184948.html),
   [T13](https://www.t13.cl/noticia/tendencias/las-batallas-aura-saltan-las-redes-las-calles-latinoamericanas-26-8-2026)).
 
 ## Primero estos: lista para jóvenes, de adolescentes a 30 y tantos (martin, 2026-12-23), en orden
+- [ ] 🚌 **El japonés que se sorprendió con los dulces de La Ligua en el bus** (25-12; segundo en la evaluación de temas de ese día, primero de la lista para el 26-12).
+  [RadioActiva](https://www.radioactiva.cl/2026/12/japones-quedo-sin-palabras-por-tradicion-chilena-tras-subir-a-un-bus-nunca-habia-visto-algo-parecido),
+  [FMDOS](https://www.fmdos.cl/noticias/tiktoker-japones-vive-choque-cultural-tras-descubrir-popular-practica-en-los-buses-de-chile-en-mi-pais-nunca-he-visto-algo-asi).
+  Historia: las "palomitas" de la Ruta 5 ([BioBio](https://www.biobiochile.cl/noticias/2009/10/06/dulceros-de-la-ligua-son-declarados-patrimonio-cultural-vivo.shtml),
+  [Cultura](https://www.cultura.gob.cl/actualidad/tradicion-de-los-dulces-de-la-ligua-ingresa-al-registro-de-patrimonio-cultural-inmaterial/)). Del tren al bus y a la carretera. ZigZagueando seguía con una sola fuente el 25-12.
 - [ ] 🕶️ **ZigZagueando, el joven que llena locales vacíos.** Una sola fuente hasta el 24-12 ([Página 7](https://www.pagina7.cl/entrevistas/zigzagueando-el-joven-que-se-hizo-viral-visitando-locales-vacios-y-cambio-vidas-de-manera-anonima/)):
   no se hace sin una segunda. Cuida su anonimato: sin cara, contado desde los lentes, solo "ZigZagueando".
-- [ ] ⚽ **¿Cuántos completos cuesta traer a Alexis?** En desarrollo: la U reconoce contactos sin oferta formal, y el 21-12 se publicó que Montreal cuenta con él para 2027. Verificar el mismo día, no dar el fichaje por hecho.
-  [Emol](https://www.emol.com/noticias/Deportes/2026/12/23/1220774/alexissanchez-dilema-regreso-chile.html) · [Al Aire Libre](https://www.alairelibre.cl/futbol/alexis-sanchez-montreal-pretemporada-ventana-u/)
 - [ ] 🎤 **Jere Klein: de las discotecas a 512 millones de reproducciones en Chile.** 20 años, tercer Santander Arena el 11-12.
   [The Clinic](https://www.theclinic.cl/2026/12/02/spotify-wrapped-2026-chile-ranking) · [TVN](https://www.tvn.cl/actualidad-y-tendencias/tendencias/de-las-discotecas-a-su-tercer-santander-arena-jere-klein-sigue-volando)
 - [ ] 🏠 **El 53% de los jóvenes de 25 a 29 años vive con sus papás** (11ª Encuesta Nacional de Juventudes; decir siempre el rango de edad). Tono de humor.
