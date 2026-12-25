@@ -25,3 +25,4 @@ v-corto-navidadtio-202612232138  # primera versión, el evaluador le puso 67,5 (
 v-corto-navidadtio-*  # v-corto-navidadtio-202612232248 programado en Metricool para el 2026-12-24 18:00 Santiago (TikTok + YouTube, post 483315288)
 v-corto-abuelaaura-202612242108  # primera versión: el subtítulo tapaba el -10.000 de la pizarra; reemplazada; no publicar
 v-corto-abuelaaura-*  # v-corto-abuelaaura-202612242113 programado en Metricool para el 2026-12-25 18:00 Santiago (TikTok + YouTube, post 484811471)
+v-corto-alexiscompletos-*  # v-corto-alexiscompletos-202612252050 programado en Metricool para el 2026-12-26 18:00 Santiago (TikTok + YouTube, post 486000676)
