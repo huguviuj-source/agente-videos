@@ -4,7 +4,7 @@ import { headBlob } from "/motor/web/toonbase.js";
 export const PLANOS = [0, 1, 2, 3, 18, 19];
 const V3 = THREE.Vector3, L = E.lerp, c1 = E.clamp01, sm = E.smooth, mod = (a, n) => ((a % n) + n) % n;
 const PAS = w("pastelería"), SEN = w("señor"), CAN = w("canasto"), DUL = w("dulces"), LIG = w("Ligua"), AVI = w("avión"), MIRA = w("Mira"), PASI = w("pasillo");
-const FUERA = C[18] + 13, GOL = PAS - 2, ABRE = PASI - 2, CLAVA = w("de", 0) - 1, CAE3 = DUL + 6; // golpe del toldo; la cortina se abre
+const FUERA = C[18] + 19, GOL = PAS - 2, ABRE = PASI - 2, CLAVA = w("de", 0) - 1, CAE3 = DUL + 6; // golpe del toldo; la cortina se abre
 
 // ---------------------------------------------------------------- el canasto gigante: todo depende de t = cuadros desde el cuadro 0 (en el 19, f - TOTAL): así el final empalma con el principio
 const PER = 11, Z_0 = -1.35, SG = 2.55, Y_G = 0.0, FASE = 0.3;
@@ -127,7 +127,7 @@ const manoMix = (c, cam, l, p, q, t, ad = 0.05) => { const m = medidas(c), X = (
 export function frame(k, f, a, b) { const t = f - a, st = { color: "vivo", light: LUZ_BUS, shadow: [0, 0, 0, 5] };
   if (k === 0) { // un canasto gigante entra a la fuerza por el pasillo; Itto tranquilo, Don Pancho cuenta
     const q = gig(f); ponGig(q); saltan(f); R.pis.forEach((p) => p.anim(f)); const cam = golpeC(camGancho(f), f, golpes(0, 0, 60, 0.5)), h = E.hablar(f, WORDS, 4), bi = brinca(f, 12), bp = brinca(f, 4);
-    const itto = sentado("itto", 1, 0, E.mezclaGestos(vivo(f, "itto", 0.6), bi, { headTilt: 5 * Math.sin(f / 9), look: 0 }), { ...cr(f, 12, [[-9, "feliz"], [13, "asombro"], [32, "atento"]]), prop: "celular", look: 0.9 * sm((f - 11) / 4), facing: 0.35 * sm((f - 11) / 4) }, { x: -0.61, z: 1.25 });
+    const itto = sentado("itto", 1, 0, E.mezclaGestos(vivo(f, "itto", 0.6), bi, { headTilt: 5 * Math.sin(f / 9), look: 0 }), { ...cr(f, 12, [[-9, "feliz"], [6, "asombro"], [32, "atento"]]), prop: "celular", look: 0.9 * sm((f - 4) / 4), facing: 0.35 * sm((f - 4) / 4) }, { x: -0.61, z: 1.25 });
     const pan = sentado("pancho", 0, 0, E.mezclaGestos(vivo(f, "pancho", 0.4), bp, { nod: h.nod, headTilt: h.headTilt + 4, sq: h.sq, bob: h.bob }), { expr: "grin", blink: E.blinkAt(f, 4), boca: h.boca, ceja: h.ceja, brazos: "cae", look: 0.25 }, { x: -1.16, z: 1.17 });
     return { ...st, cam, actors: [...gente(f, f, q.z, { sin: ["p3", "p4"], expr: mira(f, -4, "asombro") }), pan, itto], dof: { at: [0, 1, -0.4], cInf: 4 } }; }
   if (k === 1) { // salto final y ¡paf!: se despliega la pastelería
@@ -161,5 +161,5 @@ export function frame(k, f, a, b) { const t = f - a, st = { color: "vivo", light
   q.z += 0.85 * av; const act = []; if (sus && f >= MIRA - 1) { ponGig(q, -0.75 * (1 - sm((f - ABRE - 0.5) / 3))); if (es) saltan(T); R.pis19.forEach((p) => p.anim(f));
     const su = E.back(c1((f - PASI - 6) / 7), 1.8); if (su > 0.01) { const co = carta("palomita", 0.02, q.z - 0.3, vivo(f, "palomita", 0.4), { ...cr(f, 14, [[0, "feliz"]]), brazos: ["cae", "celebra"] }, { y: -0.15 + 0.75 * su, roll: 0.05 * Math.sin(f / 3) }); act.push(co); R.pan.pon(mano(co, cam, 1, "celebra", 0.04), f, 1); } }
   R.cort.pon(es ? E.back(c1((f - ABRE + 0.5) / 3.5), 1.3) : 0, 0.07 * tem * (1 + 0.6 * Math.sin(f * 1.7)), f + tem * 3 * Math.sin(f * 2.1));
-  return { ...st, cam, color: "vivo", actors: [...gente(f, es ? T : null, es ? q.z : -9, { avion: true, expr: es ? mira(f, PASI - 1, "asombro") : () => ({ expr: "smile" }) }), ...act, sentado("itto", 0, 0, E.mezclaGestos(vivo(f, "itto", 0.6), es ? brinca(T, 12) : {}), { ...cr(f, 12, [[0, "smile_closed"], [PASI + 3, "asombro"], [PASI + 14, "feliz"]]), brazos: "cae", look: es ? 0.8 : 0.1, facing: es ? 0.35 : 0 }, { x: -1.06, z: 1.0 }), c], dof: { at: [0, 1.1, sus ? -0.4 : 0.8], cInf: sus ? 4 : 5 } };
+  return { ...st, cam, color: "vivo", actors: [...gente(f, es ? T : null, es ? q.z : -9, { avion: true, expr: es ? mira(f, PASI - 1, "asombro") : () => ({ expr: "smile" }) }), ...act, sentado("itto", 0, 0, E.mezclaGestos(vivo(f, "itto", 0.6), es ? brinca(T, 12) : {}), { ...cr(f, 12, [[0, "smile_closed"], [PASI + 3, "asombro"], [PASI + 14, "feliz"]]), brazos: "cae", look: es ? 0.8 : 0.1, facing: es ? 0.35 : 0 }, { x: -1.09, z: 1.2 }), c], dof: { at: [0, 1.1, sus ? -0.4 : 0.8], cInf: sus ? 4 : 5 } };
 }
