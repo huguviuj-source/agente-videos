@@ -60,11 +60,11 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
   [T13](https://www.t13.cl/noticia/tendencias/las-batallas-aura-saltan-las-redes-las-calles-latinoamericanas-26-8-2026)).
 
 ## Primero estos: lista para jóvenes, de adolescentes a 30 y tantos (martin, 2026-12-23), en orden
-- [ ] 🚌 **El japonés que se sorprendió con los dulces de La Ligua en el bus** (25-12; segundo en la evaluación de temas de ese día, primero de la lista para el 26-12).
-  [RadioActiva](https://www.radioactiva.cl/2026/12/japones-quedo-sin-palabras-por-tradicion-chilena-tras-subir-a-un-bus-nunca-habia-visto-algo-parecido),
-  [FMDOS](https://www.fmdos.cl/noticias/tiktoker-japones-vive-choque-cultural-tras-descubrir-popular-practica-en-los-buses-de-chile-en-mi-pais-nunca-he-visto-algo-asi).
-  Historia: las "palomitas" de la Ruta 5 ([BioBio](https://www.biobiochile.cl/noticias/2009/10/06/dulceros-de-la-ligua-son-declarados-patrimonio-cultural-vivo.shtml),
-  [Cultura](https://www.cultura.gob.cl/actualidad/tradicion-de-los-dulces-de-la-ligua-ingresa-al-registro-de-patrimonio-cultural-inmaterial/)). Del tren al bus y a la carretera. ZigZagueando seguía con una sola fuente el 25-12.
+- [x] 🚌 Un japonés tomó un bus en Chile y se le subió una pastelería (dulces de La Ligua) — `dulcesligua` (agente diario 2026-12-26; para el 27-12). Verificado: Itto (@itto_vida), creador japonés que vive en Chile, probó empolvados y empanadas en un bus
+  y dijo "está rico, muy rico" ([24 Horas](https://www.24horas.cl/tendencias/redes-sociales/tiktoker-japones-prueba-dulces-ligua-bus-interurbano-reaccion), [RadioActiva](https://www.radioactiva.cl/2026/12/japones-quedo-sin-palabras-por-tradicion-chilena-tras-subir-a-un-bus-nunca-habia-visto-algo-parecido),
+  [Rock&Pop](https://www.rockandpop.cl/2026/12/lo-que-para-los-chilenos-es-habitual-para-un-japones-fue-toda-una-sorpresa-durante-un-viaje-en-bus)). Del tren a los buses y a la Ruta 5 ([Cultura](https://www.cultura.gob.cl/actualidad/tradicion-de-los-dulces-de-la-ligua-ingresa-al-registro-de-patrimonio-cultural-inmaterial/),
+  [CNN Chile](https://www.cnnchile.com/tendencias/dulces-de-la-ligua-patrimonio-cultural-inmaterial_20190801/), [BioBio](https://www.biobiochile.cl/noticias/2009/10/06/dulceros-de-la-ligua-son-declarados-patrimonio-cultural-vivo.shtml)); pañuelo blanco ([Mega](https://www.mega.cl/programas/de-paseo/mejores-momentos/175807-como-no-sabi-palomitas-la-ligua-claudia-perez-rodrigo-munoz.html)).
+  Itto está dibujado genérico (no se pudo ver una foto). ZigZagueando seguía con una sola fuente el 26-12.
 - [ ] 🕶️ **ZigZagueando, el joven que llena locales vacíos.** Una sola fuente hasta el 24-12 ([Página 7](https://www.pagina7.cl/entrevistas/zigzagueando-el-joven-que-se-hizo-viral-visitando-locales-vacios-y-cambio-vidas-de-manera-anonima/)):
   no se hace sin una segunda. Cuida su anonimato: sin cara, contado desde los lentes, solo "ZigZagueando".
 - [ ] 🎤 **Jere Klein: de las discotecas a 512 millones de reproducciones en Chile.** 20 años, tercer Santander Arena el 11-12.
