@@ -19,7 +19,7 @@ const fin = WORDS[WORDS.length - 1];
 export const TOTAL = Math.round((fin.t + fin.d) * 30) + 24;
 export const s = (q) => Math.max(0, q / 30);
 // cuadro en que parte cada plano (20 planos: 0 a 19)
-export const C = [0, w("y") - 3, w("Un", 2) - 3, w("dulces") - 4, w("Itto") - 3, w("y", 2) - 3, w("Muy") - 4, w("Ahora") - 4, w("Regla") - 4, w("si") - 2, w("pierdes") - 3, w("Y", 3) - 4, w("nos") - 3, w("Primero") - 3, w("Después") - 4,
+export const C = [0, w("y") - 3, w("Un", 2) - 3, w("dulces") - 4, w("Itto") - 3, w("y", 2) - 3, w("Muy") - 4, w("Ahora") - 4, w("Regla") - 4, w("si") - 2, w("pierdes") - 3, w("Y", 3) - 4, w("esa") - 3, w("Primero") - 3, w("Después") - 4,
   w("Y", 4) - 4, w("salió") - 4, w("con") - 3, w("Y", 5) - 3, w("Mira") - 4, TOTAL];
 export const planoDe = (f) => { let i = 0; while (i < C.length - 2 && Math.round(f) >= C[i + 1]) i++; return i; };
 

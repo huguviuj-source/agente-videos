@@ -7,7 +7,7 @@ const LETRA = await new FontFace("Globo P2", "url(/motor/fonts/ArchivoBlack-Regu
 const V3 = THREE.Vector3, L = E.lerp, c1 = E.clamp01, SU = E.SU, sm = E.smooth, bk = E.back, D2R = Math.PI / 180;
 const [ITT, , EMPA] = [w("Itto"), 0, w("empanada")], DUL = w("dulce"), MUY = w("Muy"), RICO = w("rico"), POLV = w("empolvado"), REGLA = w("Regla"), CHI = w("chilena"), RES = w("respiras"), OJO = w("ojo"), ITT2 = w("Itto", 1), ESA = w("esa"), PAS = w("pastelería", 1);
 const MUERDE = C[5] - 5, GOL = MUY - 1, SACUDE = OJO - 3;
-const SALTOS = [C[11] + 7, ITT2 - 5, ITT2 + 5, ESA + 9, ESA + 16], ZS = [-3.05, -2.55, -1.85, -1.15, -0.55, -0.02], DS = 8; // saltos del canasto por el pasillo
+const SALTOS = [C[11] + 5, C[11] + 13, C[11] + 21, C[11] + 29], ZS = [-3.05, -2.0, -0.95, 0.1, 0.85], DS = 8; // saltos del canasto por el pasillo
 export const CUES = [
   { t: s(ITT + 9), k: "corcho", g: 0.3, p: 0.4 }, { t: s(MUERDE), k: "tormento", g: 0.5 }, { t: s(MUERDE + 2), k: "arrastre", d: 0.2, g: 0.35 },
   { t: s(DUL - 1), k: "charango", g: 0.65 }, { t: s(DUL), k: "corcho", g: 0.5, p: 0.4 },
@@ -122,7 +122,6 @@ function plano5(fr, f, a, b) { const g0 = DUL - 6, z = E.glide((fr - g0) / 7), g
   const cam = E.golpeCam({ pos: E.lerp3(mac.pos, med5.pos, z), look: E.lerp3(mac.look, med5.look, z), fov: L(mac.fov, med5.fov, z), roll: 0.05 * Math.sin(Math.PI * z) }, fr, [[DUL + 1, 0.3]]), H = manoEn(I, cam, 1, "puno", 0.085), an = haciaCam(I, cam), giro = Math.PI - 0.62 + 0.05 * Math.sin(f / 4), r = new V3(Math.cos(an), 0, -Math.sin(an)), e = 1.75, P = H.clone().addScaledVector(r, -0.02 * e).add(new V3(0, 0.026 * e, 0));
   R.mord.visible = true; R.mord.scale.setScalar(e); R.mord.position.copy(P); orienta(R.mord, an, giro, 0.8, -0.75 + 0.25 * z); { const q = new THREE.Quaternion().setFromAxisAngle(r, 0.75 - 0.3 * z); R.mord.quaternion.premultiply(q); }
   const fx = [{ ...cachetes(I, cam, 0.35 + 0.35 * Math.max(0, mas), 0.35 + 0.35 * Math.max(0, -mas)) }]; if (f >= DUL - 2) fx.pop();
-  const pe = (1 - z) < 0.6 ? bk(c1((f - DUL + 3) / 3), 2) : 0; if (f < DUL && pe > 0.02) fx.push(enCuadro(cam, 0.27, 0.13, 0.36 * pe, 0.6, 640, 580, "idea", idea));
   if (f >= DUL) for (let i = 0; i < 9; i++) { const u = ga - (i % 3), an0 = -0.35 - (i / 8) * 2.45, ra = 0.31 + 0.1 * bk(c1(u / 6), 2) + 0.03 * (i % 2), q = bk(c1(u / 5), 3) * (0.75 + 0.35 * Math.sin(f * 0.6 + i * 2.1)), c = cabeza(I, cam, -0.03); if (q > 0.05) { const w0 = 0.085 * q * (i % 2 ? 0.65 : 1); fx.push({ key: "est", cw: 256, ch: 256, fx: estrella, x: c.x + r.x * ra * Math.cos(an0), y: c.y - ra * Math.sin(an0), z: c.z + r.z * ra * Math.cos(an0) - 0.02, w: w0, h: w0, center: true, rot: 0, lit: false }); } }
   // brillitos en el relleno
   { const q = 0.5 + 0.5 * Math.sin((f - a) * 0.7), w0 = 0.03 * q; if (f < DUL - 5) fx.push({ key: "est", cw: 256, ch: 256, fx: estrella, x: P.x - 0.025, y: P.y + 0.035, z: P.z + 0.06, w: w0, h: w0, center: true, lit: false }); }
