@@ -1,4 +1,4 @@
-// Un japonés tomó un bus en Chile... y se le subió una pastelería: los dulces de La Ligua (2026-12-26). story.js solo junta las partes.
+// Un japonés tomó un bus en Chile... y se le subió una pastelería: los dulces de La Ligua (2026-12-26). story.js solo junta las partes; el plano 18 abre con el avión por fuera.
 import { C, TOTAL as T, planoDe, s, cabina } from "./base.js";
 import * as P1 from "./parte1.js";
 import * as P2 from "./parte2.js";
