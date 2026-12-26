@@ -193,7 +193,7 @@ class Taller:
     def tension(self, d=2.4):
         """algo no calza: guitarrón rozado, redoble lento de bombo y una caña desafinada"""
         out = np.zeros(int(d * SR)); [pon(out, self.guitarron(n, 2.0), 0.01 * i, 0.7) for i, n in enumerate((38, 39, 45))]; [pon(out, self.bombo(60), q, 0.4 + 0.1 * i) for i, q in enumerate((0, 0.55, 0.95, 1.2, 1.36))]
-        z = self.zampona(63, min(1.6, d - 0.3), 1.0); pon(out, z, 0.2, 0.22); return norm(bordes(out, 0.002, 0.3), 1.0)
+        z = self.zampona(63, max(0.2, min(1.6, d - 0.3)), 1.0); pon(out, z, 0.2, 0.22); return norm(bordes(out, 0.002, 0.3), 1.0)
     def temblor(self, d=2.0):
         """temblor: suelo grave con loza y ventanas que tiritan"""
         t = t_(d); x = lp(np.cumsum(self.ruido(d)) * 0.02, 110, 2); x = norm(hp(x, 18)) * (0.7 + 0.3 * np.sin(2 * np.pi * 6.3 * t))
