@@ -412,11 +412,25 @@ const mouth = (p     , kind        , mx        , my        , u        , k = 1) =
   }
 };
 
+/** mejillas infladas (hámster): bultos que salen del contorno de la cabeza, con brillo y rubor. lado 1 = de perfil */
+const cachetes = (p, cx, cy, u, k, skin, lado) => {
+  const [a, b] = Array.isArray(k) ? k : [k, k]; if (a <= 0.02 && b <= 0.02) return;
+  for (const [s, q] of lado ? [[1, b]] : [[-1, a], [1, b]]) { if (q <= 0.02) continue; const rx = (13 + (lado ? 17 : 15) * q) * u, ry = (12 + (lado ? 16 : 13) * q) * u, x = cx + s * (lado ? 27 + 17 * q : 27 + 13 * q) * u, y = cy + (lado ? 21 : 19) * u;
+    p.ell(x, y, rx, ry, skin, 4.2 * u); p.ell(x - s * 11 * u, y - 2 * u, rx * 0.86, ry * 0.93, skin, 0); // tapa el contorno hacia adentro de la cara
+    p.ell(x + s * 2 * u, y + 2 * u, rx * 0.5, ry * 0.42, "rgba(236,104,96,0.30)", 0); p.ell(x + s * 0.3 * rx, y - 0.46 * ry, rx * 0.2, ry * 0.1, "rgba(255,255,255,0.65)", 0); }
+};
+/** calzón a la vista encima del pantalón (o.calzon = color; o.calzonAt = 0..1 lo sube desde las rodillas; o.etiqueta: true = al revés, con la etiqueta afuera) */
+const calzonFrente = (p, o, torsoBot, HH, u) => { const d = (1 - (o.calzonAt ?? 1)) * 0.75 * HH, y0 = torsoBot - 0.2 * HH + d, c = o.calzon, q = [[300 - 34 * u, y0], [300 + 34 * u, y0], [300 + 36 * u, y0 + 15 * u], [300 + 22 * u, y0 + 20 * u], [300 + 9 * u, y0 + 31 * u], [300 - 9 * u, y0 + 31 * u], [300 - 22 * u, y0 + 20 * u], [300 - 36 * u, y0 + 15 * u]];
+  p.poly(q, c, 3 * u); p.band([[300 - 34.5 * u, y0 + 2.5 * u], [300 + 34.5 * u, y0 + 2.5 * u]], shade(c, 0.82), 5 * u, 1.4 * u);
+  for (const s of [-1, 1]) { p.stroke([[300 + s * 21 * u, y0 + 17 * u], [300 + s * 9 * u, y0 + 27.5 * u]], 1.3 * u, shade(c, 0.7)); p.stroke([[300 + s * 28 * u, y0 + 8 * u], [300 + s * 18 * u, y0 + 11 * u]], 1.2 * u, "rgba(120,80,0,0.25)"); p.stroke([[300 + s * 5 * u, y0 + 6 * u], [300 + s * 4 * u, y0 + 27 * u]], 1.2 * u, "rgba(120,80,0,0.28)"); }
+  if (o.etiqueta) { p.poly([[300 - 5.5 * u, y0 + 3 * u], [300 + 5.5 * u, y0 + 3 * u], [300 + 6 * u, y0 + 14 * u], [300 - 5 * u, y0 + 14 * u]], "#ffffff", 1.5 * u); for (const k of [6, 9, 11.5]) p.stroke([[300 - 3 * u, y0 + k * u], [300 + 3.2 * u, y0 + k * u]], 1 * u, "#8a8f9a"); } };
+
 /** face v2 (front / 3-4). u = 1 % of the head path width W. Eyes 26u apart on the centre line, brows 20u up, mouth 20u
  *  down, everything slid toward the facing side. No blush, no catchlights. */
 export const faceFront = (p     , cx        , cy        , W        , expr      , facing        , look        , lid        , brim         ,
   skin        , moustache         , stout = false, X = {}) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing, cj = X.ceja ?? [0, 0];
+  cachetes(p, cx, cy, u, X.cachetes ?? 0, skin ?? SKIN, 0); // opts.cachetes 0..1: mejillas llenas de comida (o [izq, der])
   if (F.rubor || X.rubor) for (const sd of [-1, 1]) { const [gx, gy] = p.P(fx + sd * 25 * u, cy + 12 * u), gr = p.g.createRadialGradient(gx, gy, 0, gx, gy, 9 * u); gr.addColorStop(0, "rgba(240,110,100,0.42)"); gr.addColorStop(1, "rgba(240,110,100,0)"); p.g.fillStyle = gr; p.g.beginPath(); p.g.arc(gx, gy, 9 * u, 0, 7); p.g.fill(); }
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
   for (const side of [-1, 1]) {
@@ -439,6 +453,7 @@ export const faceFront = (p     , cx        , cy        , W        , expr      ,
 /** profile face (facing screen-right): one eye, brow, nose tick, mouth near the front edge; no skin bump nose, no ear */
 const faceSide = (p     , hx        , hy        , W        , expr      , lid        , brim         , skin        , moustache         , stout = false, X = {}) => {
   const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
+  cachetes(p, hx, hy, u, X.cachetes ?? 0, skin ?? SKIN, 1);
   const kind = eyeKind(F.eye[1], lid);
   eye(p, kind, ex, ey, u, 1, 0.6, skin);
   const by = ey - (brim ? 17 : 20) * u, [dI, dO] = F.brow;
@@ -1024,6 +1039,7 @@ export const bodyFront = (p     , o        , opts           ) => {
     switch (q) {
       case "jarra": return { E: [X(1.5, 12), S1 + 0.3 * HH], H: [X(0.98, 0), torsoBot - 0.2 * HH], front: true };
       case "senala": return { E: [X(1.3, 16), S1 - 0.02 * HH], H: [X(1.45, 40), S1 - 0.16 * HH], dedo: true };
+      case "apunta": return { E: [X(1.35, 26), S1 + 0.02 * HH], H: [X(1.75, 74), S1 - 0.06 * HH], dedo: true }; // brazo estirado hacia el lado, acusando
       case "arriba": return { E: [X(1.15, 8), S1 - 0.32 * HH], H: [X(1.2, 12), S1 - 0.75 * HH], dedo: true };
       case "celebra": return { E: [X(1.35, 16), S1 - 0.25 * HH], H: [X(1.55, 26), S1 - 0.68 * HH] };
       case "explica": return { E: [X(1.12, 6), S1 + 0.44 * HH], H: [X(1.25, 24), S1 + 0.26 * HH], palma: true };
@@ -1133,6 +1149,7 @@ export const bodyFront = (p     , o        , opts           ) => {
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
+    if (o.calzon && mode !== "sit") calzonFrente(p, o, torsoBot, HH, u);
     if (RK) pechoDetalle(p, o, tcx, T, chin, torsoBot, HH, u, seed);
     if (RK && o.panuelo) for (const s of [-1, 1]) { const y0 = chin - 0.02 * HH, c = curve([tcx + s * 0.16 * T.a, y0], [tcx + s * 0.24 * T.a, y0 + 0.4 * HH], [tcx + s * 0.13 * T.a, torsoBot - (s > 0 ? 0.02 : 0.1) * HH], 10); // pañuelo largo suelto sobre las solapas
       p.band(c, o.panuelo, 9 * u, 1.4 * u); p.stroke(c.map(([x, y]) => [x + 1.6 * u, y]), 1.3 * u, shade(o.panuelo, 0.7)); }
@@ -1477,6 +1494,7 @@ export const bodySide = (p     , o        , opts          ) => {
     if (!o.dress && (!RK || o.buttons)) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
   });
   p.inkRing(tp, ow, thick);
+  if (o.calzon) { const y0 = torsoBot - 0.2 * HH, c = o.calzon; p.poly([[300 - 27 * u, y0], [300 + 28 * u, y0], [300 + 27 * u, y0 + 14 * u], [300 + 8 * u, y0 + 29 * u], [300 - 12 * u, y0 + 27 * u], [300 - 28 * u, y0 + 13 * u]], c, 3 * u); p.band([[300 - 27 * u, y0 + 2.5 * u], [300 + 28 * u, y0 + 2.5 * u]], shade(c, 0.82), 5 * u, 1.4 * u); }
   if (rifle) {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(B0, B1, 0.6), B1], "#8d949c", 2.4 * u, 1.2 * u, "round");
