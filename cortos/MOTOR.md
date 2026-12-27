@@ -295,3 +295,11 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
 - Lección: un número en pantalla tiene que verse desde la palabra que lo dice y quedarse al menos medio segundo.
 - `cortos/<slug>/zonas.json` (opcional): cajas que el subtítulo no puede tapar, además de las caras. Úsalo siempre que haya un número o un letrero
   a la altura normal del subtítulo (62 % del alto). Formato en `tools/subs.py`. Si el video ya se renderizó, basta con subir `terminar.txt`.
+
+## Piezas nuevas del corto `cabalas` (2026-12-27)
+- Cara: `opts.cachetes` 0..1 (o `[izq, der]`, hasta ~1.6) infla las mejillas, de frente y de perfil. Vestuario: `calzon: "#ffd21f"` lo dibuja encima del pantalón
+  (`etiqueta: true` = al revés, `calzonAt` 0..1 lo sube); no se dibuja en modo "sit". Brazo `"apunta"`: estirado hacia el lado, acusando.
+- `cabalas/base.js`: `calle()` (cuadra de noche con manzana completa, puerta que se abre y ventana con pieza adentro), `corre`/`correVecino`, `fuegos`, `calzon`, `billete`
+  (de fantasía), `lluviaBilletes`, `uva`, `copaUvas`, `lentejas`, `llaves`, `maletaVacia` (`G.abre(k)`). Banco de prueba: `_pruebas/cachetes`.
+- Trampa: mira qué queda entre las piernas del personaje. Una pata de mesa o una grieta justo detrás se lee como parte del cuerpo (lo encontró el evaluador).
+- Trampa: para `Shape.absarc` usa `Math.PI * 2`, no 6.2832: si se pasa de la vuelta completa no dibuja nada.
