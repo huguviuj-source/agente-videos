@@ -45,6 +45,9 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
 - [x] 📅 🎄 A Pedro Pascal se le olvidó el tío de la Navidad chilena — `navidadtio` (agente diario 2026-12-23; solo sirve el 24-12). Verificado: Pedro a Gordon Ramsay,
   "no se trata de la comida... es una fiesta" ([BioBio](https://www.biobiochile.cl/noticias/espectaculos-y-tv/celebridades/2026/12/21/pedro-pascal-saca-risas-al-revelar-como-celebran-los-chilenos-la-navidad-nos-emborrachamos.shtml), también La Cuarta, T13 y Cooperativa);
   la vuelta a la manzana buscando al Viejito es costumbre conocida. Nunca se muestra al tío con los regalos: lo ven niños.
+- [x] 📅 La que más sufre con la PAES no eres tú — `puntajepaes` (agente diario 2026-12-28; para el 29-12, sirve hasta el 4-1). La familia es inventada. Verificado: resultados el lunes
+  4 de enero de 2027 a las 8:00, con RUT y contraseña ([T13](https://www.t13.cl/noticia/te-puede-servir/resultados-paes-2026-fechas-etapas-del-proceso-admision-2027-19-12-2026),
+  [El Mostrador](https://www.elmostrador.cl/datos-utiles/2026/12/22/resultados-paes-2026-cuando-se-publican-los-puntajes-y-como-consultarlos/)).
 - [x] ⚽ ¿Cuántos completos cuesta Alexis Sánchez? — `alexiscompletos` (agente diario 2026-12-25; para el 26-12). Verificado: sueldo base US$2.640.000 al año
   ([Prensa Fútbol](https://www.prensafutbol.cl/alexis-sanchez-y-un-sueldo-que-complica-a-la-u/), [Emol](https://www.emol.com/noticias/Deportes/2026/12/23/1220774/alexissanchez-dilema-regreso-chile.html)),
   en la U ganaría menos ([RedGol](https://redgol.cl/udechile/mientras-en-cf-montreal-recibe-us26-millones-este-seria-el-sueldo-de-alexis-sanchez-en-universidad-de-chile)),

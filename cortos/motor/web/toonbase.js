@@ -436,7 +436,9 @@ export const faceFront = (p     , cx        , cy        , W        , expr      ,
   for (const side of [-1, 1]) {
     const x = fx + side * ex;
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
+    if (X.ojeras) p.ell(x + side * 1.5 * u, ey + 8 * u, 12 * u, 9.5 * u, `rgba(96,58,120,${0.5 * X.ojeras})`, 0); // opts.ojeras 0..1: noches sin dormir
     eye(p, kind, x, ey, u, side, look, skin);
+    if (X.ojeras) for (const [q, l] of [[13.5, 9], [17, 7]]) p.stroke([[x - l * u, ey + (q - 2.5) * u], [x, ey + (q + 0.8) * u], [x + l * u, ey + (q - 2.5) * u]], 1.5 * u, `rgba(74,40,92,${0.75 * X.ojeras})`);
     const una = F.ceja1 && side < 0 ? 0.15 : 1, [dI, dO] = [F.brow[0] * una + cj[0], F.brow[1] * una + cj[1]], by = ey - (brim ? 17 : 20) * u;
     if ((kind === "shock" || kind === "shockHalf") && expr !== "miedo") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);

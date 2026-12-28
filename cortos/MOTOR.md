@@ -303,3 +303,12 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
   (de fantasía), `lluviaBilletes`, `uva`, `copaUvas`, `lentejas`, `llaves`, `maletaVacia` (`G.abre(k)`). Banco de prueba: `_pruebas/cachetes`.
 - Trampa: mira qué queda entre las piernas del personaje. Una pata de mesa o una grieta justo detrás se lee como parte del cuerpo (lo encontró el evaluador).
 - Trampa: para `Shape.absarc` usa `Math.PI * 2`, no 6.2832: si se pasa de la vuelta completa no dibuja nada.
+
+## Piezas nuevas del corto `puntajepaes` (2026-12-28)
+- Cara: `opts.ojeras` 0..1 dibuja bolsas moradas bajo los ojos. En `puntajepaes/parte1.js`, `ojosRojos` (ojos enormes con venas y párpado que tirita) y `mechones` (pelo parado) se pegan
+  encima de cualquier carta de frente.
+- `puntajepaes/base.js`: `pieza()` (dormitorio; `acostado()` acuesta a un personaje), `living()` de día (sofá, notebook con `pantalla`, puerta, perro), `sentado()`, `pasaje()` de día con
+  lienzo que se despliega y se cae. `parte2.js`: `altar()` con cientos de velas, bomberos con casco y manguera, quiltro con las mejillas infladas. `parte3.js`: calendario de taco, chat inventado, máscaras de teatro.
+- El remate necesita su imagen ANTES del corte: el evaluador no entendía "teatro" hasta que Nico mostró las máscaras.
+- Trampa: brazos sueltos en primer plano (manos que teclean) tienen que salir por el borde de abajo; si se cortan encima de la mesa parecen tubos.
+- Trampa: un barrido de más de 1,5 m en un segundo deja a todos borrosos. Para mostrar gente aplaudiendo, recorre poco y termina quieto en el protagonista.
