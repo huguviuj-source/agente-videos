@@ -1,4 +1,5 @@
 // La que más sufre con la PAES no eres tú: la casa esperando los puntajes del 4 de enero (2026-12-28). story.js solo junta las partes.
+// Versión 2: caras completas en el gancho, el reloj, la clave y el final; el lienzo se abre antes.
 import { E, C, TOTAL as T, planoDe, s, w, pieza, living, pasaje } from "./base.js";
 import * as P1 from "./parte1.js";
 import * as P2 from "./parte2.js";
