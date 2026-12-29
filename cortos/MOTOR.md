@@ -312,3 +312,15 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
 - El remate necesita su imagen ANTES del corte: el evaluador no entendía "teatro" hasta que Nico mostró las máscaras.
 - Trampa: brazos sueltos en primer plano (manos que teclean) tienen que salir por el borde de abajo; si se cortan encima de la mesa parecen tubos.
 - Trampa: un barrido de más de 1,5 m en un segundo deja a todos borrosos. Para mostrar gente aplaudiendo, recorre poco y termina quieto en el protagonista.
+
+## Piezas nuevas del corto `perronuevo` (2026-12-29)
+- Perro y gato que actúan (`animales.js`): `AN.animal("perro" | "gato", x, z, { expresivo: true, ojos: 1.45, iris, orejas, collar })`. En cada cuadro
+  `animal.userData.anim(f, act)`; act: `ladra`, `orejas`, `cola`, `ojos`, `mirada`, `ceja`, `cierra`, `sube`, `ladea`, `giro`, `sentado`, `echado`, `pata`, `pataY`, `tiembla`
+  (la lista con rangos está en `perronuevo/base.js`). Con `cierra` sobre 0.7 aparece un párpado redondo con su línea curva. Banco de prueba: `_pruebas/quiltro`.
+- `E.CABEZAS`: registro de cabezas 3D que cuentan como caras para los subtítulos y para `espectador.py`. Los animales expresivos se registran solos.
+- Sonidos nuevos: `ladrido`, `ladridos`, `ladrocielo` (los fuegos ladran), `gemido`, `jadeo`, `maullido`, `petardo`, `silbido`.
+- `perronuevo/parte1.js`: cara de perro hecha de fuegos artificiales. `parte2.js`: `brazo()` (brazo suelto que abraza), gorritos, escudo de panales. `parte3.js`: pieza con cama vista desde
+  afuera y desde abajo, tratado de paz, cohetes con cara, hueso de estrellas.
+- Trampa: las cartas de efecto con `rot` giran sobre su borde de abajo, no sobre su centro; usa `gira()` de `perronuevo/parte3.js`.
+- Trampa: un collar pegado a la cabeza se entierra en el pecho cuando el perro se sienta. Va más grande y compensa el giro y la inclinación de la cabeza.
+- Trampa: un plano que parte debajo de un mueble no se entiende. Muestra primero el mueble desde afuera, medio segundo basta.

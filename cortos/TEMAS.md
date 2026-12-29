@@ -68,6 +68,7 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
   [Rock&Pop](https://www.rockandpop.cl/2026/12/lo-que-para-los-chilenos-es-habitual-para-un-japones-fue-toda-una-sorpresa-durante-un-viaje-en-bus)). Del tren a los buses y a la Ruta 5 ([Cultura](https://www.cultura.gob.cl/actualidad/tradicion-de-los-dulces-de-la-ligua-ingresa-al-registro-de-patrimonio-cultural-inmaterial/),
   [CNN Chile](https://www.cnnchile.com/tendencias/dulces-de-la-ligua-patrimonio-cultural-inmaterial_20190801/), [BioBio](https://www.biobiochile.cl/noticias/2009/10/06/dulceros-de-la-ligua-son-declarados-patrimonio-cultural-vivo.shtml)); pañuelo blanco ([Mega](https://www.mega.cl/programas/de-paseo/mejores-momentos/175807-como-no-sabi-palomitas-la-ligua-claudia-perez-rodrigo-munoz.html)).
   Itto está dibujado genérico (no se pudo ver una foto). ZigZagueando seguía con una sola fuente el 26-12.
+- [x] 🐶 📅 Lo que tu perro cree que pasa en Año Nuevo: ladra, el cielo le contesta y cree que ganó él — `perronuevo` (agente diario 2026-12-29; para el 30-12). La historia es inventada; el consejo (no retarlo por su miedo, acompañarlo) está en [T13](https://www.t13.cl/noticia/nacional/como-preparar-las-mascotas-para-ano-nuevo-recomendaciones-para-dias-previos-26-12-2026) y [VLN Radio](https://www.vlnradio.cl/noticias/dato-util/2026/12/24/expertos-alertan-sobre-el-impacto-de-fuegos-artificiales-en-perros-y-entregan-recomendaciones)
 - [x] 🍇 📅 El minuto más estresante del año en Chile: todas las cábalas de Año Nuevo y las llaves adentro — `cabalas` (agente diario 2026-12-27; para el 28-12). La familia es inventada; las cábalas (abrazo, uvas, billete en el zapato,
   lentejas, maleta por la manzana, calzón amarillo al revés) están en: [Radio Pudahuel](https://www.pudahuel.cl/noticias/2025/12/primero-la-maleta-o-las-uvas-el-paso-a-paso-para-que-el-rito-de-media-noche-sea-un-exito-en-ano-nuevo/) · [T13, 20 cábalas](https://www.t13.cl/noticia/tendencias/ano-nuevo-2026-20-cabalas-infaltables-salud-amor-abundancia-28-12-2025) · [T13, calzón al revés](https://www.t13.cl/noticia/tendencias/calzon-amarillo-ano-nuevo-otros-colores-significado) · [Ripley](https://simple.ripley.cl/minisitios/blog/cabalas-de-ano-nuevo.html)
   ZigZagueando seguía con una sola fuente el 27-12.
@@ -79,6 +80,10 @@ con su puntaje y sus enlaces, baja o borra los que ya se enfriaron y elige el de
   [G5](https://g5noticias.cl/2026/09/23/jovenes-en-chile-enfrentan-mayores-barreras-para-acceder-a-la-casa-propia/) · [Agricultura](https://www.radioagricultura.cl/noticias/economia/el-dificil-camino-a-la-casa-propia-mas-de-la-mitad-de-los-jovenes-de-25-a-29-anos-vive-con-sus-padres_20260922/)
 
 ## Actuales pendientes, en orden (total = entretención + interés + actualidad; buscados el 2026-12-22)
+- [ ] (visto el 2026-12-29) Picoteo de queso crema con soya: un español lo probó en Chile y se hizo viral (RadioActiva 28-12 y Rock&Pop). Verificar los enlaces antes de escribir.
+- [ ] (visto el 2026-12-29) Torre Entel en Año Nuevo: 1.000 drones y unas 400 mil personas (BioBio, Radio Agricultura). Caduca el 1 de enero.
+- [ ] (visto el 2026-12-29) El recolector que muestra "lo que botan los cuicos" (BioBio 30-11). Falta la segunda fuente.
+- ZigZagueando: el 2026-12-29 seguía con una sola fuente.
 - [ ] **50** (24+18+8) 🎤 **Kidd Voodoo: la pandemia lo dejó sin banda y terminó llenando el Monumental.** Hechos: de Maipú, tocaba en una
   banda indie; 12 Movistar Arena agotados en 2025; el 7 de diciembre de 2026 cantó ante unas 45 mil personas, tres horas y 37 canciones.
   [Forbes Chile](https://forbes.cl/30-under-30/2026-07-31/kidd-voodoo-la-estrategia-de-la-euforia/) ·

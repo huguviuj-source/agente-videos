@@ -203,6 +203,33 @@ class Taller:
         out = np.zeros(int(d * SR)); pon(out, self.bombo(48, 1.0, 1.2), 0, 1); 
         for _ in range(26): q = self.u(0, 1) ** 1.6 * (d - 0.3); pon(out, self.madera(self.u(180, 900), self.u(0.015, 0.05)), q, self.u(0.15, 0.6) * (1 - 0.6 * q / d))
         return norm(out + 0.5 * bp(self.ruido(d), 150, 2500) * np.exp(-t_(d) * 4), 1.0)
+    # ------------------------------------------------ animales y pirotecnia (corto `perronuevo`, 2026-12-29)
+    def ladrido(self, d=0.32, grave=1.0):
+        """un ladrido de quiltro: garganta ronca que sube y cae, con la boca que se abre y se cierra"""
+        t = t_(d); u = t / d; f = self.u(300, 360) * grave * (0.75 + 0.65 * np.sin(np.pi * np.clip(u * 1.15, 0, 1)) ** 0.8); ph = 2 * np.pi * np.cumsum(f) / SR; src = signal.sawtooth(ph) + 0.5 * signal.sawtooth(ph * 0.5) + 0.7 * self.ruido(d)
+        y = bp(src, 480 * grave, 1000 * grave) + 0.7 * bp(src, 1200 * grave, 2000 * grave) + 0.25 * bp(src, 2400, 4200); return norm(np.tanh(2 * norm(y)) * np.clip(t / 0.012, 0, 1) * np.exp(-np.clip(u - 0.35, 0, None) * 6), 1.0)
+    def ladridos(self, d=1.1):
+        out = np.zeros(int(d * SR)); q = 0.0
+        while q < d - 0.3: pon(out, self.ladrido(self.u(0.24, 0.32)), q, self.u(0.8, 1)); q += self.u(0.3, 0.4)
+        return norm(out, 1.0)
+    def ladrocielo(self, d=1.6):
+        """el cielo ladra: ladrido enorme y grave con eco de trueno"""
+        out = np.zeros(int(d * SR)); pon(out, self.ladrido(0.6, 0.42), 0, 1.0); pon(out, self.bombo(42, 1.2, 1.0), 0, 0.9); pon(out, self.ladrido(0.6, 0.38), 0.55, 0.8); pon(out, self.bombo(40, 1.0, 1.0), 0.55, 0.7); return norm(bordes(out, 0.002, 0.4), 1.0)
+    def gemido(self, d=0.7):
+        """perro que llora bajito por la nariz"""
+        t = t_(d); u = t / d; f = 900 + 420 * np.sin(np.pi * u) + 35 * np.sin(2 * np.pi * 9 * t); return norm(bordes(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * u) ** 0.7 + 0.08 * bp(self.ruido(d), 900, 2500), 0.03, 0.1), 0.5)
+    def jadeo(self, d=1.2):
+        t = t_(d); return norm(bordes(bp(self.ruido(d), 700, 3800) * np.clip(np.sin(2 * np.pi * 3.6 * t), 0, 1) ** 1.5, 0.05, 0.1), 0.45)
+    def maullido(self, d=0.7):
+        t = t_(d); u = t / d; f = 520 + 330 * np.sin(np.pi * u ** 0.7); src = signal.sawtooth(2 * np.pi * np.cumsum(f * (1 + 0.012 * np.sin(2 * np.pi * 7 * t))) / SR); c = 0.5 - 0.5 * np.cos(2 * np.pi * u); return norm(bordes(bp(src, 700, 1500) * (0.4 + c) + 0.5 * bp(src, 1800, 3000), 0.05, 0.2) * np.sin(np.pi * u) ** 0.5, 0.7)
+    def petardo(self, d=0.8):
+        """estallido de fuego artificial: golpe seco, pecho grave y chisporroteo"""
+        t = t_(d); x = 1.2 * self.ruido(d) * np.exp(-t * 55) + 1.0 * lp(self.ruido(d), 190) * 5 * np.exp(-t * 9); x += norm(self.bombo(50, d, 0.4))[: len(x)] if len(self.bombo(50, d, 0.4)) >= len(x) else 0
+        for _ in range(int(26 * d)): pon(x, hp(self.ruido(0.012), 3000) * np.exp(-t_(0.012) * 350), self.u(0.12, max(0.14, d - 0.05)), self.u(0.15, 0.5))
+        return norm(bordes(np.tanh(x), 0.001, 0.15), 1.0)
+    def silbido(self, d=0.7):
+        """cohete que sube"""
+        t = t_(d); f = 900 + 1900 * (t / d) ** 0.8 + 25 * np.sin(2 * np.pi * 31 * t); return norm(bordes(np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 - 0.6 * t / d) + 0.25 * bp(self.ruido(d), 1500, 6000), 0.05, 0.08), 0.5)
     # agua: burbujas y rompiente hechas gota a gota
     def gota(self, d=0.12):
         t = t_(d); f = self.u(420, 1500); return np.sin(2 * np.pi * np.cumsum(f * (1 + 2.2 * t / d)) / SR) * np.exp(-t * self.u(30, 60))

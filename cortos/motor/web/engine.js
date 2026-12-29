@@ -692,6 +692,9 @@ const cardTex = (key, cw, ch, k, draw) => {
 };
 let FRAME = 0;
 export const CARAS = [];
+/** cabezas de personajes 3D (animales que actúan): [{ o: Object3D de la cabeza, p: [x, y, z] en sus coordenadas, r }]. Cuentan como caras para los subtítulos y la prueba del espectador */
+export const CABEZAS = [];
+const cabezas3D = () => { for (const { o, p, r } of CABEZAS) { let v = true; for (let q = o; q; q = q.parent) v = v && q.visible; if (!v) continue; o.updateWorldMatrix(true, false); const P = tmpV.set(...p).applyMatrix4(o.matrixWorld).applyMatrix4(camera.matrixWorldInverse), z = -P.z; if (z < 0.2) continue; const th = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), X = 0.5 + P.x / (2 * z * th * camera.aspect), Y = 0.5 - P.y / (2 * z * th), ry = (r * o.matrixWorld.getMaxScaleOnAxis()) / (2 * z * th), rx = ry / camera.aspect; if (X + rx > 0 && X - rx < 1 && Y + ry > 0 && Y - ry < 1) CARAS.push([X - rx, Y - ry, X + rx, Y + ry].map((v) => qn(v, 1000))); } };
 window.caras = () => CARAS.map((c) => [...c]);
 const gc = () => { for (const [k, e] of POOL) if (FRAME - e.used > 2) { e.tex.dispose(); cardNdMats.get(e.tex)?.dispose(); cardNdMats.delete(e.tex); POOL.delete(k); } };
 const tier = (d) => (d < 3 ? 2.0 : d < 6 ? 1.3 : d < 14 ? 0.7 : 0.35) * Math.max(0.5, SCALE);
@@ -719,7 +722,7 @@ function luzCarta(u, dom, mirror, roll, k) {
   u.rimK.value = k * I * (0.65 + 1.5 * contra); u.shK.value = 0.55; u.shCol.value.set(LIGHT.hemiSky).lerp(tmpC.set("#ffffff"), 0.18); u.sueloCol.value.set(LIGHT.hemiGround).lerp(tmpC.set("#ffffff"), 0.45); u.sueloK.value = 0.4;
 }
 function placeCards(actors, fxs) {
-  let i = 0; CARAS.length = 0; for (const e of enUso) e.G.visible = e.pt.visible = false; enUso = [];
+  let i = 0; CARAS.length = 0; cabezas3D(); for (const e of enUso) e.G.visible = e.pt.visible = false; enUso = [];
   const next = () => (CARDS[i] || new Card(), CARDS[i++]);
   camera.getWorldDirection(camFwd); camRight.crossVectors(camFwd, camera.up).normalize();
   // el dibujo (cara, brazos, piernas) es uno solo por cuadro: con desenfoque de movimiento se corre la carta, no se mezclan dos caras
