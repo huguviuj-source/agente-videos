@@ -324,3 +324,5 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
 - Trampa: las cartas de efecto con `rot` giran sobre su borde de abajo, no sobre su centro; usa `gira()` de `perronuevo/parte3.js`.
 - Trampa: un collar pegado a la cabeza se entierra en el pecho cuando el perro se sienta. Va más grande y compensa el giro y la inclinación de la cabeza.
 - Trampa: un plano que parte debajo de un mueble no se entiende. Muestra primero el mueble desde afuera, medio segundo basta.
+- `zonas.json` acepta `{"de", "a", "fija": y}`: pone a esa altura (en píxeles, hasta 1540) el subtítulo que parte entre esos cuadros. Sirve cuando un personaje entra desde abajo y el cálculo
+  automático termina tapándole la cara.

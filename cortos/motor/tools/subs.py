@@ -28,6 +28,9 @@ Y0 = 1190                                   # altura normal (62 % del alto)
 ALTURAS = [1190, 1300, 1410, 1500, 1080, 330, 430]  # centro del texto, en orden de preferencia (abajo de 1560 están los botones)
 
 
+FIJAS = []                                  # alturas puestas a mano en zonas.json
+
+
 def leer_caras(carpeta):
     """{cuadro: [[x0, y0, x1, y1], ...]} en fracciones de la pantalla"""
     caras = {}
@@ -40,6 +43,9 @@ def sumar_zonas(caras, wj):
     """agrega a las caras las cajas de zonas.json (junto a words.json), si existe"""
     z = Path(wj).with_name("zonas.json")
     for d in json.loads(z.read_text()) if z.exists() else []:
+        if "fija" in d:                      # {"de", "a", "fija": y}: el texto que parte entre esos cuadros va a esa altura, sin calcular
+            FIJAS.append((d["de"], d["a"], d["fija"]))
+            continue
         for f in range(d["de"], d["a"] + 1):
             caras[f] = caras.get(f, []) + [d["caja"]]
     return caras
@@ -68,6 +74,7 @@ def elegir_alturas(bloques, caras):
     ys, prev = [], Y0
     for t0, t1, txt in bloques:
         mejor = min(ALTURAS, key=lambda y: (12 * tapa(caras, t0, t1, y, len(txt)) + 0.12 * ALTURAS.index(y) + (0.3 if y != prev else 0)))
+        mejor = next((y for de, a, y in FIJAS if de <= round(t0 * FPS) <= a), mejor)
         ys.append(mejor)
         prev = mejor
     return ys
