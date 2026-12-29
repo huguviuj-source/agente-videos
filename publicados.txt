@@ -31,3 +31,5 @@ v-corto-dulcesligua-202612262133  # el evaluador le puso 67,5 (mínimo 70, nada 
 v-corto-cabalas-*  # v-corto-cabalas-202612272117 programado en Metricool para el 2026-12-28 18:00 Santiago (TikTok + YouTube, post 488838812)
 v-corto-puntajepaes-202612282051  # primera versión (prueba del espectador 75: caras cortadas por el borde); reemplazada; no publicar
 v-corto-puntajepaes-*  # v-corto-puntajepaes-202612282212 programado en Metricool para el 2026-12-29 18:00 Santiago (TikTok + YouTube, post 490956722)
+v-corto-perronuevo-202612292056  # primera versión (tres subtítulos tapaban caras); reemplazada; no publicar
+v-corto-perronuevo-*  # v-corto-perronuevo-202612292102 programado en Metricool para el 2026-12-30 18:00 Santiago (TikTok + YouTube, post 492910657)
