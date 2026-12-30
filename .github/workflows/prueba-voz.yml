@@ -1,7 +1,7 @@
 name: Prueba de voz Chatterbox
 on:
   push:
-    paths: ["cortos/_pruebas/chatterbox/**"]
+    paths: ["cortos/_pruebas/chatterbox/*.py", "cortos/_pruebas/chatterbox/*.txt", "!cortos/_pruebas/chatterbox/traer.txt"]
   workflow_dispatch:
 permissions:
   contents: read
