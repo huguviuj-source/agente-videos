@@ -11,7 +11,7 @@ const en = (g, x, y, k, fn, rot = 0) => { if (k <= 0.001) return; g.save(); g.tr
 // cuándo pasa cada cosa (cuadros)
 export const T = {
   entra: w("diez") - 9, // entra ya con el primer dato
-   h1: w("diez") - 3, h2: w("seis"), t1: w("cuatrocientos", 0) - 2, t2: w("doscientos", 0) - 2, ops: w("Cuanto") - 1, pausa: wf("pagas", 0) + 2, resp: w("Mil", 0) - 3,
+   h1: w("diez") - 3, h2: w("seis"), t1: w("cuatrocientos", 0) - 2, t2: w("doscientos", 0) - 2, ops: w("fraccion") + 7, pausa: wf("pagas", 0) + 2, resp: w("Mil", 0) - 3,
   b: w("Mil", 0) + 1, a: w("dos", 0) - 2, xab: w("No", 1), d: w("Tres", 0) - 2, xd: w("No", 3), e: w("Tres", 1) - 2, xe: w("tres", 2) - 5, c: w("tres", 2) - 2, ok: w("tres", 2) + 5, va: w("Casi") - 6, vuelve: w("tres", 2) - 5, sale: w("Acerto") + 4,
 };
 // La E queda en duda (naranja, tiritando) mientras se explica qué le faltó y se tacha recién cuando aparece la correcta, para que la respuesta no salga por descarte.
@@ -55,7 +55,7 @@ export function tablero(f) {
 }
 // ---------------------------------------------------------------- la nota: la cuenta de cada alternativa, escrita justo debajo de la maqueta
 const NOTAS = [ // [desde, hasta, [[texto, color], ...]] · amarillo = el dato que se está explicando
-[wf("ochocientos") - 2, w("dos", 0) + 5, [["$400 + 7 × $200 = ", "#ffffff"], ["$1.800", AMAR]]], [w("dos", 0) + 5, T.xab + 12, [["$400 + 8 × $200 = ", "#ffffff"], ["$2.000", AMAR]], T.xab], // recién cuando la cuenta terminó: mientras caen las fichas solo se lee el contador
+  // las cuentas de $1.800 y $2.000 van en el letrero que levanta Don Pancho (parte2.js)
   
   [T.d + 6, T.xd + 9, [["$400 + 16 × $200 = ", "#ffffff"], ["$3.600", AMAR]], T.xd],
   [T.e + 6, w("Casi") - 3, [["$400 + 14 × $200 = ", "#ffffff"], ["$3.200", AMAR]]],
@@ -67,4 +67,6 @@ export function nota(f) { const q = NOTAS.find(([a, b]) => f >= a && f < b); if 
   const Q = typeof q[2] === "function" ? q[2](f) : q[2], px = Q.reduce((t, [x]) => t + x.length, 0) > 28 ? 46 : 52; return (g) => { g.font = `900 ${px}px ${F}`; const an = Q.reduce((t, [x]) => t + g.measureText(x).width, 0), W = an + 72; en(g, 540, 1270, k, () => { g.save(); g.shadowColor = "rgba(0,0,0,0.5)"; g.shadowBlur = 20; caja(g, 540 - W / 2, 1224, W, 92, 26, "#141822"); g.restore(); caja(g, 540 - W / 2, 1224, W, 92, 26); g.lineWidth = 5; g.strokeStyle = AMAR; g.stroke(); let x = 540 - an / 2; for (const [t, c] of Q) x += tx(g, t, x, 1273, px, c);
     if (q[3] && f >= q[3]) { const u = E.easeOut(E.prog(f, q[3], q[3] + 5)); for (const [w_, c] of [[30, "#ffffff"], [18, "#f0222a"]]) { g.lineCap = "round"; g.lineWidth = w_; g.strokeStyle = c; g.beginPath(); g.moveTo(540 - W / 2 - 14, 1302); g.lineTo(E.lerp(540 - W / 2 - 14, 540 + W / 2 + 14, u), E.lerp(1302, 1238, u)); g.stroke(); } } }); }; } // q[3]: cuadro en que la cuenta se tacha (el «No»)
 /** todo lo que va escrito encima: hud: escrito(f) */
-export const escrito = (f) => { const a = tablero(f), b = nota(f); return a || b ? (g) => { if (a) { g.save(); a(g); g.restore(); } if (b) { g.save(); b(g); g.restore(); } } : null; };
+/** la pregunta para comentar, encima de los autos que buscan la salida; se va antes del último cuadro para no romper la vuelta al comienzo */
+const FINAL = [w("El", 1) + 5, w("salida") + 8]; function comenta(f) { const [a, b] = FINAL; if (f < a || f > b + 7) return null; const k = pop(f, a, 9) * (1 - E.easeIn(E.prog(f, b, b + 7))) * (1 + 0.02 * Math.sin((f - a) / 3)); return (g) => en(g, 540, 330, k, () => { g.save(); g.shadowColor = "rgba(10,6,20,0.55)"; g.shadowBlur = 30; caja(g, 90, 235, 900, 190, 34, AMAR); g.restore(); caja(g, 90, 235, 900, 190, 34); g.lineWidth = 9; g.strokeStyle = TINTA; g.stroke(); tx(g, "¿Qué letra", 540, 290, 70, TINTA, "center"); tx(g, "marcaste tú?", 540, 370, 70, TINTA, "center"); }, -0.03); }
+export const escrito = (f) => { const c = comenta(f); if (c) return c;  const a = tablero(f), b = nota(f); return a || b ? (g) => { if (a) { g.save(); a(g); g.restore(); } if (b) { g.save(); b(g); g.restore(); } } : null; };
