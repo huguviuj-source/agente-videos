@@ -42,7 +42,7 @@ export function tablero(f) {
       tarifa(Y0 + 208, "Primera media hora", "$400", T.t1); tarifa(Y0 + 279, "Cada media hora o fracción", "$200", T.t2); g.restore(); }
     // alternativas: grandes en dos filas mientras se piensa, en una sola fila al revisarlas
     OPS.forEach(([l, v, a, x], i) => { const cx = E.lerp(i < 3 ? 220 + i * 320 : 380 + (i - 3) * 320, X0 + 30 + 94 + i * 188, ch), y = E.lerp(Y0 + 336 + (i < 3 ? 0 : 140), Y0 + 88, ch), an = E.lerp(300, 180, ch), al = E.lerp(128, 126, ch), pv = E.lerp(72, 46, ch), pl = E.lerp(38, 34, ch);
-      const k0 = pop(f, T.ops + 2 + i * 3), viva = f >= a && (x == null || f < x), mala = x != null && f >= x, bien = x == null && f >= T.ok, duda = l === "E" && f >= DUDA && f < x;
+      const k0 = pop(f, T.ops - 1 + i * 2, 7), viva = f >= a && (x == null || f < x), mala = x != null && f >= x, bien = x == null && f >= T.ok, duda = l === "E" && f >= DUDA && f < x;
       const k = k0 * (f >= T.resp && !viva && !mala && !bien ? 0.95 : 1) * (viva ? 1 + 0.08 * E.spring(E.prog(f, a, a + 12)) : 1) * (bien ? 1.12 : 1), col = bien ? "#0a5c30" : duda ? "#b4501a" : mala ? GRIS : TINTA;
       en(g, cx, y + al / 2, k, () => { g.save(); if (viva || bien) { g.shadowColor = bien ? "rgba(18,144,76,0.6)" : "rgba(230,160,0,0.6)"; g.shadowBlur = 26; } caja(g, cx - an / 2, y, an, al, 20, bien ? VERDE : duda ? "#ffb37a" : viva ? AMAR : mala ? "#e7e3dc" : "#ffffff"); g.restore(); caja(g, cx - an / 2, y, an, al, 20); g.lineWidth = 6; g.strokeStyle = col; g.stroke();
         tx(g, l, cx, y + al * 0.24, pl, bien ? "#d8ffe6" : mala ? GRIS : "#6a6472", "center"); tx(g, v, cx, y + al * 0.67, pv, bien ? "#ffffff" : mala ? GRIS : TINTA, "center"); }, duda ? 0.05 * Math.sin(f * 1.7) : 0);
@@ -57,7 +57,7 @@ const NOTAS = [ // [desde, hasta, [[texto, color], ...]] · amarillo = el dato q
   [T.b + 4, T.a, [["$400 + 7 × $200 = ", "#ffffff"], ["$1.800", AMAR]]], [T.a, T.xab + 14, [["$400 + 8 × $200 = ", "#ffffff"], ["$2.000", AMAR]]], [T.xab + 14, T.d - 2, [["1 hora = ", "#ffffff"], ["2 medias horas", AMAR]]],
   [T.d + 6, T.xd + 6, [["$400 + 16 × $200 = ", "#ffffff"], ["$3.600", AMAR]]],
   [T.e + 6, w("Casi") - 3, [["$400 + 14 × $200 = ", "#ffffff"], ["$3.200", AMAR]]],
-  [wf("pedazo") - 6, w("quince", 1), [["14 + 1 pedazo = ", "#ffffff"], ["?", AMAR]]], [w("quince", 1), w("Mas", 1) - 2, [["14 + 1 pedazo = ", "#ffffff"], ["15", AMAR]]], [w("Mas", 1) - 2, T.ok - 3, [["$400 + 15 × $200 = ", "#ffffff"], ["?", AMAR]]], [T.ok - 3, T.sale - 6, [["$400 + 15 × $200 = ", "#ffffff"], ["$3.400", "#5fe39a"]]],
+  [w("quince", 1) - 5, w("quince", 1), [["14 + 1 pedazo = ", "#ffffff"], ["?", AMAR]]], [w("quince", 1), w("Mas", 1) - 2, [["14 + 1 pedazo = ", "#ffffff"], ["15", AMAR]]], [w("Mas", 1) - 2, T.ok - 3, [["$400 + 15 × $200 = ", "#ffffff"], ["?", AMAR]]], [T.ok - 3, T.sale - 6, [["$400 + 15 × $200 = ", "#ffffff"], ["$3.400", "#5fe39a"]]],
 ];
 /** hud: nota(f), centro en y = 1270. El subtítulo va debajo (1410) */
 export function nota(f) { const q = NOTAS.find(([a, b]) => f >= a && f < b); if (!q) return null; const k = pop(f, q[0], 8);
