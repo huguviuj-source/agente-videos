@@ -16,7 +16,7 @@ const por = (K, t) => { const n = K.length - 1; if (t <= K[0][0]) return K[0][1]
 
 // ---------------------------------------------------------------- cuándo pasa cada cosa
 const A0 = C[13], CAT = w("catorce"), HOR = w("horas", 2), CB = w("un") - 2, PED = w("pedazo"), CC = w("pagas", 1) - 2, QUI = w("quince", 1); // 919 parte, 928, 947, 953 corte a la rueda, 958 se detiene, 973 corte a la abuela, 985 «quince»
-const FRE = PED - 1, LET = PED + 1, GOL = CC + 5, IMP = QUI - 1, REM = IMP + 11; // 957 el auto queda clavado, 959 letrero, 978 bastonazo, 984 cae la ficha, 995 segundo golpecito
+const FRE = PED - 1, LET = CB + 1, GOL = CC + 5, IMP = QUI - 1, REM = IMP + 11; // 957 el auto queda clavado, 959 letrero, 978 bastonazo, 984 cae la ficha, 995 segundo golpecito
 // ---------------------------------------------------------------- la pista: casilla k (0 = la dorada, 1 a 15 azules) de FIN - 2 (16 - k) hacia adelante. El auto va por la izquierda y los números por la derecha: nunca los tapa
 const TL = 2, FIN = -0.4, X0 = -2.0, X1 = 1.72, XC = (X0 + X1) / 2, AN = X1 - X0, NX = 0.73, zS = (k) => FIN - TL * (16 - k), ESC = 0.92, AX = -1.12, NAR = 2.05 * ESC;
 /** lugar de la nariz del auto, en casillas: q = 15 -> terminó la 14 y va a pisar la última. 2 = terminó la número 1 */

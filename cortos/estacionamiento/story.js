@@ -31,3 +31,4 @@ function encuadra(q, f) { const c = q.cam, n = Math.hypot(...c.look.map((v, i) =
 /** en los acercamientos nadie asoma por encima de la tarjeta: si el sombrero sube más allá de ella, el personaje baja y queda tapado */
 function agacha(q) { const c = q.cam, P = c.pos, d = c.look.map((v, i) => v - P[i]), n = Math.hypot(...d), [dx, dy, dz] = d.map((v) => v / n), th = Math.tan((c.fov * Math.PI) / 360), h = Math.hypot(dx, dz);
   for (const a of q.actors ?? []) { const s = a.s ?? 1, hy = 1000 * E.SU * s * 0.755, x = a.x - P[0], y = (a.y ?? 0) + hy - P[1], z = a.z - P[2], dep = x * dx + y * dy + z * dz; if (dep < 0.3) continue; const up = y * h - (x * dx + z * dz) * (dy / h), Y = 0.5 - up / (2 * dep * th), ry = (0.27 * s) / (2 * dep * th), falta = 0.075 - (Y - 1.75 * ry); if (falta > 0) a.y = (a.y ?? 0) - (falta * 2.6 * 2 * dep * th) / Math.max(0.3, h); } }
+
