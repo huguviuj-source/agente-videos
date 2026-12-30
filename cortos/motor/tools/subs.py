@@ -7,6 +7,8 @@ Estilo: Archivo Black (cortos/motor/fonts), blanco con borde negro grueso, al ce
 fuera de la zona de botones de TikTok/YouTube. Si se da la carpeta de cuadros (con los caras_*.json que escribe
 render.mjs), cada bloque busca la altura que no tapa ninguna cara; si no hay choque se queda en la de siempre. Cada bloque tiene 1-3 palabras (máx ~14 letras, corta en la
 puntuación) y aparece con un pequeño "pop".
+Si al lado de words.json hay un zonas.json, sus cajas tampoco se tapan (un puntaje, un letrero, un animal):
+[{"de": cuadro, "a": cuadro, "caja": [x0, y0, x1, y1]}], en fracciones de la pantalla.
 """
 import glob, json, os, re, sys
 from pathlib import Path
@@ -26,11 +28,26 @@ Y0 = 1190                                   # altura normal (62 % del alto)
 ALTURAS = [1190, 1300, 1410, 1500, 1080, 330, 430]  # centro del texto, en orden de preferencia (abajo de 1560 están los botones)
 
 
+FIJAS = []                                  # alturas puestas a mano en zonas.json
+
+
 def leer_caras(carpeta):
     """{cuadro: [[x0, y0, x1, y1], ...]} en fracciones de la pantalla"""
     caras = {}
     for a in glob.glob(os.path.join(carpeta, "caras_*.json")):
         caras.update({int(k): v for k, v in json.loads(Path(a).read_text()).items()})
+    return caras
+
+
+def sumar_zonas(caras, wj):
+    """agrega a las caras las cajas de zonas.json (junto a words.json), si existe"""
+    z = Path(wj).with_name("zonas.json")
+    for d in json.loads(z.read_text()) if z.exists() else []:
+        if "fija" in d:                      # {"de", "a", "fija": y}: el texto que parte entre esos cuadros va a esa altura, sin calcular
+            FIJAS.append((d["de"], d["a"], d["fija"]))
+            continue
+        for f in range(d["de"], d["a"] + 1):
+            caras[f] = caras.get(f, []) + [d["caja"]]
     return caras
 
 
@@ -57,6 +74,7 @@ def elegir_alturas(bloques, caras):
     ys, prev = [], Y0
     for t0, t1, txt in bloques:
         mejor = min(ALTURAS, key=lambda y: (12 * tapa(caras, t0, t1, y, len(txt)) + 0.12 * ALTURAS.index(y) + (0.3 if y != prev else 0)))
+        mejor = next((y for de, a, y in FIJAS if de <= round(t0 * FPS) <= a), mejor)
         ys.append(mejor)
         prev = mejor
     return ys
@@ -64,7 +82,7 @@ def elegir_alturas(bloques, caras):
 
 def main():
     wj, guion, out = sys.argv[1:4]
-    caras = leer_caras(sys.argv[4]) if len(sys.argv) > 4 else {}
+    caras = sumar_zonas(leer_caras(sys.argv[4]) if len(sys.argv) > 4 else {}, wj)
     evs = bloques_de(wj, guion)
     ys = elegir_alturas(evs, caras)
     ev = [f"Dialogue: 0,{tc(t0)},{tc(t1)},W,,0,0,0,,{{\\pos(540,{y})\\fscx112\\fscy112\\t(0,90,\\fscx100\\fscy100)}}{txt}"

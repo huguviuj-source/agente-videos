@@ -141,8 +141,11 @@ const ESP = {
   oveja: { pata: 0.46, L: 0.78, rw: 0.33, rh: 0.33, panza: 1.0, talle: 0, cruz: 0, prop: [0.36, 0.4, 0.12], grosor: 0.8,
     cuello: [0.3, 40, 0.13, 0.1, 0, 0, 0.95], cabeza: [0.29, 0.112, 0.66, -42, 0.1, 1.0, 0.08], oreja: [0.13, 0.05, "horiz", -15], cola: [0.14, 0.06, "corta", -40], ojo: 0.38,
     pelo: "lana", pezuna: "dos", lanuda: true, colores: [["#f1ece0", "#f1ece0", "#2a2420"], ["#ece5d6", "#ece5d6", "#e6dccb"], ["#3a3230", "#3a3230", "#2a2420"]] },
+  gato: { pata: 0.27, L: 0.44, rw: 0.1, rh: 0.125, panza: 0.98, talle: 0.35, cruz: 0.01, prop: [0.34, 0.38, 0.08], grosor: 1.0,
+    cuello: [0.1, 48, 0.085, 0.078, 0.01, 0, 0.95], cabeza: [0.122, 0.1, 0.5, -4, 0.2, 1.05, 0.12], oreja: [0.105, 0.07, "punta", 0], cola: [0.4, 0.026, "larga", 62], ojo: 0.27,
+    pelo: "corto", pezuna: "pata", marca: "pecho", colores: [["#e58a3a", "#fbeed8", "#9a4e1c"], ["#7c8088", "#eceae4", "#3c3e46"], ["#2a2830", "#f4f2ec", "#141218"]] },
   perro: { pata: 0.46, L: 0.62, rw: 0.135, rh: 0.18, panza: 0.88, talle: 0.78, cruz: 0.03, prop: [0.32, 0.36, 0.07], grosor: 0.85,
-    cuello: [0.26, 50, 0.1, 0.075, 0.02, 0.05, 0.9], cabeza: [0.3, 0.1, 0.42, -12, 0.1, 0.85, 0.2], oreja: [0.13, 0.065, "punta", 5], cola: [0.32, 0.04, "rulo", 60], ojo: 0.3,
+    cuello: [0.18, 50, 0.112, 0.088, 0.02, 0.05, 0.9], cabeza: [0.29, 0.112, 0.46, -12, 0.1, 0.85, 0.2], oreja: [0.13, 0.065, "punta", 5], cola: [0.32, 0.04, "rulo", 60], ojo: 0.3,
     pelo: "corto", pezuna: "pata", marca: "pecho", colores: [["#b5763a", "#f0e2c8", "#2a1e18"], ["#2a2624", "#d8cfc0", "#161210"], ["#d9b27a", "#f4ead6", "#3a2a20"], ["#6a4a34", "#c9b090", "#2a1e18"]] },
 };
 // pasos (referencia: animación de cuadrúpedos): fase de pisada de cada pata [DI, DD, TI, TD], fracción de apoyo, amplitud
@@ -299,7 +302,7 @@ const matPiel = (tipo) => mat("animPiel" + tipo, () => { const t = PELO[tipo](),
         diffuseColor.rgb *= fc; }`); };
   m.customProgramCacheKey = () => "animPiel" + tipo; return m; });
 
-/** animal cuadrúpedo con detalle. tipo: llama | alpaca | guanaco | huemul | caballo | vaca | oveja | perro.
+/** animal cuadrúpedo con detalle. tipo: llama | alpaca | guanaco | huemul | caballo | vaca | oveja | perro | gato.
  *  o: {yaw, y, s (escala), seed, color (índice de pelaje), adornos (pompones de lana en las orejas de la llama), astas (huemul macho), padre} */
 export function animal(tipo, x, z, o = {}) {
   const D = ESP[tipo] ?? ESP.llama, sd = o.seed ?? 1, rr = R(sd + 900), iCol = (o.color ?? sd) % D.colores.length, C = D.colores[iCol].map(hx);
@@ -315,6 +318,8 @@ export function animal(tipo, x, z, o = {}) {
     else if (D.marca === "overa") { const m = fbm(p[0] * 2.2 + p[2] * 1.7 + sd, p[1] * 2.2 + p[2] * 0.9, sd + 3); c = mezcla(cBase, cPanza, ss(0.49, 0.535, m)); if (parte === "pata" && p[1] < pata * 0.45) c = cBase; }
     else if (D.marca === "pecho") { if (Math.cos(a) < -0.3 && (parte === "cuerpo" || parte === "cuello")) c = mezcla(cBase, cPanza, ss(-0.3, -0.75, Math.cos(a))); if (parte === "pata" && tipo === "huemul") c = mezcla(cBase, cPanza, 0.25 * ss(0.3, 0.1, p[1] / pata)); }
     else if (parte === "cuerpo" || parte === "cuello") c = mezcla(cBase, cPanza, ss(-0.2, -0.9, Math.cos(a)) * 0.6);
+    if (tipo === "gato" && iCol < 2 && Math.cos(a) > -0.35) c = mezcla(c, cOsc, 0.62 * ss(0.55, 0.8, Math.sin((parte === "pata" || parte === "cola" ? p[1] : p[0]) * 74 + 2.5 * fbm(p[0] * 6, p[2] * 9, sd))) * ss(-0.35, 0.1, Math.cos(a))); // atigrado
+    if (o.expresivo && parte === "pata" && p[1] < pata * 0.3) c = mezcla(cPanza, c, ss(pata * 0.2, pata * 0.3, p[1])); // calcetines
     if (parte === "pata" && tipo === "caballo" && p[1] < pata * 0.42 && iCol === 0) c = mezcla(cOsc, cBase, ss(pata * 0.36, pata * 0.44, p[1]));
     if (parte === "pata" && tipo === "oveja" && cOsc[0] < 100) c = mezcla(cOsc, cBase, ss(pata * 0.6, pata * 0.95, p[1])); // oveja de cara negra: patas negras
     if ((parte === "cuerpo" || parte === "cuello") && !lana) c = mezcla(c, c.map((q) => q * 0.82), ss(0.75, 1, Math.cos(a)) * 0.6); // raya del lomo más oscura
@@ -351,6 +356,7 @@ export function animal(tipo, x, z, o = {}) {
     if (tipo === "vaca" && t > 0.76) c = mezcla(c, [222, 160, 150], ss(0.76, 0.84, t)); if (tipo === "vaca" && Math.cos(a) > 0.5 && t > 0.2 && t < 0.8 && iCol !== 2) c = mezcla(c, [250, 248, 242], 0.85); // testuz blanca
     if (tipo === "caballo" && t > 0.22 && Math.cos(a) > 0.6 && Math.abs(p[2]) < hr * 0.28) c = [240, 236, 228]; // lucero
     const hoK = { caballo: 0.55, huemul: 0.45, llama: 0.78, alpaca: 0.8, guanaco: 0.7, perro: 0.85 }[tipo]; if (hoK) c = mezcla(c, c.map((q) => q * hoK), ss(0.84, 0.95, t)); // hocico
+    if (o.expresivo) { const ab = -Math.cos(a), hz = Math.abs(Math.sin(a)); c = tipo === "gato" ? mezcla(c, cPanza, Math.max(ss(0.5, 0.66, t) * ss(-0.75, -0.2, ab), ss(0.35, 0.6, ab) * 0.95)) : mezcla(cBase, cPanza, Math.max(ss(0.5, 0.68, t) * ss(-0.9, -0.35, ab), ss(0.3, 0.6, ab) * ss(0.2, 0.4, t), ss(0.26, 0.12, hz) * ss(0.1, 0.25, t) * ss(0, -0.4, ab))); }
     const k = 1 - 0.16 * ss(0.5, 0.1, t) * ss(-0.2, -0.85, Math.cos(a)); return c.map((q) => q * k * (0.95 + 0.1 * vn(p[0] * 30, p[1] * 30, sd))); };
 
   // ---- huesos de las patas: hombro/cadera (lg) → rodilla/corvejón (rod) → menudillo (pie)
@@ -402,6 +408,7 @@ export function animal(tipo, x, z, o = {}) {
   if (tTipo !== "crin") { const pts = tTipo === "pompon" ? [[0, 0, 0, tr * 0.8], [tdx * tl * 0.35, tdy * tl * 0.35, 0, tr * 1.25], [tdx * tl * 0.75, tdy * tl * 0.75 - 0.04, 0, tr * 1.1], [tdx * tl, tdy * tl - 0.08, 0, tr * 0.4]]
       : tTipo === "rulo" ? [[0, 0, 0, tr * 1.3], [-0.08, 0.1, 0, tr * 1.2], [-0.06, 0.24, 0, tr * 1.1], [0.04, 0.3, 0, tr * 0.9], [0.1, 0.24, 0, tr * 0.5]]
       : tTipo === "vaca" ? [[0, 0, 0, tr * 1.6], [tdx * tl * 0.1, tdy * tl * 0.1, 0, tr], [tdx * tl * 0.2 - 0.02, -tl * 0.55, 0, tr * 0.8], [tdx * tl * 0.2, -tl * 0.85, 0, tr * 0.7], [tdx * tl * 0.2, -tl * 0.88, 0, tr * 0.5]]
+      : tTipo === "larga" ? [[0, 0, 0, tr * 1.2], [tdx * tl * 0.5 - 0.05, tdy * tl * 0.35, 0, tr], [tdx * tl * 0.75 - 0.05, tdy * tl * 0.75, 0, tr * 0.95], [tdx * tl * 0.6, tdy * tl * 1.05, 0, tr * 0.9], [tdx * tl * 0.35, tdy * tl * 1.12, 0, tr * 0.6]]
       : [[0, 0, 0, tr], [tdx * tl * 0.6, tdy * tl * 0.6, 0, tr * 1.2], [tdx * tl, tdy * tl, 0, tr * 0.5]];
     PT.push(parteTubo(pts, cola, 12, { kJ: 0.6 * tr + 0.01, ruido: lana ? ruidoLana : null, col: (t, a, p) => tTipo === "rulo" ? mezcla(pinta(p, a, "cola"), cPanza, ss(0.6, 1, t)) : pinta(p, a, "cola"), nombre: "cola" })); }
   else PT.push(parteTubo([[0, 0, 0, 0.06], [-0.12, -0.08, 0, 0.07], [-0.2, -0.22, 0, 0.05]], cola, 8, { kJ: 0.05, col: () => cOsc, nombre: "colaBase" }));
@@ -411,6 +418,7 @@ export function animal(tipo, x, z, o = {}) {
     PT.push(parteTubo(q.cuart, q.pie, 6, { kJ: 0.35 * rP, col: cP, nombre: "cuartilla" }));
     const ex = q.hx2, ey = -q.fY;
     if (q.pz2 === "camello") PT.push(parteElip([[ex + rP * 0.85, ey + rP * 0.62, -rP * 0.46, rP * 1.1, rP * 0.55, rP * 0.6], [ex + rP * 0.85, ey + rP * 0.62, rP * 0.46, rP * 1.1, rP * 0.55, rP * 0.6]], q.pie, { kJ: 0.3 * rP, kIn: 0.3 * rP, col: cP, nombre: "dedos" }));
+    else if (q.pz2 === "pata" && tipo === "gato" && o.expresivo) PT.push(parteElip([[ex + rP * 0.55, ey + rP * 0.95, 0, rP * 1.75, rP * 1.15, rP * 1.5], ...[-1, 0, 1].map((d) => [ex + rP * (1.75 - 0.2 * Math.abs(d)), ey + rP * 0.72, d * rP * 0.72, rP * 0.62, rP * 0.62, rP * 0.52])], q.pie, { kJ: 0.4 * rP, kIn: 0.3 * rP, col: () => cPanza, nombre: "pata" })); // guante redondo
     else if (q.pz2 === "pata") PT.push(parteElip([[ex + rP * 0.5, ey + rP * 0.55, 0, rP * 1.6, rP * 0.7, rP * 1.15], ...[-1.5, -0.5, 0.5, 1.5].map((d) => [ex + rP * (1.45 - 0.12 * Math.abs(d)), ey + rP * 0.4, d * rP * 0.5, rP * 0.5, rP * 0.38, rP * 0.4])], q.pie, { kJ: 0.3 * rP, kIn: 0.25 * rP, col: cP, nombre: "pata" })); }
   const huesos = [cu, torax, cuello, cabeza, cabRot, cola, ...patas.flatMap((q) => [q.lg, q.rod, q.pie])];
   const h = E.clamp(rw * 0.042, 0.0065, 0.013);
@@ -429,34 +437,50 @@ export function animal(tipo, x, z, o = {}) {
     for (let i = 0; i < 10; i++) { const t = 0.15 + i * 0.08, p = surf(atN, t, -0.2, 0.018); const m = bolaC(0.035, cc.map((q) => q * 0.9), cuello, p[0], p[1], p[2], 1.6, 0.7, 0.6, mat("animCrinB", () => { const tt = PELO.largo(); return std({ map: tt.map, bumpMap: tt.bump, bumpScale: 1.2, vertexColors: true, roughness: 0.7 }); })); m.rotation.z = ca + 1.2; } }
   // ojos sobre la superficie de la cabeza, mirando hacia afuera: blanco, iris, pupila, brillo, párpado y pestañas
   const ojos = [], mOjo = mat("animOjo2", () => std({ color: "#1a120e", roughness: 0.1 })), mIris = mat("animIris2", () => std({ color: "#3a2416", roughness: 0.2 })), mBr = mat("animBrillo", () => new THREE.MeshBasicMaterial({ color: "#ffffff", fog: false }));
-  const tOjo = tEnX(atH, hl * 0.12), aOjo = Math.PI * (D.ojo ?? 0.4), er = hr * (tipo === "caballo" || tipo === "vaca" ? 0.25 : 0.29);
-  for (const sz of [-1, 1]) { const pc = atH(tOjo), ps = surf(atH, tOjo, sz > 0 ? aOjo : 2 * Math.PI - aOjo, -er * 0.3); let d = [ps[0] - pc[0], ps[1] - pc[1], ps[2] - pc[2]]; const dl = Math.hypot(...d); d = d.map((q) => q / dl);
-    const og = new THREE.Group(); og.position.set(...ps); og.rotation.order = "YXZ"; og.rotation.set(-Math.asin(E.clamp(d[1], -1, 1)) * 0.6, Math.atan2(d[0], d[2]), 0); cabRot.add(og);
+  const tOjo = tEnX(atH, hl * (o.expresivo ? (tipo === "gato" ? 0.3 : 0.25) : 0.12)), aOjo = Math.PI * (o.expresivo ? (tipo === "gato" ? 0.27 : 0.25) : D.ojo ?? 0.4), er = hr * (tipo === "caballo" || tipo === "vaca" ? 0.25 : 0.29) * (o.ojos ?? 1), mIr = o.iris ? matLiso(o.iris, 0.15) : mIris, pupilas = [];
+  for (const sz of [-1, 1]) { const pc = atH(tOjo), ps = surf(atH, tOjo, sz > 0 ? aOjo : 2 * Math.PI - aOjo, -er * 0.3); let d = [ps[0] - pc[0], ps[1] - pc[1], ps[2] - pc[2]]; const dl = Math.hypot(...d); d = d.map((q) => q / dl); if (o.expresivo) { d = tipo === "gato" ? [0.88, 0.1, 0.42 * sz] : [0.82, 0.12, 0.52 * sz]; const e = er * (tipo === "gato" ? 0.22 : 0.05); ps[0] += d[0] * e; ps[2] += d[2] * e; }
+    const og = new THREE.Group(); og.position.set(...ps); og.rotation.order = "YXZ"; og.rotation.set(-Math.asin(E.clamp(d[1], -1, 1)) * 0.6 , Math.atan2(d[0], d[2]), 0); cabRot.add(og);
     const bl = malla(new THREE.SphereGeometry(er, 16, 12), matLiso("#f4f0e8", 0.3), og, false); bl.scale.set(1.15, 1, 0.55);
-    const iris = malla(new THREE.SphereGeometry(er * 0.8, 16, 12), mIris, og, false); iris.scale.set(1.0, 1.0, 0.5); iris.position.set(er * 0.1 * sz, 0, er * 0.2);
+    const iris = malla(new THREE.SphereGeometry(er * 0.8, 16, 12), mIr, og, false); iris.scale.set(1.0, 1.0, 0.5); iris.position.set(er * 0.1 * sz, 0, er * 0.2);
     const pup = malla(new THREE.SphereGeometry(er * 0.5, 14, 10), mOjo, og, false); pup.scale.set(1, 1, 0.45); pup.position.set(er * 0.12 * sz, 0, er * 0.38);
     const br = malla(new THREE.SphereGeometry(er * 0.2, 8, 6), mBr, og, false); br.position.set(er * 0.3 * sz, er * 0.3, er * 0.6); br.userData.nd = "hide";
     const pg = new THREE.SphereGeometry(er * 1.14, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.3); colorear(pg, cara.map((q) => q * 0.92));
     const par = malla(pg, mC, og); par.position.set(0, er * 0.42, -er * 0.12); par.scale.set(1.12, 0.55, 0.66);
     if (D.pestanas) for (let k = 0; k < 4; k++) { const ps2 = malla(new THREE.CylinderGeometry(er * 0.03, er * 0.05, er * 0.42, 4), matLiso("#1c1410", 0.8), og, false); const u = (k - 1.5) / 1.5;
       ps2.position.set(u * er * 0.85 * sz, er * 0.62, er * 0.32); ps2.rotation.set(0.6, 0, -u * 0.55 * sz - 0.25 * sz); ps2.userData.nd = "hide"; }
-    ojos.push(og); }
+    pupilas.push([iris, pup, br, iris.position.clone(), pup.position.clone(), br.position.clone()]); ojos.push(og); }
+  // cara que actúa (o.expresivo, perro y gato): mandíbula que se abre, lengua, colmillos y cejas
+  let mand = null; const cejas = [], parpados = [];
+  if (o.expresivo) { const g1 = tipo === "gato" ? 0.9 : 1, cP = tipo === "perro" ? mezcla(cBase, cPanza, 0.75) : cPanza;
+    mand = new THREE.Group(); mand.position.set(hl * 0.36, -hr * 0.36, 0); cabRot.add(mand);
+    const jaw = new THREE.SphereGeometry(1, 28, 18); colorear(jaw, cP); const J = malla(jaw, mC, mand); J.scale.set(hl * 0.33, hr * 0.17, hr * hoc * 0.8 * g1); J.position.set(hl * 0.29, -hr * 0.1, 0);
+    const enc = malla(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), matLiso("#7a2230", 0.4), mand, false); enc.scale.set(hl * 0.295, hr * 0.055, hr * hoc * 0.66 * g1); enc.position.set(hl * 0.29, -hr * 0.035, 0);
+    const le = malla(new THREE.SphereGeometry(1, 24, 14), matLiso("#ee7f92", 0.3), mand, false); le.scale.set(hl * 0.25, hr * 0.06, hr * hoc * 0.46 * g1); le.position.set(hl * 0.31, hr * 0.03, 0);
+    const pal = malla(new THREE.SphereGeometry(1, 24, 14), matLiso("#4a1420", 0.5), cabRot, false); pal.scale.set(hl * 0.27, hr * 0.16, hr * hoc * 0.62 * g1); pal.position.set(hl * 0.62, -hr * 0.47, 0); mand.userData.pal = pal;
+    for (const sz of [-1, 1]) { const c = malla(new THREE.ConeGeometry(hr * 0.045, hr * 0.2, 10), matLiso("#fffaf0", 0.25), mand, false); c.position.set(hl * 0.5, hr * 0.06, sz * hr * hoc * 0.42); const d = malla(new THREE.ConeGeometry(hr * 0.05, hr * 0.24, 10), matLiso("#fffaf0", 0.25), pal, false); d.scale.set(1 / (hl * 0.27), 1 / (hr * 0.16), 1 / (hr * hoc * 0.62)); d.position.set(0.72, -0.75, sz * 0.62); d.rotation.x = Math.PI; }
+    for (const [k, q] of ojos.entries()) { const sz = k ? 1 : -1, c = new THREE.SphereGeometry(1, 18, 12); colorear(c, tipo === "gato" ? cOsc : mezcla(cPanza, [255, 246, 224], 0.4)); const pv = new THREE.Group(); pv.position.copy(q.position); pv.rotation.copy(q.rotation); cabRot.add(pv); const m = malla(c, mC, pv, false); m.scale.set(er * 0.62, er * 0.19, er * 0.3); m.position.set(0, er * 0.95, er * 0.34); cejas.push([m, sz]);
+      // ojo cerrado de verdad: párpado redondo del color de la cara y una línea curva gruesa (se ve con cierra > 0.7)
+      const pc = new THREE.Group(); pc.position.copy(q.position); pc.rotation.copy(q.rotation); pc.visible = false; cabRot.add(pc); const lg = new THREE.SphereGeometry(er, 28, 20); colorear(lg, tipo === "gato" ? cBase : mezcla(cPanza, cBase, 0.18)); malla(lg, mC, pc, false).scale.set(1.15, 0.98, 0.6); const li = []; for (let i = 0; i <= 12; i++) { const a = -1 + i / 6, X = a * 0.86, Y = -0.05 - 0.36 * (1 - a * a); li.push(new THREE.Vector3(X * er, Y * er, er * 0.6 * Math.sqrt(Math.max(0.02, 1 - (X / 1.15) ** 2 - (Y / 0.98) ** 2)) + er * 0.02)); } malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(li), 28, er * 0.085, 8), matLiso("#1c120e", 0.6), pc, false); parpados.push(pc); } }
   // ollares, línea de la boca (y labio partido de los camélidos)
   const tN = 0.955, mNar = matLiso(tipo === "vaca" ? "#6a3c38" : "#1c1412", 0.4);
   for (const sz of [-1, 1]) { const p = surf(atH, tN, sz > 0 ? Math.PI * 0.32 : Math.PI * 1.68, 0.002); const na = malla(new THREE.SphereGeometry(hr * hoc * 0.2, 12, 8), mNar, cabRot, false);
     na.position.set(...p); na.scale.set(0.55, tipo === "caballo" ? 1.15 : 0.8, 0.75); na.rotation.set(0, 0, tipo === "caballo" ? -0.5 : -0.2); na.userData.nd = "hide"; }
   const mLab = matLiso("#24180f", 0.6);
-  if (tipo === "perro" || tipo === "huemul") { const nz = malla(new THREE.SphereGeometry(hr * hoc * 0.56, 16, 12), matLiso("#141010", 0.18), cabRot); nz.position.set(hl * 1.04, -hr * 0.1, 0); nz.scale.set(0.75, 0.72, 1.05); }
+  if (tipo === "perro" || tipo === "huemul" || tipo === "gato") { const nz = malla(new THREE.SphereGeometry(hr * hoc * (tipo === "gato" ? 0.34 : 0.56), 16, 12), matLiso(tipo === "gato" ? "#d8707a" : "#141010", 0.18), cabRot); nz.position.set(hl * (o.expresivo ? (tipo === "gato" ? 1.16 : 1.085) : 1.04), -hr * (o.expresivo ? 0.0 : 0.1), 0); nz.scale.set(0.75, 0.72, 1.05); }
+  if (tipo === "gato") for (const sz of [-1, 1]) for (let i = 0; i < 3; i++) { const b = malla(new THREE.CylinderGeometry(0.0004, 0.0011, 0.11, 5).translate(0, 0.055, 0), matLiso("#fffdf4", 0.5), cabRot, false); b.position.set(hl * 0.92, -hr * (0.12 + 0.09 * i), sz * hr * 0.36); b.rotation.set(sz * (1.35 + 0.17 * i), 0, 0.35); b.userData.nd = "hide"; }
   for (const sz of [-1, 1]) { const pts = []; for (let i = 0; i <= 8; i++) { const t = 0.72 + 0.21 * (i / 8), a = Math.PI * (0.66 - 0.06 * (i / 8)); pts.push(new THREE.Vector3(...surf(atH, t, sz > 0 ? a : 2 * Math.PI - a, 0.004))); }
     const m = malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, hr * 0.022, 5), mLab, cabRot, false); m.userData.nd = "hide"; }
   if (D.labio) { const pts = [[0.95, 0], [0.985, 0], [1, 0], [0.985, Math.PI]].map(([t, a]) => new THREE.Vector3(...surf(atH, t, a, 0.004))); const m = malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 6, hr * 0.02, 5), mLab, cabRot, false); m.userData.nd = "hide"; }
   // orejas (con interior más oscuro o rosado)
-  const [ol, ow, oTipo, oAng] = D.oreja, orejas = [];
+  const caidas = tipo === "perro" && o.orejas === "caidas", [ol, ow, oTipo, oAng] = caidas ? [0.19, 0.085, "caida", 0] : D.oreja, orejas = []; // perro quiltro: { orejas: "caidas", collar: "#d8262e", lengua: true }
+  if (o.lengua) { const le = malla(new THREE.SphereGeometry(1, 20, 14), matLiso("#e8788a", 0.35), cabRot); le.scale.set(hl * 0.2, hr * 0.06, hr * 0.26); le.position.set(hl * 0.84, -hr * 0.62, hr * 0.12); le.rotation.z = -1.0; }
+  if (o.collar) { const co = new THREE.Group(); co.position.set(-hr * 0.12, -hr * 0.98, 0); co.rotation.order = "YZX"; co.rotation.z = -0.5; cabRot.add(co); const t = malla(new THREE.TorusGeometry(hr * 0.93, hr * 0.13, 12, 40).rotateX(Math.PI / 2), matLiso(o.collar, 0.5), co); t.scale.set(1.36, 1, 1.05); const pl = malla(new THREE.CylinderGeometry(hr * 0.24, hr * 0.24, hr * 0.06, 24).rotateZ(Math.PI / 2), matLiso("#f2c14a", 0.2), co); pl.position.set(hr * 1.4, -hr * 0.26, 0); gr.userData.collar = co; }
   for (const sz of [-1, 1]) { const op = new THREE.Group(); op.position.set(-hr * 0.18, hr * 0.7, sz * hr * 0.5); cabRot.add(op);
     const g = new THREE.SphereGeometry(1, 12, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let px = p.getX(i) * ow, py = (p.getY(i) + 1) * ol / 2, pz = p.getZ(i) * ow * 0.35; const v = py / ol; px *= 1 - 0.55 * v * v; if (oTipo === "banana") px += ow * (0.6 * v * v - 0.3 * v * v * v); pz -= ow * 0.25 * (1 - Math.abs(p.getX(i))) * (p.getZ(i) > 0 ? 1 : 0) * 0.8; p.setXYZ(i, px, py, pz); }
-    g.computeVertexNormals(); colorear(g, cara); malla(g, mC, op);
-    const gi = g.clone(); gi.scale(0.62, 0.84, 0.45); colorear(gi, tipo === "vaca" || tipo === "oveja" || tipo === "perro" ? [196, 130, 120] : cOsc.map((q) => q * 0.55)); const inn = malla(gi, mC, op, false); inn.position.set(0, ol * 0.06, sz * ow * 0.16);
-    const base = oTipo === "horiz" ? [sz * 1.35, 0, 0.2] : oTipo === "banana" ? [sz * 0.18, 0, -0.1] : [sz * 0.35, 0, -0.15];
+    if (tipo === "gato") for (let i = 0; i < p.count; i++) { const v = E.clamp01(p.getY(i) / ol); p.setX(i, p.getX(i) * 0.55); p.setZ(i, p.getZ(i) * (3.2 - 2.9 * v)); }
+    g.computeVertexNormals(); colorear(g, caidas ? cOsc : cara); malla(g, mC, op);
+    const gi = g.clone(); gi.scale(0.62, 0.84, 0.45); colorear(gi, tipo === "vaca" || tipo === "oveja" || tipo === "perro" || tipo === "gato" ? [196, 130, 120] : cOsc.map((q) => q * 0.55)); const inn = malla(gi, mC, op, false); if (tipo === "gato") inn.position.set(ow * 0.3, ol * 0.05, 0); else inn.position.set(0, ol * 0.06, sz * ow * 0.16);
+    const base = oTipo === "caida" ? [sz * 2.55, 0, 0.1] : oTipo === "horiz" ? [sz * 1.35, 0, 0.2] : oTipo === "banana" ? [sz * 0.18, 0, -0.1] : [sz * 0.35, 0, -0.15];
     op.rotation.set(base[0], base[1], base[2] + (oAng * Math.PI) / 180 - ha); op.userData.base = op.rotation.clone(); orejas.push(op);
     if (o.adornos && tipo === "llama") { const cols = ["#e2453c", "#f4c430", "#3d8fd6", "#e85fa0", "#3fae5a"]; for (let k = 0; k < 3; k++) { const cc = cols[(sd + k + (sz > 0 ? 2 : 0)) % 5], b = bola(0.026 + 0.006 * k, cc, op, 0, ol * (0.3 + 0.2 * k), sz * 0.012, 1, 1, 1, 0.95); b.material = mat("animPompon" + cc, () => { const t = PELO.lana(); return std({ color: cc, map: t.map, bumpMap: t.bump, bumpScale: 1.5, roughness: 1 }); }); }
       const lazo = malla(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 4), matLiso(cols[(sd + 1) % 5], 0.9), op, false); lazo.position.set(0.02, ol * 0.28, sz * 0.02); lazo.rotation.z = 0.5; }
@@ -476,7 +500,7 @@ export function animal(tipo, x, z, o = {}) {
       for (const d of [-1, 1]) bolaC(rP * 0.26, cPezuna, pie, -rP * 0.55, ey + cH + (q.fY - cH) * 0.55, d * rP * 0.35, 1, 1.2, 0.8, matVC(0.5)); }
     else if (pz2 === "camello") { bolaC(rP * 1.05, [70, 60, 54], pie, ex + rP * 0.6, ey + rP * 0.22, 0, 1.75, 0.36, 1.3, matVC(0.8));
       for (const d of [-1, 1]) { const u = malla(new THREE.ConeGeometry(rP * 0.3, rP * 0.8, 8), matLiso("#2a201a", 0.35), pie); u.position.set(ex + rP * 1.95, ey + rP * 0.5, d * rP * 0.48); u.rotation.z = -Math.PI / 2 - 0.55; u.scale.z = 0.8; } }
-    else for (const d of [-1.5, -0.5, 0.5, 1.5]) { const u = malla(new THREE.ConeGeometry(rP * 0.13, rP * 0.38, 6), matLiso("#2a201c", 0.4), pie); u.position.set(ex + rP * (2.0 - 0.12 * Math.abs(d)), ey + rP * 0.22, d * rP * 0.5); u.rotation.z = -Math.PI / 2 - 0.4; u.userData.nd = "hide"; } }
+    else if (!(tipo === "gato" && o.expresivo)) for (const d of [-1.5, -0.5, 0.5, 1.5]) { const u = malla(new THREE.ConeGeometry(rP * 0.13, rP * 0.38, 6), matLiso("#2a201c", 0.4), pie); u.position.set(ex + rP * (2.0 - 0.12 * Math.abs(d)), ey + rP * 0.22, d * rP * 0.5); u.rotation.z = -Math.PI / 2 - 0.4; u.userData.nd = "hide"; } }
   if (D.ubre) for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) { const t = malla(new THREE.CylinderGeometry(0.018, 0.014, 0.07, 6), matLiso("#d99a8c", 0.5), torax); t.position.set(-L * 0.3 + a * 0.06, -rh * 1.0 - 0.12, b * 0.06); }
   // cola de pelos del caballo y borla de la vaca
   if (tTipo === "crin") { const cc = colH(cOsc), mCr = mat("animCrinCola" + cc, () => { const t = PELO.largo(); return std({ color: cc, map: t.map, bumpMap: t.bump, bumpScale: 1.4, roughness: 0.75 }); });
@@ -487,6 +511,8 @@ export function animal(tipo, x, z, o = {}) {
   //      y vuelo con rodilla, corvejón y cuartilla doblados; el cuerpo baja cuando dos patas apoyan en los extremos.
   const base = { cu: cu.position.y }, frec = (modo, v = 1) => (PASOS[modo]?.sp ?? 0) * v * (0.9 / (pata + 0.1)) / (2 * Math.PI); // ciclos por cuadro
   gr.userData.vel = (modo, v = 1) => { const P = PASOS[modo]; if (!P) return 0; return (2 * Math.sin(P.A) * yT / P.duty) * frec(modo, v) * gr.scale.x; };
+  if (o.expresivo) E.CABEZAS.push({ o: cabRot, p: [hl * 0.45, 0, 0], r: hr * 1.25 });
+  gr.userData.huesos = { cabeza: cabRot, manoDer: patas.find((q) => q.del && q.sz > 0).pie, manoIzq: patas.find((q) => q.del && q.sz < 0).pie, cola, hl, hr };
   gr.userData.anim = (f, m = {}) => {
     const modo = m.modo ?? "quieto", P = PASOS[modo], cyc = P ? f * frec(modo, m.vel ?? 1) + sd * 0.37 : 0;
     let hov = 0, nApo = 0;
@@ -511,6 +537,22 @@ export function animal(tipo, x, z, o = {}) {
     cabeza.rotation.set(0, giro, -baja * 0.55 - nod * 0.6 + (modo === "come" ? 0.08 * Math.sin(f * 0.5) : 0));
     const parp = ((f + sd * 37) % 97 + 97) % 97 < 4; ojos.forEach((q) => q.scale.set(1, parp ? 0.12 : 1, 1));
     orejas.forEach((q, i) => { const b = q.userData.base, tic = Math.max(0, Math.sin(f * 0.07 + sd * 3 + i * 1.3) - 0.85) * 4; q.rotation.set(b.x + tic * 0.25 * (i ? 1 : -1), b.y, b.z - tic * 0.2 + (P ? 0.04 * Math.sin(2 * c2 - 1.2) : 0)); });
+    // actuación: { ladra 0..1, orejas -1 (gachas) .. 1 (paradas), cola -1 (entre las patas) .. 1 (feliz), ojos escala, mirada [lado, alto], ceja -1 (pena) .. 1 (enojo), cierra 0..1, sube rad (cabeza arriba),
+    //   ladea rad, sentado 0..1, echado 0..1, pata 0..1 (levanta la mano derecha), pataY extra, tiembla 0..1 }
+    const act = m, coArr = act.cola ?? null;
+    if (act.sube) cabeza.rotation.z += act.sube; if (act.ladea) cabeza.rotation.x = act.ladea; if (gr.userData.collar) { gr.userData.collar.rotation.y = -0.75 * giro; const lz = cabeza.rotation.x; gr.userData.collar.rotation.x = -lz; const fi = Math.min(0, act.sube ?? 0), cx = -hr * 0.12, cy = -hr * 0.98 * Math.cos(lz); gr.userData.collar.rotation.z = -0.5 - fi; gr.userData.collar.position.set(cx * Math.cos(fi) + cy * Math.sin(fi), -cx * Math.sin(fi) + cy * Math.cos(fi), hr * 0.98 * Math.sin(lz)); } // el collar queda en el cuello aunque gire la cabeza
+    if (mand) { const k = E.clamp01(act.ladra ?? 0); mand.rotation.z = -0.72 * k; mand.userData.pal.visible = k > 0.04; cabRot.rotation.z = ha + 0.16 * k; }
+    if (act.ojos != null || act.cierra != null) ojos.forEach((q) => { const e0 = act.ojos ?? 1; q.scale.set(e0, e0 * (parp && !act.cierra ? 0.12 : Math.max(0.08, 1 - (act.cierra ?? 0))), 1 + (e0 - 1) * 0.5); });
+    if (parpados.length) { const cz = (act.cierra ?? 0) > 0.7; parpados.forEach((q, i) => { q.visible = cz; q.scale.setScalar(act.ojos ?? 1); ojos[i].visible = !cz; }); }
+    if (act.mirada) pupilas.forEach(([a, b, c, a0, b0, c0], k) => { const dx = act.mirada[0] * er * 0.34, dy = act.mirada[1] * er * 0.34; a.position.set(a0.x + dx, a0.y + dy, a0.z); b.position.set(b0.x + dx * 1.1, b0.y + dy * 1.1, b0.z); c.position.set(c0.x + dx, c0.y + dy, c0.z); });
+    if (cejas.length) cejas.forEach(([q, sz]) => { const c = act.ceja ?? 0; q.rotation.z = -sz * c * 0.55; q.position.y = er * (0.95 + 0.16 * Math.abs(Math.min(0, c)) - 0.3 * Math.max(0, c)) * (act.ojos ?? 1); q.position.z = er * (0.3 + 0.2 * Math.max(0, c)); });
+    if (act.orejas != null) orejas.forEach((q, i) => { const sz = i ? 1 : -1, b = q.userData.base, k = act.orejas; if (caidas) q.rotation.set(b.x - sz * (k > 0 ? 1.55 * k : 0.12 * k), b.y, b.z + (k < 0 ? 0.75 * -k : 0)); else q.rotation.set(b.x + sz * (k < 0 ? 0.95 * -k : 0), b.y, b.z + (k < 0 ? 0.7 * -k : 0)); });
+    const se = act.sentado ?? 0, ec = act.echado ?? 0, pa = act.pata ?? 0;
+    if (se || ec) { const th = 0.62 * se * (1 - ec), hx = L * 0.36, dyS = yT - (hx * Math.sin(th) + yT * Math.cos(th)); cu.rotation.z = th; cu.rotation.x = 0; cu.position.y = base.cu + dyS - ec * (yT - rh * 0.72 - rP * 0.4); cu.position.x = hx - (hx * Math.cos(th) - yT * Math.sin(th)); cuello.rotation.z -= th * 0.55;
+      patas.forEach((q) => { if (q.del) { q.lg.rotation.z = E.lerp(-th, 1.42, ec); q.rod.rotation.z = 0; q.pie.rotation.z = 0; } else { const k = Math.max(se, ec); q.lg.rotation.z = E.lerp(0, 1.42, k) - th; q.rod.rotation.z = E.lerp(0, E.lerp(-1.42, -2.75, ec), k); q.pie.rotation.z = E.lerp(0, ec * 1.3, k); } }); } else cu.position.x = 0;
+    if (pa) { const q = patas.find((z) => z.del && z.sz > 0); q.lg.rotation.z += pa * (1.25 + (act.pataY ?? 0)); q.rod.rotation.z -= pa * 0.75; }
+    if (act.tiembla) { cu.rotation.x += 0.02 * act.tiembla * Math.sin(f * 2.7); cu.position.z = 0.006 * act.tiembla * Math.sin(f * 3.1); } else cu.position.z = 0;
+    if (coArr != null) { const k = coArr; cola.rotation.set(k > 0 ? 0.75 * k * Math.sin(f * 0.75) : 0, 0, k < 0 ? 2.3 * -k : 0.12 * k); return; }
     cola.rotation.set(P ? 0.22 * Math.sin(c2 - 1.1) : 0.25 * Math.sin(f * 0.09 + sd), 0, P ? 0.1 * Math.sin(2 * c2 - 1.4) + (modo === "galopa" ? 0.25 : 0) : 0.05 * Math.sin(f * 0.05 + sd));
   };
   gr.position.set(x, o.y ?? 0, z); gr.rotation.y = o.yaw ?? 0; gr.scale.setScalar(o.s ?? 1);

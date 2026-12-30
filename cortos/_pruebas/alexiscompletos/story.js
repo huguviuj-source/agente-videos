@@ -1,0 +1,8 @@
+// prueba de las piezas del corto alexiscompletos: completo de cerca, balanza, carrito, cerro y los tres Alexis
+import * as B from "/alexiscompletos/base.js";
+const { E } = B; export const LOOK = "suave", EXPO = 1.25, TOTAL = 60, CUES = [], MUSIC = { bpm: 96, stop: 2 }; let c1, c2, ce;
+export function build() { const p = B.plaza(); c1 = B.completo({ x: 0, y: 1.1, z: 6, papel: true }); c2 = B.completo({ x: 0.0, y: 1.1, z: 6.2, mordido: 0.4 }); ce = B.cerro({ padre: p.b.platoD, radio: 0.95, alto: 1.1, n: 700, det: 1 }); }
+export function frame(f) { const p = B.plaza(), k = Math.floor(f / 10), b = p.b; p.anim(f); b.pon(k === 1 ? -1 : k === 2 ? 0 : 0.4); c1.visible = c2.visible = k === 0; ce.visible = true;
+  const cam = [{ pos: [0.12, 1.42, 6.62], look: [0, 1.12, 6.08], fov: 34 }, { pos: [0.6, 2, 9.5], look: [0, 2.0, 0], fov: 46 }, { pos: [-2.2, 2.2, 4.2], look: [-1.9, 1.9, 0], fov: 38 }, { pos: [3.6, 1.7, 5.8], look: [3.9, 1.3, 1.6], fov: 40 }, { pos: [0, 1.5, 5.2], look: [0, 1.0, 1], fov: 48 }, { pos: [0, 1.5, 5.2], look: [0, 1.0, 1], fov: 48 }][k];
+  const g = B.vivo(f, "alexis"), ac = k === 4 ? [B.carta("alexisMtl", -0.9, 2, g, { expr: "neutral" }), B.carta("alexis", 0, 2, g, { expr: "smile" }), B.carta("alexisPijama", 0.9, 2, g, { expr: "smile_closed" })] : k === 5 ? [B.carta("h1", -0.9, 2, g, { expr: "asombro" }), B.carta("h2", 0, 2, g, { expr: "feliz" }), B.carta("h3", 0.9, 2, g, { expr: "duda" })] : [B.carta("alexis", b.izq.x, 0.1, g, { expr: "shock" }, { y: b.izq.y }), B.carta("pancho", 3.9, 0.75, g, { expr: "grin" })];
+  return { cam, light: B.LUZ_PLAZA, actors: ac, shadow: [0, 1, 0, 8], dof: { at: cam.look, cInf: k ? 2 : 8 } }; }

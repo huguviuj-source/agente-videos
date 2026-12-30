@@ -208,6 +208,9 @@ En `CUES`: `{t, k, d?, g?, p?, r?}`. `p` = izquierda −1 a derecha 1. `r` = eco
 - Objetos: `A.pelota(r)`, `A.copa(s)`, `A.disco(s)`, `A.telefono({alto})` con `.pantalla(clave, dibujo)` y `A.pantallaViral`, `A.confeti(n, zona, colores, f0)`.
 - Ropa (`E.OFICIOS`): futbolista, arquero, arbitro, entrenador, hincha, urbano, cantante, rockero, animador, reportera, nadador, tirador, canoista. Claves:
   `short medias guantes numero franja gafas vincha cadena medalla pelo: "largo" hairStyle: "rulos"`; `prop: "microfono" | "celular" | "trofeo"`.
+  Más claves (corto `navidadtio`): `hairStyle: "puntas"` (mechones cortos parados) y `"atras"` (hacia atrás, con `canas: true` en las sienes),
+  `beard: true` + `beardStyle: "candado"` (perilla corta), `panuelo: color` (pañuelo suelto al cuello), `cinta: color` (moño de regalo pegado en la manga);
+  poses de brazos `"guata"` (mano en la barriga) y `"manubrio"` (de frente, en bicicleta). Los vestidos llevan el `pattern` también de frente.
 - Personas reales: se reconocen por pelo, ropa, colores y lo que hacen, sin burlarse de su cuerpo. Camisetas lisas, sin escudos ni marcas.
 - Si una historia usa dos escenarios, mételos en grupos y muestra uno por plano (ver `_pruebas/actualidad`).
 
@@ -283,3 +286,43 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
   `const g = E.mezclaGestos(E.vivo(f, 4), E.gesto(f, 86, "sorpresa"));
    actors.push({ x, y: 0, z, outfit: E.DON_PANCHO, seed: 4, s: 0.85, bob: g.bob, sq: g.sq, roll: g.roll, sx: g.sx,
      opts: { mode: "stand", expr: "shock", blink: g.blink, tilt: g.tilt, headTilt: g.headTilt, look: g.look, nod: g.nod } });`
+
+## Piezas nuevas del corto `abuelaaura` (2026-12-24)
+- Personajes: `opts.gafasY` mueve los lentes en la cara (para ponérselos o sacárselos); ropa `mayo: 0..1` hace crecer una mancha en la polera.
+- Perro (`animales.js`): `orejas: "caidas"`, `collar: "#d8262e"`, `lengua: true`. Sin orejas caídas ni collar, de cerca parece venado.
+- `cortos/abuelaaura/base.js` se puede importar desde otro corto: patio con parrón y mesa, `marcador` (pizarra de puntaje de Don Pancho),
+  `numero` (número dorado que flota), `papasMayo` y `ensalada`. Los postes del parrón van en x -2,85 y 1,95 para no tapar la puerta.
+- Lección: un número en pantalla tiene que verse desde la palabra que lo dice y quedarse al menos medio segundo.
+- `cortos/<slug>/zonas.json` (opcional): cajas que el subtítulo no puede tapar, además de las caras. Úsalo siempre que haya un número o un letrero
+  a la altura normal del subtítulo (62 % del alto). Formato en `tools/subs.py`. Si el video ya se renderizó, basta con subir `terminar.txt`.
+
+## Piezas nuevas del corto `cabalas` (2026-12-27)
+- Cara: `opts.cachetes` 0..1 (o `[izq, der]`, hasta ~1.6) infla las mejillas, de frente y de perfil. Vestuario: `calzon: "#ffd21f"` lo dibuja encima del pantalón
+  (`etiqueta: true` = al revés, `calzonAt` 0..1 lo sube); no se dibuja en modo "sit". Brazo `"apunta"`: estirado hacia el lado, acusando.
+- `cabalas/base.js`: `calle()` (cuadra de noche con manzana completa, puerta que se abre y ventana con pieza adentro), `corre`/`correVecino`, `fuegos`, `calzon`, `billete`
+  (de fantasía), `lluviaBilletes`, `uva`, `copaUvas`, `lentejas`, `llaves`, `maletaVacia` (`G.abre(k)`). Banco de prueba: `_pruebas/cachetes`.
+- Trampa: mira qué queda entre las piernas del personaje. Una pata de mesa o una grieta justo detrás se lee como parte del cuerpo (lo encontró el evaluador).
+- Trampa: para `Shape.absarc` usa `Math.PI * 2`, no 6.2832: si se pasa de la vuelta completa no dibuja nada.
+
+## Piezas nuevas del corto `puntajepaes` (2026-12-28)
+- Cara: `opts.ojeras` 0..1 dibuja bolsas moradas bajo los ojos. En `puntajepaes/parte1.js`, `ojosRojos` (ojos enormes con venas y párpado que tirita) y `mechones` (pelo parado) se pegan
+  encima de cualquier carta de frente.
+- `puntajepaes/base.js`: `pieza()` (dormitorio; `acostado()` acuesta a un personaje), `living()` de día (sofá, notebook con `pantalla`, puerta, perro), `sentado()`, `pasaje()` de día con
+  lienzo que se despliega y se cae. `parte2.js`: `altar()` con cientos de velas, bomberos con casco y manguera, quiltro con las mejillas infladas. `parte3.js`: calendario de taco, chat inventado, máscaras de teatro.
+- El remate necesita su imagen ANTES del corte: el evaluador no entendía "teatro" hasta que Nico mostró las máscaras.
+- Trampa: brazos sueltos en primer plano (manos que teclean) tienen que salir por el borde de abajo; si se cortan encima de la mesa parecen tubos.
+- Trampa: un barrido de más de 1,5 m en un segundo deja a todos borrosos. Para mostrar gente aplaudiendo, recorre poco y termina quieto en el protagonista.
+
+## Piezas nuevas del corto `perronuevo` (2026-12-29)
+- Perro y gato que actúan (`animales.js`): `AN.animal("perro" | "gato", x, z, { expresivo: true, ojos: 1.45, iris, orejas, collar })`. En cada cuadro
+  `animal.userData.anim(f, act)`; act: `ladra`, `orejas`, `cola`, `ojos`, `mirada`, `ceja`, `cierra`, `sube`, `ladea`, `giro`, `sentado`, `echado`, `pata`, `pataY`, `tiembla`
+  (la lista con rangos está en `perronuevo/base.js`). Con `cierra` sobre 0.7 aparece un párpado redondo con su línea curva. Banco de prueba: `_pruebas/quiltro`.
+- `E.CABEZAS`: registro de cabezas 3D que cuentan como caras para los subtítulos y para `espectador.py`. Los animales expresivos se registran solos.
+- Sonidos nuevos: `ladrido`, `ladridos`, `ladrocielo` (los fuegos ladran), `gemido`, `jadeo`, `maullido`, `petardo`, `silbido`.
+- `perronuevo/parte1.js`: cara de perro hecha de fuegos artificiales. `parte2.js`: `brazo()` (brazo suelto que abraza), gorritos, escudo de panales. `parte3.js`: pieza con cama vista desde
+  afuera y desde abajo, tratado de paz, cohetes con cara, hueso de estrellas.
+- Trampa: las cartas de efecto con `rot` giran sobre su borde de abajo, no sobre su centro; usa `gira()` de `perronuevo/parte3.js`.
+- Trampa: un collar pegado a la cabeza se entierra en el pecho cuando el perro se sienta. Va más grande y compensa el giro y la inclinación de la cabeza.
+- Trampa: un plano que parte debajo de un mueble no se entiende. Muestra primero el mueble desde afuera, medio segundo basta.
+- `zonas.json` acepta `{"de", "a", "fija": y}`: pone a esa altura (en píxeles, hasta 1540) el subtítulo que parte entre esos cuadros. Sirve cuando un personaje entra desde abajo y el cálculo
+  automático termina tapándole la cara.

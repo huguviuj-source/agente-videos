@@ -18,12 +18,32 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
   `python3 cortos/motor/tools/align.py cortos/<slug>/voice.mp3 cortos/<slug>/guion.txt cortos/<slug>/words.json`
   (tiempos por frase con silencios + guion; marca `"fuente": "manual"` y "Voz de cortos" no la pisa). Revisa la tabla que imprime.
 
+## Calendario de la semana (desde el 2026-12-30)
+martin dejó el canal a cargo del equipo, con la meta de monetizar sin bajar la calidad. **Tres cortos por semana, mejor hechos, en vez de uno diario.** Esto manda sobre
+"cada día" en el resto de este archivo y en la tarea programada.
+
+| Día | Qué se hace | Qué se publica (18:00) |
+|---|---|---|
+| Lunes | tablero para martin y corto del martes | |
+| Martes | Temas: noticias del momento para el corto del jueves | **Esto lo viviste:** algo que casi todo chileno reconoce de su casa, colegio, barrio o trabajo |
+| Miércoles | corto del jueves | |
+| Jueves | Comunidad: lee los comentarios de la semana | **El tema de la semana:** famoso, artista o noticia de la que todos hablan |
+| Viernes | corto del sábado | |
+| Sábado | solo comprobar que se publicó | **Chile en la cancha:** fútbol o deporte con un ángulo chileno, con dibujos propios |
+| Domingo | Estadísticas y Temas: qué funcionó, una mejora para probar y tres candidatos por corto | |
+
+- Si aparece una noticia muy grande, se hace ese día y se corre el corto que tocaba: el orden cambia, la cantidad no.
+- El corto se programa en Metricool apenas pasa la evaluación final, para el día siguiente a las 18:00.
+- Los días sin corto, **no hagas un corto**: haz la tarea del día con un solo agente. Si no hay nada que martin deba saber, no le escribas.
+- Si un tema de costumbres coincide con una fecha (Fiestas Patrias, Navidad), se publica el mismo día de la fecha.
+- Voz: revisa los créditos antes de cada corto. Cada uno gasta unos 540; reparte los que queden hasta la fecha en que se renuevan.
+
 ## El equipo (pedido de martin 2026-12-23, obligatorio)
 Cada corto lo hace un equipo: tú eres el **director**, tres **animadores** trabajan a la vez en planos distintos y un **evaluador** nuevo, que no sabe cómo se hizo, revisa el guion,
-el borrador y el video final. martin pidió varios agentes de forma permanente, así que lanza los agentes sin preguntar. Pasos, reglas y encargos: `cortos/EQUIPO.md`. La calidad no baja: si no
+el borrador y el video final. martin pidió varios agentes de forma permanente, así que lanza los agentes sin preguntar. Pasos, reglas y encargos: `cortos/EQUIPO.md`, que también dice quién controla cada parte del canal. La calidad no baja: si no
 alcanza el tiempo, se atrasa la publicación.
 
-## Pasos de cada día
+## Pasos de un día con corto
 1. **Publicar el último corto terminado**
    - **Un solo video por día:** antes de publicar, mira en Metricool (`getScheduledPosts` de hoy) si ya hay un post
      programado o publicado para hoy. Si lo hay, hoy NO publiques otro (deja el release para mañana) y sigue con el paso 2.
@@ -52,6 +72,7 @@ alcanza el tiempo, se atrasa la publicación.
      - `titulo`: corto y con gancho, máx ~60 caracteres, termina en `#shorts`.
      - `descripcion` (regla de martin): SIEMPRE una sola frase corta (máx ~90 caracteres, con un emoji) seguida de
        6–8 hashtags: `#chile` (y `#historiadechile` solo si es histórico) + 3–4 del tema (nombre del artista, deporte o noticia) + `#curiosidades #shorts #parati` (o `#leyendas` si es leyenda). **Siempre `#parati`** (pedido de martin 2026-12-09).
+   - **El primer segundo y medio** (obligatorio desde 2026-12-30): las cinco reglas de `cortos/RETENCION.md`, medidas con `tools/comienzo.py` antes del borrador completo.
    - **Evaluador, momento 1 (antes de gastar créditos de voz):** pásale los tres temas con más puntaje; ver `cortos/EQUIPO.md`, paso 1.
    - **Voz (con el conector de ElevenLabs, el camino normal):**
      1. `creative_generate_speech` con el texto de `guion.txt`, `model_id: eleven_multilingual_v2`,
