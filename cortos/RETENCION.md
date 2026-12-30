@@ -16,6 +16,21 @@ se queda o desliza, y cómo aplicarlo en cada corto. **Es obligatoria en cada co
   sonido), y un final que empalma con el inicio para que el video se repita solo (cada repetición cuenta como vista).
 - **Duración:** los cortos de ~20–35 s tienen las tasas de video completo más altas. Mantener el guion en 85–110 palabras.
 
+## El primer segundo y medio (medido con nuestros cortos, 2026-12-30)
+Comparando 18 cortos ya publicados, lo que más separó a los que retienen gente en YouTube de los que no fue **cuándo la imagen entera ya es otra**.
+La meta de cada corto: que se queden 8 de cada 10 personas.
+1. **Otra imagen antes de 1,0 s, nunca después de 1,3 s:** corte, zoom fuerte o vuelo de cámara.
+2. **Movimiento de 11 o más** entre 0 y 1,5 s.
+3. **Que se mueva lo grande** (la cámara o el protagonista), no muchos objetos chicos.
+4. **Nadie posando:** el primer cuadro se describe con un verbo de acción (corre, vuela, cae). Si abre Don Pancho, la cámara lo deja antes de 0,8 s.
+5. **La frase parte por lo raro**, no por el lugar ni la fecha, y lo raro se dice antes de 1,5 s (es la regla con menos respaldo).
+
+Las reglas 1 y 2 se miden con `tools/comienzo.py` antes del borrador completo, y el corto no sigue si fallan:
+`node render.mjs <slug> /tmp/ini 0-60 --scale 0.25 --procs 3 && python3 tools/comienzo.py /tmp/ini ../<slug>/words.json`
+- **Lo que no alcanza por sí solo:** cara grande, cara de susto, pregunta literal o un famoso. Todos tienen ejemplos en contra.
+- **En TikTok** el comienzo no explicó las vistas: los dos éxitos fueron los que la gente miró por más segundos. Ahí mandan el tema y que la historia no afloje.
+- Son pocos videos y salió de mirarlos a ellos mismos: se revisa con cada corto nuevo (ver "Una mejora por semana" en `EQUIPO.md`).
+
 ## 1. Elegir la historia (puntaje, mínimo 22 de 30)
 Antes de escribir, puntúa el tema de 1 a 5 en cada punto y anótalo en `cortos/TEMAS.md`:
 1. **"¿Qué?"**: se puede decir en una frase que suena imposible o absurda ("Un niño de 7 años encontró un dinosaurio que no debería existir").
@@ -67,7 +82,8 @@ Calibrado con cortos ya publicados: Viejito Pascuero 90 (pasa), Mocha Dick 60 (c
 ## 5. Medir (todos los días, 2 minutos)
 - La tabla está en `/mnt/project-files/agente-videos/evaluaciones.csv` (privada). Cada corto tiene la nota del evaluador y sus resultados reales de TikTok a los 3 y a los 7 días:
   vistas, me gusta y compartidos (Metricool `getAnalyticsDataByMetrics`, marca `8450782`: `TKPO02` fecha, `TKPO05` texto, `TKPO07` vistas, `TKPO08` me gusta,
-  `TKPO09` comentarios, `TKPO10` compartidos; piden desde y hasta con hora, ej. `2026-12-08T00:00:00-03:00`). Metricool no entrega la retención de TikTok ni los videos de YouTube uno por uno.
+  `TKPO09` comentarios, `TKPO10` compartidos; piden desde y hasta con hora, ej. `2026-12-08T00:00:00-03:00`). Metricool no entrega la retención de TikTok ni los videos de YouTube uno por uno:
+  si el Chrome de martin está conectado, se leen (solo leer) en YouTube Studio ("Se quedaron para mirar") y TikTok Studio (tiempo promedio visto).
 - Mira **compartidos por cada 1.000 vistas**: depende menos de la suerte que las vistas.
 - Cada 10 cortos nuevos, compara el orden del evaluador con el orden real. Si no se parecen, ajusta las notas de `EVALUADOR.md` y dilo en el resumen.
 - Las vistas del canal nunca se le muestran al evaluador.
