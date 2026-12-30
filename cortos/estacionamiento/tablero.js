@@ -10,12 +10,13 @@ const caja = (g, x, y, a, b, r, col) => { g.beginPath(); g.roundRect(x, y, a, b,
 const en = (g, x, y, k, fn, rot = 0) => { if (k <= 0.001) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(k, k); g.translate(-x, -y); fn(); g.restore(); };
 // cuándo pasa cada cosa (cuadros)
 export const T = {
-  entra: w("Entras") - 6, h1: w("diez"), h2: w("seis"), t1: w("cuatrocientos", 0) - 2, t2: w("doscientos", 0) - 2, ops: w("fraccion") - 4, pausa: wf("pagas", 0) + 2, resp: w("Mil", 0) - 3,
-  b: w("Mil", 0) + 1, a: w("dos", 0) - 2, xab: w("No", 1), d: w("Tres", 0) - 2, xd: w("No", 3), e: w("Tres", 1) - 2, xe: w("olvidaste") - 1, c: w("tres", 2) - 2, ok: w("tres", 2) + 5, sale: w("Acerto") + 4,
+  entra: w("diez") - 9, // entra ya con el primer dato
+   h1: w("diez") - 3, h2: w("seis"), t1: w("cuatrocientos", 0) - 2, t2: w("doscientos", 0) - 2, ops: w("fraccion") - 4, pausa: wf("pagas", 0) + 2, resp: w("Mil", 0) - 3,
+  b: w("Mil", 0) + 1, a: w("dos", 0) - 2, xab: w("No", 1), d: w("Tres", 0) - 2, xd: w("No", 3), e: w("Tres", 1) - 2, xe: w("final") - 1, c: w("tres", 2) - 2, ok: w("tres", 2) + 5, sale: w("Acerto") + 4,
 };
-// La E no se tacha al tiro: queda en duda (naranja, tiritando) hasta que se cuenta todo, para que la respuesta no se adivine por descarte.
-const OPS = [["A", "$2.000", T.a, T.xab], ["B", "$1.800", T.b, T.xab + 3], ["C", "$3.400", T.c, null], ["D", "$3.600", T.d, T.xd], ["E", "$3.200", T.e, T.c]];
-const X0 = 40, Y0 = 118, AN = 1000;
+// La E queda en duda (naranja, tiritando) mientras se explica qué le faltó y se tacha al terminar la frase.
+const OPS = [["A", "$2.000", T.a, T.xab], ["B", "$1.800", T.b, T.xab + 3], ["C", "$3.400", T.c, null], ["D", "$3.600", T.d, T.xd], ["E", "$3.200", T.e, T.xe]];
+const DUDA = w("olvidaste") - 1, X0 = 40, Y0 = 118, AN = 1000;
 /** chica(f): 0 = tarjeta completa, 1 = tarjeta angosta (desde que se revisan las alternativas: solo el resumen y las cinco opciones) */
 export const chica = (f) => E.smooth(E.prog(f, T.resp - 5, T.resp + 6));
 /** alto de la tarjeta en píxeles: crece con cada dato (nunca hay una hoja en blanco), llega a 624 en la pausa para pensar y baja a 232 al revisar las alternativas */
@@ -32,7 +33,7 @@ export function tablero(f) {
     g.save(); g.shadowColor = "rgba(10,6,20,0.55)"; g.shadowBlur = 34; g.shadowOffsetY = 14; caja(g, X0, Y0, AN, AL, 30, "#fffdf5"); g.restore();
     g.save(); caja(g, X0, Y0, AN, AL, 30); g.clip(); g.fillStyle = "#c8262b"; g.fillRect(X0, Y0, AN, 62); g.fillStyle = "#24408c"; g.fillRect(X0, Y0 + 62, AN, 9); g.restore();
     caja(g, X0, Y0, AN, AL, 30); g.lineWidth = 7; g.strokeStyle = TINTA; g.stroke();
-    g.save(); g.globalAlpha = 1 - ch; tx(g, "PREGUNTA REAL DE LA PSU", X0 + 30, Y0 + 33, 34, "#ffffff"); g.globalAlpha = ch; { let x = X0 + 30; for (const [t, c] of [["10:15 a 18:00", "#ffffff"], ["1ª media hora", "#ffd9d9"], ["$400", AMAR], ["resto", "#ffd9d9"], ["$200", AMAR]]) x += tx(g, t, x, Y0 + 33, 34, c) + (t.length > 9 || t === "$400" ? 28 : 14); } g.restore();
+    g.save(); g.globalAlpha = 1 - ch; tx(g, "¿CUÁNTO PAGAS?", X0 + 30, Y0 + 33, 40, "#ffffff"); tx(g, "pregunta real de la PSU", X0 + AN - 30, Y0 + 34, 28, "#ffd9d9", "right"); g.globalAlpha = ch; { let x = X0 + 30; for (const [t, c] of [["10:15 a 18:00", "#ffffff"], ["1ª media hora", "#ffd9d9"], ["$400", AMAR], ["resto", "#ffd9d9"], ["$200", AMAR]]) x += tx(g, t, x, Y0 + 33, 34, c) + (t.length > 9 || t === "$400" ? 28 : 14); } g.restore();
     const lleno = 1 - E.clamp01(ch * 1.6); // las horas y la tarifa se van al achicarse la tarjeta
     if (lleno > 0) { g.save(); g.globalAlpha = lleno;
       const hora = (x, t, h, a) => en(g, x + 230, Y0 + 124, pop(f, a), () => { caja(g, x, Y0 + 86, 460, 78, 20, TINTA); tx(g, t, x + 24, Y0 + 126, 34, "#ffffff"); tx(g, h, x + 438, Y0 + 126, 56, AMAR, "right"); });
@@ -41,21 +42,21 @@ export function tablero(f) {
       tarifa(Y0 + 208, "Primera media hora", "$400", T.t1); tarifa(Y0 + 279, "Cada media hora o fracción", "$200", T.t2); g.restore(); }
     // alternativas: grandes en dos filas mientras se piensa, en una sola fila al revisarlas
     OPS.forEach(([l, v, a, x], i) => { const cx = E.lerp(i < 3 ? 220 + i * 320 : 380 + (i - 3) * 320, X0 + 30 + 94 + i * 188, ch), y = E.lerp(Y0 + 336 + (i < 3 ? 0 : 140), Y0 + 88, ch), an = E.lerp(300, 180, ch), al = E.lerp(128, 126, ch), pv = E.lerp(72, 46, ch), pl = E.lerp(38, 34, ch);
-      const k0 = pop(f, T.ops + 2 + i * 3), viva = f >= a && (x == null || f < x), mala = x != null && f >= x, bien = x == null && f >= T.ok, duda = l === "E" && f >= T.xe && f < x;
+      const k0 = pop(f, T.ops + 2 + i * 3), viva = f >= a && (x == null || f < x), mala = x != null && f >= x, bien = x == null && f >= T.ok, duda = l === "E" && f >= DUDA && f < x;
       const k = k0 * (f >= T.resp && !viva && !mala && !bien ? 0.95 : 1) * (viva ? 1 + 0.08 * E.spring(E.prog(f, a, a + 12)) : 1) * (bien ? 1.12 : 1), col = bien ? "#0a5c30" : duda ? "#b4501a" : mala ? GRIS : TINTA;
       en(g, cx, y + al / 2, k, () => { g.save(); if (viva || bien) { g.shadowColor = bien ? "rgba(18,144,76,0.6)" : "rgba(230,160,0,0.6)"; g.shadowBlur = 26; } caja(g, cx - an / 2, y, an, al, 20, bien ? VERDE : duda ? "#ffb37a" : viva ? AMAR : mala ? "#e7e3dc" : "#ffffff"); g.restore(); caja(g, cx - an / 2, y, an, al, 20); g.lineWidth = 6; g.strokeStyle = col; g.stroke();
         tx(g, l, cx, y + al * 0.24, pl, bien ? "#d8ffe6" : mala ? GRIS : "#6a6472", "center"); tx(g, v, cx, y + al * 0.67, pv, bien ? "#ffffff" : mala ? GRIS : TINTA, "center"); }, duda ? 0.05 * Math.sin(f * 1.7) : 0);
       if (mala) { const q = E.easeOut(E.prog(f, x, x + 5)), q2 = E.easeOut(E.prog(f, x + 3, x + 8)); g.lineCap = "round"; g.lineWidth = 15; g.strokeStyle = ROJO; const L = (x0, y0, x1, y1, u) => { if (u <= 0) return; g.beginPath(); g.moveTo(x0, y0); g.lineTo(E.lerp(x0, x1, u), E.lerp(y0, y1, u)); g.stroke(); }; L(cx - 66, y + 22, cx + 66, y + 104, q); L(cx + 66, y + 22, cx - 66, y + 104, q2); }
       if (bien) en(g, cx + 74, y + 8, pop(f, T.ok, 8), () => { g.beginPath(); g.arc(cx + 74, y + 8, 36, 0, 7); g.fillStyle = "#ffffff"; g.fill(); g.lineWidth = 7; g.strokeStyle = "#0a5c30"; g.stroke(); g.beginPath(); g.moveTo(cx + 57, y + 9); g.lineTo(cx + 70, y + 22); g.lineTo(cx + 93, y - 7); g.lineWidth = 12; g.lineCap = g.lineJoin = "round"; g.strokeStyle = VERDE; g.stroke(); }); });
     // cuenta regresiva mientras el narrador calla
-    const n0 = T.pausa, n1 = T.resp - 3; if (f >= n0 && f < n1) { const u = (f - n0) / (n1 - n0), n = 3 - Math.min(2, Math.floor(u * 3)), v = (u * 3) % 1, cx = 540, cy = Y0 + AL + 104; en(g, cx, cy, 1 + 0.28 * Math.exp(-v * 6), () => { g.save(); g.shadowColor = "rgba(10,6,20,0.5)"; g.shadowBlur = 22; g.beginPath(); g.arc(cx, cy, 84, 0, 7); g.fillStyle = TINTA; g.fill(); g.restore(); g.beginPath(); g.arc(cx, cy, 70, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - u)); g.lineWidth = 16; g.strokeStyle = AMAR; g.lineCap = "round"; g.stroke(); tx(g, String(n), cx, cy + 6, 92, "#ffffff", "center"); }); }
+    const n0 = T.pausa, n1 = T.resp - 3; if (f >= n0 && f < n1) { const u = (f - n0) / (n1 - n0), n = 3 - Math.min(2, Math.floor(u * 3)), v = (u * 3) % 1, cx = 946, cy = Y0 + 540; en(g, cx, cy, 0.86 *(1 + 0.28 * Math.exp(-v * 6)), () => { g.save(); g.shadowColor = "rgba(10,6,20,0.5)"; g.shadowBlur = 22; g.beginPath(); g.arc(cx, cy, 84, 0, 7); g.fillStyle = TINTA; g.fill(); g.restore(); g.beginPath(); g.arc(cx, cy, 70, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - u)); g.lineWidth = 16; g.strokeStyle = AMAR; g.lineCap = "round"; g.stroke(); tx(g, String(n), cx, cy + 6, 92, "#ffffff", "center"); }); }
   };
 }
 // ---------------------------------------------------------------- la nota: la cuenta de cada alternativa, escrita justo debajo de la maqueta
 const NOTAS = [ // [desde, hasta, [[texto, color], ...]] · amarillo = el dato que se está explicando
   [T.b + 4, T.a, [["$400 + 7 × $200 = ", "#ffffff"], ["$1.800", AMAR]]], [T.a, T.xab + 14, [["$400 + 8 × $200 = ", "#ffffff"], ["$2.000", AMAR]]], [T.xab + 14, T.d - 2, [["1 hora = ", "#ffffff"], ["2 medias horas", AMAR]]],
   [T.d + 6, T.xd + 6, [["$400 + 16 × $200 = ", "#ffffff"], ["$3.600", AMAR]]],
-  [T.e + 6, T.xe, [["$400 + 14 × $200 = ", "#ffffff"], ["$3.200", AMAR]]],
+  [T.e + 6, w("Casi") - 3, [["$400 + 14 × $200 = ", "#ffffff"], ["$3.200", AMAR]]],
   [wf("pedazo") - 6, w("quince", 1), [["14 + 1 pedazo = ", "#ffffff"], ["?", AMAR]]], [w("quince", 1), w("Mas", 1) - 2, [["14 + 1 pedazo = ", "#ffffff"], ["15", AMAR]]], [w("Mas", 1) - 2, T.ok - 3, [["$400 + 15 × $200 = ", "#ffffff"], ["?", AMAR]]], [T.ok - 3, T.sale - 6, [["$400 + 15 × $200 = ", "#ffffff"], ["$3.400", "#5fe39a"]]],
 ];
 /** hud: nota(f), centro en y = 1270. El subtítulo va debajo (1410) */
