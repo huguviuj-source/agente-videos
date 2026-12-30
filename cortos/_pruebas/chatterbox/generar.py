@@ -13,7 +13,7 @@ m = ChatterboxMultilingualTTS.from_pretrained(device="cpu", t3_model="v3")
 latam = "ResembleAI/Chatterbox-Multilingual-es-mx-latam"
 estado = load_file(hf_hub_download(latam, "t3_es_mx_latam.safetensors"))
 m.t3.load_state_dict(estado)
-m.s3gen.load_state_dict(torch.load(hf_hub_download(latam, "s3gen_v3.pt"), map_location="cpu", weights_only=True))
+m.s3gen.load_state_dict(torch.load(hf_hub_download(latam, "s3gen_v3.pt"), map_location="cpu", weights_only=True), strict=False)
 print(f"modelo listo en {time.time() - t0:.0f} s", flush=True)
 trozos = []
 for linea in [l.strip() for l in open(texto, encoding="utf8") if l.strip()]:
