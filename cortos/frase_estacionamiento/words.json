@@ -1,0 +1,54 @@
+{
+ "motor": "elevenlabs",
+ "fuente": "conector",
+ "voz": "Ol36Ik3IUXEnXKMyM7Sr",
+ "model": "eleven_multilingual_v2",
+ "duracion": 3.019,
+ "words": [
+  {
+   "w": "Quedan",
+   "t": 0,
+   "d": 0.232
+  },
+  {
+   "w": "catorce",
+   "t": 0.279,
+   "d": 0.336
+  },
+  {
+   "w": "medias",
+   "t": 0.65,
+   "d": 0.244
+  },
+  {
+   "w": "horas",
+   "t": 0.952,
+   "d": 0.186
+  },
+  {
+   "w": "y",
+   "t": 1.196,
+   "d": 0.05
+  },
+  {
+   "w": "un",
+   "t": 1.265,
+   "d": 0.05
+  },
+  {
+   "w": "pedazo",
+   "t": 1.358,
+   "d": 0.488
+  },
+  {
+   "w": "pagas",
+   "t": 2.02,
+   "d": 0.29
+  },
+  {
+   "w": "quince",
+   "t": 2.392,
+   "d": 0.627
+  }
+ ]
+}
