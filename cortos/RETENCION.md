@@ -31,6 +31,18 @@ Las reglas 1 y 2 se miden con `tools/comienzo.py` antes del borrador completo, y
 - **En TikTok** el comienzo no explicó las vistas: los dos éxitos fueron los que la gente miró por más segundos. Ahí mandan el tema y que la historia no afloje.
 - Son pocos videos y salió de mirarlos a ellos mismos: se revisa con cada corto nuevo (ver "Una mejora por semana" en `EQUIPO.md`).
 
+## Lo que hacen los canales con nuestro mismo formato (estudio del 2026-12-30)
+Se miraron 9 cortos de 5 canales que ponen personajes dibujados en un mundo 3D (6 éxitos y 3 fracasos). La animación sola no explica las vistas: con la misma técnica un canal
+tiene videos de 38 millones y de 187 mil. Los fracasos se quedan en un solo color y casi siempre en un solo lugar. Se toma la técnica, nunca guiones, personajes ni escenas.
+1. **Mapa de lugares y luz antes de animar:** máximo 8 s en el mismo lugar y color. Si el tema pide un solo lugar, 12 encuadres distintos o más.
+2. **Una mano o un objeto de cerca cada 5 a 6 s**, justo en lo que explica la historia (el guante en la atajada, el billete en el zapato).
+3. **Una o dos reacciones enormes por corto**, que se entiendan de lejos y sin sonido: la cabeza cambia de color, sale humo, tiembla, transpira.
+4. **Cada palabra importante hace aparecer algo** (un cartel que cae, un número, un objeto del tamaño de la cabeza).
+5. **Lo más espectacular en los últimos 3 s**, y el video termina 0,3 s después de la última palabra (reemplaza el "se sostiene ~1 s" de antes).
+6. **Subtítulo siempre a la misma altura** (73 %): lo hace `tools/subs.py`; si avisa más de 5 cambios, se corrige el encuadre.
+- **En prueba, todavía no es regla:** viajar con la cámara en vez de cortar dentro de un mismo lugar (10 a 14 cortes por corto). Se prueba en un corto y se compara; nuestros dos mejores cortan rápido.
+- **En lo que ya vamos adelante y no hay que perder:** Don Pancho habla y actúa, es el mismo en todos los cortos, y los objetos tienen buena textura.
+
 ## 1. Elegir la historia (puntaje, mínimo 22 de 30)
 Antes de escribir, puntúa el tema de 1 a 5 en cada punto y anótalo en `cortos/TEMAS.md`:
 1. **"¿Qué?"**: se puede decir en una frase que suena imposible o absurda ("Un niño de 7 años encontró un dinosaurio que no debería existir").
@@ -65,7 +77,7 @@ y leyendas de miedo (diciendo "cuenta la leyenda").
 - **Estructuras y objetos con detalle en TODOS los videos** (regla de martin): nada de cajas lisas. Ventanas, marcos,
   molduras, tablas, techos con tejas, letreros legibles, plantas, rocas, gente o animales al fondo, humo, agua que se
   mueve, luces encendidas según la hora. Usa `K.edificio`, `K.farol`, `K.fuego`, palmas, helechos y texturas pintadas.
-- **Final**: el remate cae en la última palabra con el golpe visual, se sostiene ~1 s y el último plano se parece al
+- **Final**: el remate cae en la última palabra con el golpe visual, termina 0,3 s después y el último plano se parece al
   primero (mismo lugar o personaje, normalmente Don Pancho) para que el bucle se note poco.
 - Sonido: efecto propio (`sonidos.py`) en cada re-gancho y en cada acción que se ve, nunca el mismo barrido en todos los cortes; la música se corta en el remate (ya es regla).
 

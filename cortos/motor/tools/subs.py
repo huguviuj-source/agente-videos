@@ -3,7 +3,7 @@
 
 Uso: python3 subs.py words.json guion.txt salida.ass [carpeta_de_cuadros]
 
-Estilo: Archivo Black (cortos/motor/fonts), blanco con borde negro grueso, al centro un poco bajo la mitad,
+Estilo: Archivo Black (cortos/motor/fonts), blanco con borde negro grueso, siempre a la misma altura (73 % del alto),
 fuera de la zona de botones de TikTok/YouTube. Si se da la carpeta de cuadros (con los caras_*.json que escribe
 render.mjs), cada bloque busca la altura que no tapa ninguna cara; si no hay choque se queda en la de siempre. Cada bloque tiene 1-3 palabras (máx ~14 letras, corta en la
 puntuación) y aparece con un pequeño "pop".
@@ -24,8 +24,9 @@ def tc(t):
 
 
 FPS = 30
-Y0 = 1190                                   # altura normal (62 % del alto)
-ALTURAS = [1190, 1300, 1410, 1500, 1080, 330, 430]  # centro del texto, en orden de preferencia (abajo de 1560 están los botones)
+Y0 = 1410                                   # altura normal (73 % del alto), siempre la misma mientras no tape una cara (2026-12-30: antes saltaba 6 a 16 veces por corto)
+ALTURAS = [1410, 1500, 1300, 1190, 1080, 330, 430]  # centro del texto, en orden de preferencia (abajo de 1560 están los botones)
+SALTO = 0.9                                 # lo que cuesta cambiar de altura: equivale a tapar un 4 % de una cara
 
 
 FIJAS = []                                  # alturas puestas a mano en zonas.json
@@ -70,14 +71,27 @@ def tapa(caras, t0, t1, y, letras):
 
 
 def elegir_alturas(bloques, caras):
-    """bloques: [(t0, t1, texto)] -> altura de cada uno. No tapar caras manda; después, no saltar de lugar sin motivo"""
-    ys, prev = [], Y0
+    """bloques: [(t0, t1, texto)] -> altura de cada uno. No tapar caras manda; después, cambiar de altura lo menos posible:
+    se mira el corto entero, para no bajar y volver a subir por un solo texto"""
+    total, camino = {y: 0.0 for y in ALTURAS}, []
     for t0, t1, txt in bloques:
-        mejor = min(ALTURAS, key=lambda y: (12 * tapa(caras, t0, t1, y, len(txt)) + 0.12 * ALTURAS.index(y) + (0.3 if y != prev else 0)))
-        mejor = next((y for de, a, y in FIJAS if de <= round(t0 * FPS) <= a), mejor)
-        ys.append(mejor)
-        prev = mejor
-    return ys
+        fija = next((y for de, a, y in FIJAS if de <= round(t0 * FPS) <= a), None)
+        opciones = [fija] if fija else ALTURAS
+        nuevo, desde = {}, {}
+        for y in opciones:
+            propio = 20 * tapa(caras, t0, t1, y, len(txt)) + 0.12 * (ALTURAS.index(y) if y in ALTURAS else 0)
+            antes = min(total, key=lambda p: total[p] + (SALTO if p != y else 0))
+            nuevo[y], desde[y] = total[antes] + (SALTO if antes != y else 0) + propio, antes
+        total = nuevo
+        camino.append(desde)
+    if not camino:
+        return []
+    y = min(total, key=total.get)
+    ys = [y]
+    for desde in reversed(camino[1:]):
+        y = desde[y]
+        ys.append(y)
+    return ys[::-1]
 
 
 def main():
@@ -88,8 +102,9 @@ def main():
     ev = [f"Dialogue: 0,{tc(t0)},{tc(t1)},W,,0,0,0,,{{\\pos(540,{y})\\fscx112\\fscy112\\t(0,90,\\fscx100\\fscy100)}}{txt}"
           for (t0, t1, txt), y in zip(evs, ys)]
     escribir(out, ev)
-    movidos = sum(y != Y0 for y in ys)
-    print(f"{len(ev)} subtítulos" + (f", {movidos} corridos para no tapar caras" if caras else ""))
+    saltos = sum(a != b for a, b in zip(ys, ys[1:]))
+    print(f"{len(ev)} subtítulos" + (f", cambian de altura {saltos} veces para no tapar caras" if caras else "")
+          + (". Son muchas: deja libre la franja del 70 al 77 % del alto en esos planos" if saltos > 5 else ""))
 
 
 def bloques_de(wj, guion):

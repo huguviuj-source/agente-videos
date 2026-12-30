@@ -15,7 +15,7 @@ Pases: color MSAA → normales+profundidad → tinta (bordes de silueta y pliegu
 - `web/actualidad.js` — estadio, concierto, set de TV, pelota, copa, celular, disco de oro, confeti y público (ver "Actualidad").
 - `render.mjs <slug> <salida> <"0-99" | "5,40" | chunkI/N | pasoN> [--scale 0.5] [--procs 3]` — escribe `fNNNN.jpg`, `cues.json` y
   `caras_*.json` (dónde están las caras). `--procs 3` usa los 4 núcleos: casi 3 veces más rápido con cuadros idénticos. `paso6` = borrador.
-- `tools/subs.py palabras guion salida.ass [cuadros]` — subtítulos; con la carpeta de cuadros cada texto busca la altura que no tapa caras.
+- `tools/subs.py palabras guion salida.ass [cuadros]` — subtítulos, siempre a la misma altura (73 %) y solo se corren si taparían una cara. Compón cada plano con la franja del 70 al 77 % libre de caras y objetos clave.
 - `tools/espectador.py cuadros palabras guion` — **prueba del espectador**: nota 0–100 y lista de problemas con su segundo.
 - `audio.py cues.json carpeta` — música y efectos propios (`sonidos.py`, ver "Sonido"). `mix.py` — niveles fijos. `finish.sh` — video final + QA.
 - `tools/sheet.py carpeta hoja.jpg` — hoja de contacto.
@@ -294,7 +294,7 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
   `numero` (número dorado que flota), `papasMayo` y `ensalada`. Los postes del parrón van en x -2,85 y 1,95 para no tapar la puerta.
 - Lección: un número en pantalla tiene que verse desde la palabra que lo dice y quedarse al menos medio segundo.
 - `cortos/<slug>/zonas.json` (opcional): cajas que el subtítulo no puede tapar, además de las caras. Úsalo siempre que haya un número o un letrero
-  a la altura normal del subtítulo (62 % del alto). Formato en `tools/subs.py`. Si el video ya se renderizó, basta con subir `terminar.txt`.
+  a la altura normal del subtítulo (73 % del alto). Formato en `tools/subs.py`. Si el video ya se renderizó, basta con subir `terminar.txt`.
 
 ## Piezas nuevas del corto `cabalas` (2026-12-27)
 - Cara: `opts.cachetes` 0..1 (o `[izq, der]`, hasta ~1.6) infla las mejillas, de frente y de perfil. Vestuario: `calzon: "#ffd21f"` lo dibuja encima del pantalón
