@@ -27,6 +27,6 @@ export const vivo = (f, quien, k = 0.5) => E.vivo(f, QUIEN[quien][1], k);
 import { w } from "./tiempo.js";
 import { TOTAL as FIN } from "./tiempo.js";
 const c3 = (t, n = 0) => Math.max(0, w(t, n) - 3);
-export const C = [0, c3("Salio"), c3("Entras"), c3("Sales"), c3("La", 5), c3("Despues"), c3("Cuanto"), c3("Mil", 0), c3("No", 1), c3("Tres", 0), c3("No", 3), c3("Tres", 1), c3("Casi"), c3("Son"), c3("Mas", 1), c3("Acerto"), c3("resto") - 4, FIN];
+export const C = [0, c3("Salio"), c3("Entras"), c3("Sales"), c3("La", 5), c3("Despues"), c3("Cuanto"), c3("Mil", 0), c3("No", 1), c3("Tres", 0), c3("No", 3), c3("Tres", 1), c3("Casi"), c3("Quedan"), c3("Mas", 1), c3("Acerto"), c3("resto") - 4, FIN];
 /** plano (1 a 17) que toca en el cuadro f */
 export const planoDe = (f) => { const q = Math.round(f); let i = 0; while (i < 16 && q >= C[i + 1]) i++; return i + 1; }; // redondeado: el desenfoque pide f ± 0,25 y mezclaba dos planos

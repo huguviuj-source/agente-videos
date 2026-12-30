@@ -1,5 +1,5 @@
 // PARTE 5 (animador 3): plano 14 en el estacionamiento REAL. Dieciséis casillas gigantes pintadas en la pista de salida: la 1ª dorada y pagada, y quince azules.
-//   A «Son catorce medias horas»: el auto de Don Pancho las recorre y se encienden de a una, del 1 al 14 · B «y un pedazo»: frena con solo la rueda dentro de la última: 15 MIN · C «pagas quince»: bastonazo de la abuela, cae una ficha ENTERA de $200 y la casilla se enciende completa: 15.
+//   A «Quedan catorce medias horas»: el auto de Don Pancho las recorre y se encienden de a una, del 1 al 14 · B «y un pedazo»: frena con solo la rueda dentro de la última: 15 MIN · C «pagas quince»: bastonazo de la abuela, cae una ficha ENTERA de $200 y la casilla se enciende completa: 15.
 import { E, S, O, M, PT, THREE, C, s, w, QUIEN, carta, cr, vivo, PANCHO, enPant, cabeza, boca, malla, lienzo } from "./base.js";
 import { headBlob, mul, shade } from "/motor/web/toonbase.js";
 import { lugar } from "./lugar.js";
@@ -84,7 +84,7 @@ const auto = (q, dy = 0, ca = 0) => { const z = zS(0) + TL * q; W.auto.visible =
 const enTecho = (f, z, y, g, caras, o = {}, e = {}) => carta("pancho", AX, z - NAR - 0.37, G_(vivo(f, "pancho", 0.3), ...g), { ...cr(f, 4, caras), ...o }, { y, s: SP, blob: false, ...e }); // asomado por el techo corredizo
 
 const TOMA = {
-  // «Son catorce medias horas»: la cámara retrocede en alto delante del auto; las casillas se encienden y termina en el 14
+  // «Quedan catorce medias horas»: la cámara retrocede en alto delante del auto; las casillas se encienden y termina en el 14
   a(f) { const fx = [], q = ruta(f), vel = c1((ruta(f + 0.5) - ruta(f - 0.5)) / 0.6), z = auto(q, 0.022 * Math.sin(f * 2.3) * vel, -0.03 * pul(f - ON[14] + 6, 5, 9) + 0.008 * Math.sin(f * 1.7) * vel), T14 = ON[14], fo = sm(pg(f, T14 + 1, T14 + 7)); pista(f, q, fo, false);
     for (const o of lugar().autos) o.visible = true;
     const n = (k) => E.noise1(f / 5, k) * vel, C1 = { pos: [0.0, 5.6, z + 7.4], look: [-0.1, 0.3, z - 2.0], fov: 43, roll: 0.02 }, C0 = { pos: [0.5, 6.6, z + 8.6], look: [-0.05, 0.2, z - 1.2], fov: 45, roll: 0.05 }, z2 = zS(15) + 0.48, C2 = { pos: [0.2, 5.3, z2 + 6.4 - 0.4 * pg(f, T14, CB)], look: [0.0, 0.2, z2 - 1.95], fov: 42, roll: -0.012 }, cam = mc(mc(C0, C1, sm(pg(f, A0 - 4, A0 + 8))), C2, sm(pg(f, T14 - 9, T14 + 3))); cam.look = [cam.look[0] + 0.05 * n(3), cam.look[1] + 0.05 * n(7), cam.look[2]];
