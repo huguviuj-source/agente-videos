@@ -1,4 +1,4 @@
-// Un japonés tomó un bus en Chile... y se le subió una pastelería: los dulces de La Ligua (2026-12-26). story.js solo junta las partes; el plano 18 abre con el avión por fuera y el 12 (la persecución) parte en "esa". El plano 0 parte con el canasto que revienta la puerta (2026-12-30).
+// Un japonés tomó un bus en Chile... y se le subió una pastelería: los dulces de La Ligua (2026-12-26). story.js solo junta las partes; el plano 18 abre con el avión por fuera y el 12 (la persecución) parte en "esa". El plano 0 parte con el canasto que revienta la puerta (2026-12-30). Itto y Don Pancho viajan también en el tren y en el bus antiguo (planos 13 y 14).
 import { C, TOTAL as T, planoDe, s, cabina } from "./base.js";
 import * as P1 from "./parte1.js";
 import * as P2 from "./parte2.js";

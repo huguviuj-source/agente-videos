@@ -27,7 +27,8 @@ v-corto-abuelaaura-202612242108  # primera versión: el subtítulo tapaba el -10
 v-corto-abuelaaura-*  # v-corto-abuelaaura-202612242113 programado en Metricool para el 2026-12-25 18:00 Santiago (TikTok + YouTube, post 484811471)
 v-corto-alexiscompletos-*  # v-corto-alexiscompletos-202612252050 programado en Metricool para el 2026-12-26 18:00 Santiago (TikTok + YouTube, post 486000676)
 v-corto-dulcesligua-202612262034  # primera versión (69): motor del avión suelto; reemplazada; no publicar
-v-corto-dulcesligua-202612262133  # el evaluador le puso 67,5 (mínimo 70, nada grave): espera la decisión de martin; no programar sin su sí
+v-corto-dulcesligua-202612262133  # segunda versión (67,5): reemplazada; no publicar
+v-corto-dulcesligua-202612300448  # comienzo nuevo, 67,5: reemplazada; no publicar
 v-corto-cabalas-*  # v-corto-cabalas-202612272117 programado en Metricool para el 2026-12-28 18:00 Santiago (TikTok + YouTube, post 488838812)
 v-corto-puntajepaes-202612282051  # primera versión (prueba del espectador 75: caras cortadas por el borde); reemplazada; no publicar
 v-corto-puntajepaes-*  # v-corto-puntajepaes-202612282212 programado en Metricool para el 2026-12-29 18:00 Santiago (TikTok + YouTube, post 490956722)
