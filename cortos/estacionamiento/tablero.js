@@ -12,9 +12,9 @@ const en = (g, x, y, k, fn, rot = 0) => { if (k <= 0.001) return; g.save(); g.tr
 export const T = {
   entra: w("diez") - 9, // entra ya con el primer dato
    h1: w("diez") - 3, h2: w("seis"), t1: w("cuatrocientos", 0) - 2, t2: w("doscientos", 0) - 2, ops: w("fraccion") - 4, pausa: wf("pagas", 0) + 2, resp: w("Mil", 0) - 3,
-  b: w("Mil", 0) + 1, a: w("dos", 0) - 2, xab: w("No", 1), d: w("Tres", 0) - 2, xd: w("No", 3), e: w("Tres", 1) - 2, xe: w("final") - 1, c: w("tres", 2) - 2, ok: w("tres", 2) + 5, sale: w("Acerto") + 4,
+  b: w("Mil", 0) + 1, a: w("dos", 0) - 2, xab: w("No", 1), d: w("Tres", 0) - 2, xd: w("No", 3), e: w("Tres", 1) - 2, xe: w("tres", 2) + 3, c: w("tres", 2) - 2, ok: w("tres", 2) + 5, sale: w("Acerto") + 4,
 };
-// La E queda en duda (naranja, tiritando) mientras se explica qué le faltó y se tacha al terminar la frase.
+// La E queda en duda (naranja, tiritando) mientras se explica qué le faltó y se tacha recién cuando aparece la correcta, para que la respuesta no salga por descarte.
 const OPS = [["A", "$2.000", T.a, T.xab], ["B", "$1.800", T.b, T.xab + 3], ["C", "$3.400", T.c, null], ["D", "$3.600", T.d, T.xd], ["E", "$3.200", T.e, T.xe]];
 const DUDA = w("olvidaste") - 1, X0 = 40, Y0 = 118, AN = 1000;
 /** chica(f): 0 = tarjeta completa, 1 = tarjeta angosta (desde que se revisan las alternativas: solo el resumen y las cinco opciones) */
@@ -43,24 +43,26 @@ export function tablero(f) {
     // alternativas: grandes en dos filas mientras se piensa, en una sola fila al revisarlas
     OPS.forEach(([l, v, a, x], i) => { const cx = E.lerp(i < 3 ? 220 + i * 320 : 380 + (i - 3) * 320, X0 + 30 + 94 + i * 188, ch), y = E.lerp(Y0 + 336 + (i < 3 ? 0 : 140), Y0 + 88, ch), an = E.lerp(300, 180, ch), al = E.lerp(128, 126, ch), pv = E.lerp(72, 46, ch), pl = E.lerp(38, 34, ch);
       const k0 = pop(f, T.ops - 1 + i * 2, 7), viva = f >= a && (x == null || f < x), mala = x != null && f >= x, bien = x == null && f >= T.ok, duda = l === "E" && f >= DUDA && f < x;
-      const k = k0 * (f >= T.resp && !viva && !mala && !bien ? 0.95 : 1) * (viva ? 1 + 0.08 * E.spring(E.prog(f, a, a + 12)) : 1) * (bien ? 1.12 : 1), col = bien ? "#0a5c30" : duda ? "#b4501a" : mala ? GRIS : TINTA;
+      const k = k0 * (1 - 0.8 * Math.sin(Math.PI * ch)) * (f >= T.resp && !viva && !mala && !bien ? 0.95 : 1) * (viva ? 1 + 0.08 * E.spring(E.prog(f, a, a + 12)) : 1) * (bien ? 1.12 : 1), col = bien ? "#0a5c30" : duda ? "#b4501a" : mala ? GRIS : TINTA;
       en(g, cx, y + al / 2, k, () => { g.save(); if (viva || bien) { g.shadowColor = bien ? "rgba(18,144,76,0.6)" : "rgba(230,160,0,0.6)"; g.shadowBlur = 26; } caja(g, cx - an / 2, y, an, al, 20, bien ? VERDE : duda ? "#ffb37a" : viva ? AMAR : mala ? "#e7e3dc" : "#ffffff"); g.restore(); caja(g, cx - an / 2, y, an, al, 20); g.lineWidth = 6; g.strokeStyle = col; g.stroke();
         tx(g, l, cx, y + al * 0.24, pl, bien ? "#d8ffe6" : mala ? GRIS : "#6a6472", "center"); tx(g, v, cx, y + al * 0.67, pv, bien ? "#ffffff" : mala ? GRIS : TINTA, "center"); }, duda ? 0.05 * Math.sin(f * 1.7) : 0);
       if (mala) { const q = E.easeOut(E.prog(f, x, x + 5)), q2 = E.easeOut(E.prog(f, x + 3, x + 8)); g.lineCap = "round"; g.lineWidth = 15; g.strokeStyle = ROJO; const L = (x0, y0, x1, y1, u) => { if (u <= 0) return; g.beginPath(); g.moveTo(x0, y0); g.lineTo(E.lerp(x0, x1, u), E.lerp(y0, y1, u)); g.stroke(); }; L(cx - 66, y + 22, cx + 66, y + 104, q); L(cx + 66, y + 22, cx - 66, y + 104, q2); }
       if (bien) en(g, cx + 74, y + 8, pop(f, T.ok, 8), () => { g.beginPath(); g.arc(cx + 74, y + 8, 36, 0, 7); g.fillStyle = "#ffffff"; g.fill(); g.lineWidth = 7; g.strokeStyle = "#0a5c30"; g.stroke(); g.beginPath(); g.moveTo(cx + 57, y + 9); g.lineTo(cx + 70, y + 22); g.lineTo(cx + 93, y - 7); g.lineWidth = 12; g.lineCap = g.lineJoin = "round"; g.strokeStyle = VERDE; g.stroke(); }); });
+    { const k = pop(f, T.pausa + 2, 9) * (1 - E.clamp01(ch * 2)); en(g, 134, Y0 + 540, k, () => { tx(g, "¿Qué", 134, Y0 + 512, 44, ROJO, "center"); tx(g, "letra?", 134, Y0 + 564, 44, ROJO, "center"); }, -0.08); }
     // cuenta regresiva mientras el narrador calla
-    const n0 = T.pausa, n1 = T.resp - 3; if (f >= n0 && f < n1) { const u = (f - n0) / (n1 - n0), n = 3 - Math.min(2, Math.floor(u * 3)), v = (u * 3) % 1, cx = 946, cy = Y0 + 540; en(g, cx, cy, 0.86 *(1 + 0.28 * Math.exp(-v * 6)), () => { g.save(); g.shadowColor = "rgba(10,6,20,0.5)"; g.shadowBlur = 22; g.beginPath(); g.arc(cx, cy, 84, 0, 7); g.fillStyle = TINTA; g.fill(); g.restore(); g.beginPath(); g.arc(cx, cy, 70, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - u)); g.lineWidth = 16; g.strokeStyle = AMAR; g.lineCap = "round"; g.stroke(); tx(g, String(n), cx, cy + 6, 92, "#ffffff", "center"); }); }
+    const n0 = T.pausa, n1 = T.resp - 3; if (f >= n0 && f < n1) { const u = (f - n0) / (n1 - n0), n = 3 - Math.min(2, Math.floor(u * 3)), v = (u * 3) % 1, cx = 930, cy = Y0 + 566; en(g, cx, cy, 1.22 * (1 + 0.28 * Math.exp(-v * 6)), () => { g.save(); g.shadowColor = "rgba(10,6,20,0.5)"; g.shadowBlur = 22; g.beginPath(); g.arc(cx, cy, 84, 0, 7); g.fillStyle = TINTA; g.fill(); g.restore(); g.beginPath(); g.arc(cx, cy, 70, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - u)); g.lineWidth = 16; g.strokeStyle = AMAR; g.lineCap = "round"; g.stroke(); tx(g, String(n), cx, cy + 6, 92, "#ffffff", "center"); }); }
   };
 }
 // ---------------------------------------------------------------- la nota: la cuenta de cada alternativa, escrita justo debajo de la maqueta
+const horas = (f) => { const fin = wf("ochocientos"); let n = 0; for (let i = 0; i < 7; i++) if (f >= fin - (6 - i) * 4.1) n++; return f >= w("dos", 0) + 5 ? 8 : n; }; // sigue las fichas que caen en el plano 8 (parte2.js: CAE8)
 const NOTAS = [ // [desde, hasta, [[texto, color], ...]] · amarillo = el dato que se está explicando
-  [T.b + 4, T.a, [["$400 + 7 × $200 = ", "#ffffff"], ["$1.800", AMAR]]], [T.a, T.xab + 14, [["$400 + 8 × $200 = ", "#ffffff"], ["$2.000", AMAR]]], [T.xab + 14, T.d - 2, [["1 hora = ", "#ffffff"], ["2 medias horas", AMAR]]],
+  [T.b + 4, T.xab + 14, (f) => { const n = horas(f); return [[`$400 + ${n} × $200 = `, "#ffffff"], ["$" + (400 + 200 * n).toLocaleString("es-CL"), AMAR]]; }], [T.xab + 14, T.d - 2, [["1 hora = ", "#ffffff"], ["2 medias horas", AMAR]]],
   [T.d + 6, T.xd + 6, [["$400 + 16 × $200 = ", "#ffffff"], ["$3.600", AMAR]]],
   [T.e + 6, w("Casi") - 3, [["$400 + 14 × $200 = ", "#ffffff"], ["$3.200", AMAR]]],
   [w("quince", 1) - 5, w("quince", 1), [["14 + 1 pedazo = ", "#ffffff"], ["?", AMAR]]], [w("quince", 1), w("Mas", 1) - 2, [["14 + 1 pedazo = ", "#ffffff"], ["15", AMAR]]], [w("Mas", 1) - 2, T.ok - 3, [["$400 + 15 × $200 = ", "#ffffff"], ["?", AMAR]]], [T.ok - 3, T.sale - 6, [["$400 + 15 × $200 = ", "#ffffff"], ["$3.400", "#5fe39a"]]],
 ];
 /** hud: nota(f), centro en y = 1270. El subtítulo va debajo (1410) */
 export function nota(f) { const q = NOTAS.find(([a, b]) => f >= a && f < b); if (!q) return null; const k = pop(f, q[0], 8);
-  const px = q[2].reduce((t, [x]) => t + x.length, 0) > 28 ? 46 : 52; return (g) => { g.font = `900 ${px}px ${F}`; const an = q[2].reduce((t, [x]) => t + g.measureText(x).width, 0), W = an + 72; en(g, 540, 1270, k, () => { g.save(); g.shadowColor = "rgba(0,0,0,0.5)"; g.shadowBlur = 20; caja(g, 540 - W / 2, 1224, W, 92, 26, "#141822"); g.restore(); caja(g, 540 - W / 2, 1224, W, 92, 26); g.lineWidth = 5; g.strokeStyle = AMAR; g.stroke(); let x = 540 - an / 2; for (const [t, c] of q[2]) x += tx(g, t, x, 1273, px, c); }); }; }
+  const Q = typeof q[2] === "function" ? q[2](f) : q[2], px = Q.reduce((t, [x]) => t + x.length, 0) > 28 ? 46 : 52; return (g) => { g.font = `900 ${px}px ${F}`; const an = Q.reduce((t, [x]) => t + g.measureText(x).width, 0), W = an + 72; en(g, 540, 1270, k, () => { g.save(); g.shadowColor = "rgba(0,0,0,0.5)"; g.shadowBlur = 20; caja(g, 540 - W / 2, 1224, W, 92, 26, "#141822"); g.restore(); caja(g, 540 - W / 2, 1224, W, 92, 26); g.lineWidth = 5; g.strokeStyle = AMAR; g.stroke(); let x = 540 - an / 2; for (const [t, c] of Q) x += tx(g, t, x, 1273, px, c); }); }; }
 /** todo lo que va escrito encima: hud: escrito(f) */
 export const escrito = (f) => { const a = tablero(f), b = nota(f); return a || b ? (g) => { if (a) { g.save(); a(g); g.restore(); } if (b) { g.save(); b(g); g.restore(); } } : null; };
