@@ -326,3 +326,14 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
 - Trampa: un plano que parte debajo de un mueble no se entiende. Muestra primero el mueble desde afuera, medio segundo basta.
 - `zonas.json` acepta `{"de", "a", "fija": y}`: pone a esa altura (en píxeles, hasta 1540) el subtítulo que parte entre esos cuadros. Sirve cuando un personaje entra desde abajo y el cálculo
   automático termina tapándole la cara.
+
+## Piezas nuevas del corto `estacionamiento` (2026-12-30): formato "pregunta con alternativas"
+- **Letrero plano encima de todo**: `frame()` puede devolver `hud: (g) => ...` y se dibuja en un lienzo de 1080 x 1920, nítido, sin desenfoque, tinta ni color de cine. Sirve para tarjetas con texto que hay
+  que leer. No cuenta como cara: deja libre la zona del subtítulo o fíjalo con `zonas.json`.
+- `estacionamiento/tablero.js`: `tablero(f)` (tarjeta con la pregunta que crece con cada dato, alternativas que se encienden, se tachan o se ponen verdes, cuenta regresiva 3-2-1), `nota(f)` (la cuenta de cada
+  alternativa, escrita bajo la escena) y `escrito(f)` (las dos). Los tiempos salen de las palabras: para otra pregunta basta cambiar `T`, `OPS` y `NOTAS`.
+- `estacionamiento/mesa.js`: estudio oscuro con mesa y maqueta (`mesa().anim(f, { fichas, luz, numeros, auto, barrera })`), `ficha`, `baston`, `parquimetro`, cámara `CAM_MESA()`.
+- `estacionamiento/lugar.js`: estacionamiento real con `barrera`, `relojPoste` y `cartel`. `parte1.js`: baliza giratoria, letras 3D ("44 %"), autos que cambian de color, foco de teatro.
+- Palabra escrita en el vestido: `outfit.pecho: "PSU"` (`pechoCol`, `pechoBorde`), solo de frente y sin `mirror`.
+- En `story.js`, `agacha(q)`: en un acercamiento, el personaje cuyo sombrero asomaría por encima de la tarjeta baja lo justo para quedar tapado.
+- Trampa: `planoDe(f)` tiene que redondear `f`. El desenfoque de movimiento pide `f ± 0,25` y sin redondear mezcla dos planos en el corte.
