@@ -1037,7 +1037,7 @@ export function renderFrame(f) {
   // m > 500 px en un cuadro = corte de plano (no un paneo): sin desenfoque, si no se mezclan los dos planos (imagen fantasma)
   if (STORY.BLUR !== false && (LOOK === "suave" || STORY.BLUR)) { const m = camMotion(f); K = m > 10 && m < 500 ? Math.min(6, Math.ceil(m / 8)) : 1; }
   const forced = STORY.frame(f, ctx)?.blur; if (forced) K = Math.max(K, forced);
-  if (K <= 1) { renderOnce(f, null); gc(); return true; }
+  if (K <= 1) { renderOnce(f, null); hudPass(f); gc(); return true; }
   renderer.setRenderTarget(rtAcc); renderer.setClearColor(0x000000, 1); renderer.clear();
   for (let i = 0; i < K; i++) {
     renderOnce(f + 0.5 * ((i + 0.5) / K - 0.5), rtOne);
@@ -1045,7 +1045,17 @@ export function renderFrame(f) {
     quad.material = copyMat; renderer.setRenderTarget(rtAcc); renderer.autoClear = false; renderer.render(qScene, qCam); renderer.autoClear = true;
   }
   plainCopy.uniforms.t.value = rtAcc.texture; quad.material = plainCopy; renderer.setRenderTarget(null); renderer.render(qScene, qCam);
-  gc(); return true;
+  hudPass(f); gc(); return true;
+}
+/** letrero plano encima de todo (tablero de preguntas, marcador): frame() devuelve `hud: (g) => ...` y se dibuja en un lienzo de 1080 x 1920,
+ *  nítido, sin desenfoque, tinta ni color de cine. No tapa las caras para los subtítulos: deja libre la zona donde lo pongas. */
+let hudCv = null, hudTex = null, hudMat = null;
+function hudPass(f) {
+  const st = STORY.frame(f, ctx); if (!st?.hud) return;
+  if (!hudCv) { hudCv = document.createElement("canvas"); hudCv.width = W; hudCv.height = H; hudTex = new THREE.CanvasTexture(hudCv); hudTex.minFilter = hudTex.magFilter = THREE.LinearFilter; hudTex.generateMipmaps = false; hudTex.premultiplyAlpha = true;
+    hudMat = new THREE.ShaderMaterial({ uniforms: { t: { value: hudTex } }, vertexShader: qVert, fragmentShader: "uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = texture2D(t, vUv); }", depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); }
+  const g = hudCv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(W / 1080, 0, 0, H / 1920, 0, 0); g.save(); st.hud(g); g.restore(); hudTex.needsUpdate = true;
+  quad.material = hudMat; renderer.setRenderTarget(null); renderer.autoClear = false; renderer.render(qScene, qCam); renderer.autoClear = true;
 }
 /** funciones que se llaman en cada (sub)cuadro antes de dibujar, p. ej. el viento de suelos.js */
 export const TICKS = [];
