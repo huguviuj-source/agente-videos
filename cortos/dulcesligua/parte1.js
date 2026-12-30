@@ -6,6 +6,7 @@ const V3 = THREE.Vector3, L = E.lerp, c1 = E.clamp01, sm = E.smooth, mod = (a, n
 const PAS = w("pastelería"), SEN = w("señor"), CAN = w("canasto"), DUL = w("dulces"), LIG = w("Ligua"), AVI = w("avión"), MIRA = w("Mira"), PASI = w("pasillo");
 const FUERA = C[18] + 19, GOL = PAS - 2, ABRE = PASI - 2, CLAVA = w("de", 0) - 1, CAE3 = DUL + 6; // golpe del toldo; la cortina se abre
 
+const ENTRA = 21, POP0 = 8; // corte a los amigos; la puerta se destraba
 // ---------------------------------------------------------------- el canasto gigante: todo depende de t = cuadros desde el cuadro 0 (en el 19, f - TOTAL): así el final empalma con el principio
 const PER = 11, Z_0 = -1.35, SG = 2.55, Y_G = 0.0, FASE = 0.3;
 const PASOS = (k) => (k < -4 ? 0.12 : k < 0 ? 0.78 : k === 0 ? 0.4 : 0.14), SUMA = (k) => { let a = 0; for (let i = 0; i < k; i++) a += PASOS(i); for (let i = -1; i >= k; i--) a -= PASOS(i); return a; }; // largo de cada salto
@@ -80,7 +81,7 @@ function avionFuera() { const G = new THREE.Group(), a = new M.Arma(), bl = M.pi
 // ---------------------------------------------------------------- escena
 const R = {}, TP = ["empolvado", "empanada", "chilenito", "cachito"], F19 = TOTAL;
 const PISA0 = CAES(0, C[1]), PISA19 = CAES(-43, 0);
-export const CUES = [{ t: 0, k: "pancho", g: 0.5, p: -0.5 }, ...PISA0.map((q, i) => ({ t: s(q), k: "bombo", g: 0.45 + 0.08 * i, p: 0.2 })), { t: s(1), k: "arrastre", d: 0.9, g: 0.35, p: 0.2 }, { t: s(26), k: "arrastre", d: 0.6, g: 0.3, p: 0.2 },
+export const CUES = [{ t: 0, k: "pancho", g: 0.5, p: -0.5 }, { t: 0, k: "arrastre", d: 0.3, g: 0.6 }, { t: s(POP0), k: "corcho", g: 0.9 }, { t: s(POP0 + 13), k: "bombo", g: 0.8 }, ...PISA0.filter((q) => q > ENTRA + 3).map((q, i) => ({ t: s(q), k: "bombo", g: 0.45 + 0.08 * i, p: 0.2 })), { t: s(1), k: "arrastre", d: 0.9, g: 0.35, p: 0.2 }, { t: s(26), k: "arrastre", d: 0.6, g: 0.3, p: 0.2 },
   { t: s(GOL - 8), k: "soplido", d: 0.3, g: 0.4 }, { t: s(GOL), k: "bombo", g: 0.95 }, { t: s(GOL + 2), k: "lazo", g: 0.55, p: 0.2 }, { t: s(GOL + 6), k: "ting", g: 0.6, p: 0.2 }, { t: s(GOL + 12), k: "ting", g: 0.35, p: 0.3 },
   { t: s(CAN - 3), k: "soplido", d: 0.2, g: 0.3, p: 0.2 }, { t: s(C[3] + 1), k: "poncho", g: 0.45 }, { t: s(CLAVA), k: "corcho", g: 0.6 }, { t: s(CAE3), k: "tormento", g: 0.3 }, { t: s(LIG), k: "tormento", g: 0.35, p: 0.3 },
   { t: s(MIRA + 1), k: "tension", d: 0.4, g: 0.4 }, { t: s(ABRE), k: "poncho", g: 0.6, p: 0.2 }, { t: s(PASI), k: "remate", g: 0.95 }, ...PISA19.map((q) => ({ t: s(F19 + q), k: "bombo", g: 0.6, p: 0.2 })), { t: s(PASI + 8), k: "arrastre", d: 1, g: 0.35, p: 0.2 }];
@@ -97,11 +98,12 @@ export function build() {
   R.puf = PT.particulas("polvo", { ...az, en: [0, 1.3, 0.1], f0: GOL, n: 46, tam: 0.5, fuerza: 0.55, zona: [0.9, 0.2, 0.3] });
   R.pis = PISA0.map((q, i) => PT.particulas("polvo", { ...az, en: [0, 0.75, gig(q).z + 0.45], f0: q, n: 26, tam: 0.45, fuerza: 0.5, zona: [1.1, 0.1, 0.2], semilla: 4 + i, vida: [0.4, 0.9] }));
   R.pis19 = PISA19.map((q, i) => PT.particulas("polvo", { ...az, en: [0, i ? 0.75 : 1.3, gig(q).z + 0.45], f0: F19 + q, n: i ? 26 : 60, tam: i ? 0.45 : 0.7, fuerza: i ? 0.5 : 0.8, zona: [1.1, 0.1, 0.2], semilla: 14 + i, vida: [0.4, 0.9] }));
+  R.pufE = PT.particulas("polvo", { ...az, en: [0, 0.9, -3.3], f0: POP0, n: 70, tam: 0.6, fuerza: 0.9, zona: [0.9, 1.2, 0.2], semilla: 31, vida: [0.4, 0.9] });
   R.mig = PT.particulas("chispas", { en: [0, 1.5, 0], f0: GOL, n: 40, fuerza: 0.4, color: ["#ffe08a", "#fff3c0"], suelo: null });
   R.az3 = PT.particulas("nieve", { en: [0, 1.0, 1.6], zona: [0.62, 0.75, 0.5], n: 520, tam: 0.17, cae: 0.42, turb: 0.06, suelo: null, semilla: 9 });
   R.pf3 = PT.particulas("polvo", { ...az, en: [0, 1.22, 1.68], f0: CAE3, n: 22, tam: 0.11, fuerza: 0.16, zona: [0.08, 0.02, 0.06], vida: [0.4, 0.8] });
 }
-export function mostrar(k) { void k; for (const o of [R.avi, R.puno, ...R.nubes, R.gig, R.tienda, R.coc, R.can, R.cort, R.alm, R.pan, R.azu, R.puf, R.mig, R.az3, R.pf3, ...R.pis, ...R.pis19, ...R.salt]) o.visible = false; }
+export function mostrar(k) { void k; for (const o of [R.pufE, R.avi, R.puno, ...R.nubes, R.gig, R.tienda, R.coc, R.can, R.cort, R.alm, R.pan, R.azu, R.puf, R.mig, R.az3, R.pf3, ...R.pis, ...R.pis19, ...R.salt]) o.visible = false; }
 
 // ---------------------------------------------------------------- cámaras y planos
 const A0 = { pos: [-0.36, 1.42, 3.5], look: [-0.7, 1.0, 0], fov: 68 }, B0 = { pos: [-0.44, 1.5, 3.36], look: [-0.22, 1.08, 0], fov: 53 };
@@ -124,11 +126,20 @@ const mira = (f, f0, ex) => (q) => { const n = QUIEN[q][1], d = 5 * E.hash(n, 7)
 const HP = { explica: (X, m) => [X(1.25, 24), m.S1 + 0.26 * m.HH], puno: (X, m) => [X(1.18, 14), m.S1 - 0.36 * m.HH] };
 const manoMix = (c, cam, l, p, q, t, ad = 0.05) => { const m = medidas(c), X = (k, d) => 300 + l * (k * m.a + d * m.u), S = [300 + l * 0.85 * m.a, m.S1], P = HP[p](X, m), Q = HP[q](X, m), po = (Z) => [Math.atan2(Z[1] - S[1], Z[0] - S[0]), Math.hypot(Z[0] - S[0], Z[1] - S[1])], [a0, r0] = po(P), [a1, r1] = po(Q); let d = a1 - a0; if (d > Math.PI) d -= 6.28319; if (d < -Math.PI) d += 6.28319; const an = a0 + d * t, r = r0 + (r1 - r0) * t; return enCarta(c, cam, S[0] + Math.cos(an) * r, S[1] + Math.sin(an) * r, ad); };
 
+/** el primer segundo: el canasto atascado en la puerta del fondo empuja, revienta hacia adentro y salta a la cámara. Corta a los amigos en ENTRA */
+const atasco = (f) => { const u = c1((f - POP0) / 3), v = c1((f - POP0 - 3) / 10), pu = 1 - u, em = Math.sin(f * 1.5), re = f > POP0 ? son(f - POP0, 0.8, 5) : 0; return { x: 0.05 * em * pu, y: 0.03 * pu * Math.abs(em) + 4 * 0.42 * v * (1 - v), z: L(L(-4.0 + 0.035 * f, -3.05, u), -1.15, v), sx: 1 - 0.4 * pu + 0.14 * re * u, sy: 1 + (0.15 + 0.05 * em) * pu - 0.12 * re * u, sz: 1 + 0.12 * pu, roll: 0.09 * em * pu + 0.1 * Math.sin(Math.PI * v), pitch: -0.14 * Math.sin(Math.PI * v), yaw: 0.08 * em * pu }; };
+/** dulces que salen disparados cuando se destraba la puerta */
+const dispara = (f) => R.salt.forEach((G, i) => { const v = f - (i % 3 ? POP0 : 0.5 + i * 1.2); G.visible = v > 0; if (v <= 0) return; const an = -1.3 + i * 0.33, r = E.hash(i, 21); G.position.set(Math.sin(an) * (0.3 + 0.05 * v), 1.25 + (0.075 + 0.05 * r) * v - 0.0062 * v * v, -3.5 + (0.1 + 0.08 * r) * v); G.rotation.set(v * 0.3 + i, v * 0.2, v * 0.25); });
+
 export function frame(k, f, a, b) { const t = f - a, st = { color: "vivo", light: LUZ_BUS, shadow: [0, 0, 0, 5] };
+  if (k === 0 && f < ENTRA) { // ¡la pastelería se sube al bus!
+    const q = atasco(f); ponGig(q); dispara(f); R.pufE.anim(f);
+    const cam = golpeC({ pos: [0.12 - 0.004 * f, 1.42, L(0.05, 1.25, sm((f - POP0) / 12))], look: [0, L(1.12, 1.0, f / 20), -3.4], fov: 54, roll: 0.02 * Math.sin(f * 0.9) }, f, [[POP0, 0.9], [ENTRA - 3, 0.6]]);
+    return { ...st, cam, actors: ["p4", "p3"].map((o, i) => { const sg = i ? 1 : -1, e = sm((f - POP0 + 1) / 3); return sentado(o, i ? 2 : 1, 4, E.mezclaGestos(vivo(f, o, 0.5), brinca(f, 3 + i)), { expr: f < POP0 ? "asombro" : "shock", blink: 0, look: -sg * 0.9, facing: -sg * 0.4, brazos: f < POP0 ? "cae" : "celebra" }, { x: sg * (0.6 + 0.2 * e), z: -2.8, y: 0.17, roll: -sg * 0.16 * e }); }), dof: { at: [0, 1, q.z], cInf: 4 }, blur: 5 }; }
   if (k === 0) { // un canasto gigante entra a la fuerza por el pasillo; Itto tranquilo, Don Pancho cuenta
-    const q = gig(f); ponGig(q); saltan(f); R.pis.forEach((p) => p.anim(f)); const cam = golpeC(camGancho(f), f, golpes(0, 0, 60, 0.5)), h = E.hablar(f, WORDS, 4), bi = brinca(f, 12), bp = brinca(f, 4);
-    const itto = sentado("itto", 1, 0, E.mezclaGestos(vivo(f, "itto", 0.6), bi, { headTilt: 5 * Math.sin(f / 9), look: 0 }), { ...cr(f, 12, [[-9, "feliz"], [6, "asombro"], [32, "atento"]]), prop: "celular", look: 0.9 * sm((f - 4) / 4), facing: 0.35 * sm((f - 4) / 4) }, { x: -0.61, z: 1.25 });
-    const pan = sentado("pancho", 0, 0, E.mezclaGestos(vivo(f, "pancho", 0.4), bp, { nod: h.nod, headTilt: h.headTilt + 4, sq: h.sq, bob: h.bob }), { expr: "grin", blink: E.blinkAt(f, 4), boca: h.boca, ceja: h.ceja, brazos: "cae", look: 0.25 }, { x: -1.16, z: 1.17 });
+    const q = gig(f), at = sm((f - ENTRA) / 22); q.z -= 1.5 * (1 - at); q.y += 0.16 * Math.abs(Math.sin((f - ENTRA) * 0.36)) * (1 - at); ponGig(q); saltan(f); R.pis.forEach((p) => p.anim(f)); const cam = golpeC(mz({ pos: [-0.46, 1.36, 2.24], look: [-0.58, 1.5, 0], fov: 54 }, B0, sm((f - ENTRA - 9) / 12)), f, [[ENTRA + 1, 0.5], ...golpes(0, 24, 60, 0.5)]), h = E.hablar(f, WORDS, 4), bi = brinca(f, 12), bp = brinca(f, 4);
+    const itto = sentado("itto", 1, 0, E.mezclaGestos(vivo(f, "itto", 0.6), bi, { headTilt: 5 * Math.sin(f / 9), look: 0 }), { ...cr(f, 12, [[-9, "shock"], [44, "asombro"], [C[1] - 2, "feliz"]]), prop: "celular", look: 0.9 * sm((f - ENTRA + 2) / 4), facing: 0.35 * sm((f - ENTRA + 2) / 4) }, { x: -0.61, z: 1.25 });
+    const pan = sentado("pancho", 0, 0, E.mezclaGestos(vivo(f, "pancho", 0.4), bp, { nod: h.nod, headTilt: h.headTilt + 4, sq: h.sq, bob: h.bob }), { expr: "asombro", blink: 0, boca: h.boca, ceja: h.ceja, brazos: "cae", look: 0.25 }, { x: -1.16, z: 1.17 });
     return { ...st, cam, actors: [...gente(f, f, q.z, { sin: ["p3", "p4", "p2"], expr: mira(f, -4, "asombro") }), pan, itto], dof: { at: [0, 1, -0.4], cInf: 4 } }; }
   if (k === 1) { // salto final y ¡paf!: se despliega la pastelería
     const g0 = gig(C[1]), ju = c1((f - GOL + 10) / 10), an = sm((f - C[1]) / 5) * (1 - sm((f - GOL + 10) / 3)), so = f >= GOL ? son(f - GOL, 0.75, 6) * c1((f - GOL) / 1.5) : 0, al = 0.42 * 4 * ju * (1 - ju), q = { x: 0, y: L(g0.y, 0, c1(t / 3)) + al, z: L(g0.z, -0.62, sm(ju)), sx: 1 + 0.07 * an + 0.12 * so - 0.05 * al, sy: 1 - 0.1 * an - 0.17 * so + 0.2 * al, sz: 1 + 0.06 * so, roll: 0.05 * Math.sin(f / 3) * an + 0.03 * so, pitch: -0.12 * al, yaw: 0 };
