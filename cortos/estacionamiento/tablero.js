@@ -12,21 +12,21 @@ const en = (g, x, y, k, fn, rot = 0) => { if (k <= 0.001) return; g.save(); g.tr
 export const T = {
   entra: w("diez") - 9, // entra ya con el primer dato
    h1: w("diez") - 3, h2: w("seis"), t1: w("cuatrocientos", 0) - 2, t2: w("doscientos", 0) - 2, ops: w("fraccion") - 4, pausa: wf("pagas", 0) + 2, resp: w("Mil", 0) - 3,
-  b: w("Mil", 0) + 1, a: w("dos", 0) - 2, xab: w("No", 1), d: w("Tres", 0) - 2, xd: w("No", 3), e: w("Tres", 1) - 2, xe: w("tres", 2) + 3, c: w("tres", 2) - 2, ok: w("tres", 2) + 5, sale: w("Acerto") + 4,
+  b: w("Mil", 0) + 1, a: w("dos", 0) - 2, xab: w("No", 1), d: w("Tres", 0) - 2, xd: w("No", 3), e: w("Tres", 1) - 2, xe: w("tres", 2) - 5, c: w("tres", 2) - 2, ok: w("tres", 2) + 5, va: w("olvidaste") + 6, vuelve: w("tres", 2) - 5, sale: w("Acerto") + 4,
 };
 // La E queda en duda (naranja, tiritando) mientras se explica qué le faltó y se tacha recién cuando aparece la correcta, para que la respuesta no salga por descarte.
 const OPS = [["A", "$2.000", T.a, T.xab], ["B", "$1.800", T.b, T.xab + 3], ["C", "$3.400", T.c, null], ["D", "$3.600", T.d, T.xd], ["E", "$3.200", T.e, T.xe]];
 const DUDA = w("olvidaste") - 1, X0 = 40, Y0 = 118, AN = 1000;
 /** chica(f): 0 = tarjeta completa, 1 = tarjeta angosta (desde que se revisan las alternativas: solo el resumen y las cinco opciones) */
-export const chica = (f) => E.smooth(E.prog(f, T.resp - 5, T.resp + 6));
+export const chica = (f) => (Math.round(f) >= T.resp ? 1 : 0); // cambia en seco, junto con el corte al plano 8
 /** alto de la tarjeta en píxeles: crece con cada dato (nunca hay una hoja en blanco), llega a 624 en la pausa para pensar y baja a 232 al revisar las alternativas */
-export const alto = (f) => { const c = (a, d) => E.back(E.prog(f, a - 5, a + 5), 1.5) * d; return E.lerp(188 + c(T.t1, 68) + c(T.t2, 70) + c(T.ops, 298), 232, chica(f)); };
+export const alto = (f) => { const c = (a, d) => E.back(E.prog(f, a - 5, a + 5), 1.5) * d; return E.lerp(188 + c(T.t1, 68) + c(T.t2, 70) + c(T.ops, 298), 232, chica(f)) + (f >= T.resp ? 26 * Math.exp(-(f - T.resp) / 3) * Math.cos((f - T.resp) * 0.9) : 0); };
 /** dónde termina la tarjeta, en fracción del alto de la pantalla (0,38 en la pausa; 0,18 al revisar) */
 export const bordeAbajo = (f) => (Y0 + alto(f)) / 1920;
 /** hud: tablero(f) -> función que dibuja, o null si todavía no aparece */
 export function tablero(f) {
-  if (f < T.entra || f > T.sale + 10) return null;
-  const AL = alto(f), ch = chica(f), baja = E.back(E.prog(f, T.entra, T.entra + 12), 1.4), sube = E.easeIn(E.prog(f, T.sale, T.sale + 9)), dy = -(AL + 160) * (1 - baja) - (AL + 160) * sube;
+  if (f < T.entra || f > T.sale + 10 || (f > T.va + 9 && f < T.vuelve)) return null;
+  const AL = alto(f), ch = chica(f), baja = E.back(E.prog(f, T.entra, T.entra + 12), 1.4), sube = E.easeIn(E.prog(f, T.sale, T.sale + 9)), dy = -(AL + 160) * (1 - baja + sube + E.easeIn(E.prog(f, T.va, T.va + 9)) - (f >= T.vuelve ? E.back(E.prog(f, T.vuelve, T.vuelve + 7), 1.4) : 0));
   const gana = f >= T.ok ? Math.exp(-(f - T.ok) / 7) : 0, tiembla = [T.xab, T.xd, T.xe].reduce((q, t) => q + (f >= t ? 9 * Math.exp(-(f - t) / 3.5) * Math.sin((f - t) * 2.3) : 0), 0);
   return (g) => {
     g.translate(tiembla, dy); g.translate(540, Y0 + AL / 2); g.rotate(-0.006 + 0.004 * Math.sin(f / 23)); g.scale(1 + 0.035 * gana, 1 + 0.035 * gana); g.translate(-540, -(Y0 + AL / 2));
@@ -50,14 +50,14 @@ export function tablero(f) {
       if (bien) en(g, cx + 74, y + 8, pop(f, T.ok, 8), () => { g.beginPath(); g.arc(cx + 74, y + 8, 36, 0, 7); g.fillStyle = "#ffffff"; g.fill(); g.lineWidth = 7; g.strokeStyle = "#0a5c30"; g.stroke(); g.beginPath(); g.moveTo(cx + 57, y + 9); g.lineTo(cx + 70, y + 22); g.lineTo(cx + 93, y - 7); g.lineWidth = 12; g.lineCap = g.lineJoin = "round"; g.strokeStyle = VERDE; g.stroke(); }); });
     { const k = pop(f, T.pausa + 2, 9) * (1 - E.clamp01(ch * 2)); en(g, 122, Y0 + 540, k, () => { tx(g, "¿Qué", 122, Y0 + 516, 40, ROJO, "center"); tx(g, "letra?", 122, Y0 + 562, 40, ROJO, "center"); }, -0.08); }
     // cuenta regresiva mientras el narrador calla
-    const n0 = T.pausa, n1 = T.resp - 3; if (f >= n0 && f < n1) { const u = (f - n0) / (n1 - n0), n = 3 - Math.min(2, Math.floor(u * 3)), v = (u * 3) % 1, cx = 928, cy = Y0 + 548; en(g, cx, cy, 1.06 * (1 + 0.28 * Math.exp(-v * 6)), () => { g.save(); g.shadowColor = "rgba(10,6,20,0.5)"; g.shadowBlur = 22; g.beginPath(); g.arc(cx, cy, 84, 0, 7); g.fillStyle = TINTA; g.fill(); g.restore(); g.beginPath(); g.arc(cx, cy, 70, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - u)); g.lineWidth = 16; g.strokeStyle = AMAR; g.lineCap = "round"; g.stroke(); tx(g, String(n), cx, cy + 6, 92, "#ffffff", "center"); }); }
+    const n0 = T.pausa, n1 = T.resp - 3; if (f >= n0 && f < n1) { const u = (f - n0) / (n1 - n0), n = 3 - Math.min(2, Math.floor(u * 3)), v = (u * 3) % 1, cx = 930, cy = Y0 + 550; en(g, cx, cy, 0.9 * (1 + 0.28 * Math.exp(-v * 6)), () => { g.save(); g.shadowColor = "rgba(10,6,20,0.5)"; g.shadowBlur = 22; g.beginPath(); g.arc(cx, cy, 84, 0, 7); g.fillStyle = TINTA; g.fill(); g.restore(); g.beginPath(); g.arc(cx, cy, 70, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - u)); g.lineWidth = 16; g.strokeStyle = AMAR; g.lineCap = "round"; g.stroke(); tx(g, String(n), cx, cy + 6, 92, "#ffffff", "center"); }); }
   };
 }
 // ---------------------------------------------------------------- la nota: la cuenta de cada alternativa, escrita justo debajo de la maqueta
-const horas = (f) => { const fin = wf("ochocientos"); let n = 0; for (let i = 0; i < 7; i++) if (f >= fin - (6 - i) * 4.1) n++; return f >= w("dos", 0) + 5 ? 8 : n; }; // sigue las fichas que caen en el plano 8 (parte2.js: CAE8)
 const NOTAS = [ // [desde, hasta, [[texto, color], ...]] · amarillo = el dato que se está explicando
-  [T.b + 4, T.xab + 14, (f) => { const n = horas(f); return [[`$400 + ${n} × $200 = `, "#ffffff"], ["$" + (400 + 200 * n).toLocaleString("es-CL"), AMAR]]; }], [T.xab + 14, T.d - 2, [["1 hora = ", "#ffffff"], ["2 medias horas", AMAR]]],
-  [T.d + 6, T.xd + 6, [["$400 + 16 × $200 = ", "#ffffff"], ["$3.600", AMAR]]],
+[wf("ochocientos") - 2, w("dos", 0) + 5, [["$400 + 7 × $200 = ", "#ffffff"], ["$1.800", AMAR]]], [w("dos", 0) + 5, T.xab + 12, [["$400 + 8 × $200 = ", "#ffffff"], ["$2.000", AMAR]]], // recién cuando la cuenta terminó: mientras caen las fichas solo se lee el contador
+  
+  [T.d + 6, T.xd - 3, [["$400 + 16 × $200 = ", "#ffffff"], ["$3.600", AMAR]]],
   [T.e + 6, w("Casi") - 3, [["$400 + 14 × $200 = ", "#ffffff"], ["$3.200", AMAR]]],
   [w("quince", 1) - 5, w("quince", 1), [["14 + 1 pedazo = ", "#ffffff"], ["?", AMAR]]], [w("quince", 1), w("Mas", 1) - 2, [["14 + 1 pedazo = ", "#ffffff"], ["15", AMAR]]], [w("Mas", 1) - 2, T.ok - 3, [["$400 + 15 × $200 = ", "#ffffff"], ["?", AMAR]]], [T.ok - 3, T.sale - 6, [["$400 + 15 × $200 = ", "#ffffff"], ["$3.400", "#5fe39a"]]],
 ];

@@ -16,7 +16,7 @@ import "./tablero.js"; // carga la letra antes de pintar carteles
 // ---------------------------------------------------------------- elenco
 export const PANCHO = E.DON_PANCHO;
 /** la abuela PSU (cobra y corrige) y su nieta PAES: el nombre va escrito en la ropa */
-export const PSU = { ...N.ABUELA, apron: null, pattern: null, pecho: "PSU" }, PAES = { ...N.NINA, pattern: null, pecho: "PAES" };
+export const PSU = { ...N.ABUELA, apron: null, pattern: null, pecho: "PSU" }, PAES = { ...N.NINA, pattern: null, pecho: "PAES", hair: "#8a5228" };
 export const QUIEN = { pancho: [PANCHO, 4, 0.85], psu: [PSU, 9, 0.8], paes: [PAES, 19, 0.74] };
 /** carta de un personaje. g = gestos (E.vivo / E.gesto / E.mezclaGestos), opts = cara y brazos, o = extras (y, mirror, side, s, roll...) */
 export const carta = (quien, x, z, g = {}, opts = {}, o = {}) => { const [outfit, seed, esc] = QUIEN[quien]; return { x, y: 0, z, s: esc, outfit, seed, bob: g.bob ?? 0, sq: g.sq ?? 0, roll: g.roll ?? 0, sx: g.sx ?? 1, ...o, opts: { mode: "stand", blink: g.blink, tilt: g.tilt ?? 0, headTilt: g.headTilt ?? 0, look: g.look ?? 0, nod: g.nod ?? 0, ...opts } }; };
