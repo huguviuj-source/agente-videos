@@ -11,7 +11,7 @@ const en = (g, x, y, k, fn, rot = 0) => { if (k <= 0.001) return; g.save(); g.tr
 // cuándo pasa cada cosa (cuadros)
 export const T = {
   entra: w("Entras") - 6, h1: w("diez"), h2: w("seis"), t1: w("cuatrocientos", 0) - 2, t2: w("doscientos", 0) - 2, ops: w("Cuanto") - 2, pausa: wf("pagas", 0) + 2, resp: w("Mil", 0) - 3,
-  b: w("Mil", 0) - 2, a: w("dos", 0) - 2, xab: w("No", 1), d: w("Tres", 0) - 2, xd: w("No", 3), e: w("Tres", 1) - 2, xe: w("olvidaste") - 1, c: w("tres", 2) - 2, ok: wf("cuatrocientos", 2) - 4, sale: w("Acerto") - 2,
+  b: w("Mil", 0) - 2, a: w("dos", 0) - 2, xab: w("No", 1), d: w("Tres", 0) - 2, xd: w("No", 3), e: w("Tres", 1) - 2, xe: w("olvidaste") - 1, c: w("tres", 2) - 2, ok: w("tres", 2) + 5, sale: w("Acerto") + 4,
 };
 const OPS = [["A", "$2.000", T.a, T.xab], ["B", "$1.800", T.b, T.xab + 3], ["C", "$3.400", T.c, null], ["D", "$3.600", T.d, T.xd], ["E", "$3.200", T.e, T.xe]];
 const X0 = 40, Y0 = 118, AN = 1000, AL = 470; // termina en y = 588 (30,6 % del alto)
@@ -43,3 +43,15 @@ export function tablero(f) {
     const n0 = T.pausa, n1 = T.resp; if (f >= n0 && f < n1) { const u = (f - n0) / (n1 - n0), n = 3 - Math.min(2, Math.floor(u * 3)), v = (u * 3) % 1, cx = 540, cy = Y0 + AL + 118; en(g, cx, cy, 1 + 0.28 * Math.exp(-v * 6), () => { g.save(); g.shadowColor = "rgba(10,6,20,0.5)"; g.shadowBlur = 22; g.beginPath(); g.arc(cx, cy, 84, 0, 7); g.fillStyle = TINTA; g.fill(); g.restore(); g.beginPath(); g.arc(cx, cy, 70, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - u)); g.lineWidth = 16; g.strokeStyle = AMAR; g.lineCap = "round"; g.stroke(); tx(g, String(n), cx, cy + 6, 92, "#ffffff", "center"); }); }
   };
 }
+// ---------------------------------------------------------------- la nota: la cuenta de cada alternativa, escrita justo debajo de la maqueta
+const NOTAS = [ // [desde, hasta, [[texto, color], ...]] · amarillo = el dato que se está explicando
+  [T.b + 6, T.a, [["$400 + 7 × $200 = ", "#ffffff"], ["$1.800", AMAR]]], [T.a, T.xab + 14, [["$400 + 8 × $200 = ", "#ffffff"], ["$2.000", AMAR]]], [T.xab + 14, T.d - 2, [["1 hora = ", "#ffffff"], ["2 medias horas", AMAR]]],
+  [T.d + 6, T.xd + 24, [["$400 + 16 × $200 = ", "#ffffff"], ["$3.600", AMAR]]], [T.xd + 24, T.e - 2, [["La trampa favorita: ", "#ffffff"], ["16 % la marcó", "#ff8a80"]]],
+  [T.e + 6, T.xe, [["$400 + 14 × $200 = ", "#ffffff"], ["$3.200", AMAR]]], [T.xe, w("Son") - 4, [["17:45 a 18:00: ", "#ffffff"], ["¡falta!", "#ff8a80"]]],
+  [wf("pedazo") - 6, w("Mas", 1) - 2, [["14 + 1 pedazo = ", "#ffffff"], ["15", AMAR]]], [w("Mas", 1) - 2, T.ok - 3, [["$400 + 15 × $200 = ", "#ffffff"], ["?", AMAR]]], [T.ok - 3, T.sale - 6, [["$400 + 15 × $200 = ", "#ffffff"], ["$3.400", "#5fe39a"]]],
+];
+/** hud: nota(f), centro en y = 1380. El subtítulo va debajo (1490) mientras dura la mesa */
+export function nota(f) { const q = NOTAS.find(([a, b]) => f >= a && f < b); if (!q) return null; const k = pop(f, q[0], 8);
+  return (g) => { g.font = `900 52px ${F}`; const an = q[2].reduce((t, [x]) => t + g.measureText(x).width, 0), W = an + 72; en(g, 540, 1380, k, () => { g.save(); g.shadowColor = "rgba(0,0,0,0.5)"; g.shadowBlur = 20; caja(g, 540 - W / 2, 1334, W, 92, 26, "#141822"); g.restore(); caja(g, 540 - W / 2, 1334, W, 92, 26); g.lineWidth = 5; g.strokeStyle = AMAR; g.stroke(); let x = 540 - an / 2; for (const [t, c] of q[2]) x += tx(g, t, x, 1383, 52, c); }); }; }
+/** todo lo que va escrito encima: hud: escrito(f) */
+export const escrito = (f) => { const a = tablero(f), b = nota(f); return a || b ? (g) => { if (a) { g.save(); a(g); g.restore(); } if (b) { g.save(); b(g); g.restore(); } } : null; };
