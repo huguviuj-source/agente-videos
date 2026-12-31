@@ -29,7 +29,8 @@ v-corto-alexiscompletos-*  # v-corto-alexiscompletos-202612252050 programado en 
 v-corto-dulcesligua-202612262034  # primera versión (69): motor del avión suelto; reemplazada; no publicar
 v-corto-dulcesligua-202612262133  # segunda versión (67,5): reemplazada; no publicar
 v-corto-dulcesligua-202612300448  # comienzo nuevo, 67,5: reemplazada; no publicar
-v-corto-dulcesligua-202612300555  # programado en Metricool para el 2027-01-05 18:00 Santiago (TikTok + YouTube, post 494319821); 69, martin decidió publicarlo
+v-corto-dulcesligua-202612300555  # mismo video con la música fuerte (69, martin decidió publicarlo); reemplazado; no publicar
+v-corto-dulcesligua-202612310125  # programado en Metricool para el 2027-01-05 18:00 Santiago (TikTok + YouTube, post 495333486); mismo video de 69 con la voz más clara
 v-corto-cabalas-*  # v-corto-cabalas-202612272117 programado en Metricool para el 2026-12-28 18:00 Santiago (TikTok + YouTube, post 488838812)
 v-corto-puntajepaes-202612282051  # primera versión (prueba del espectador 75: caras cortadas por el borde); reemplazada; no publicar
 v-corto-puntajepaes-*  # v-corto-puntajepaes-202612282212 programado en Metricool para el 2026-12-29 18:00 Santiago (TikTok + YouTube, post 490956722)
