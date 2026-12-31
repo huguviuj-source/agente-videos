@@ -49,4 +49,5 @@ jobs:
           cp ../$SLUG/meta.json /tmp/out/$SLUG.json
           { echo "Corto $SLUG con la mezcla nueva (cuadros de la ejecución $RUN)"; echo; echo '```'; cat /tmp/mezcla.txt; python3 tools/espectador.py /tmp/frames ../$SLUG/words.json ../$SLUG/guion.txt || true; echo '```'; } > /tmp/notas.md
       - name: Publicar como release
-        run: gh release create "v-corto-$SLUG-$(date +%Y%m%d%H%M)" /tmp/out/$SLUG.mp4 /tmp/out/$SLUG.json /tmp/out/${SLUG}_qa.jpg --title "Corto: $SLUG (mezcla nueva)" --notes-file /tmp/notas.md
+        run: |
+          gh release create "v-corto-$SLUG-$(date +%Y%m%d%H%M)" /tmp/out/$SLUG.mp4 /tmp/out/$SLUG.json /tmp/out/${SLUG}_qa.jpg --title "Corto: $SLUG (mezcla nueva)" --notes-file /tmp/notas.md
