@@ -17,7 +17,7 @@ Pases: color MSAA → normales+profundidad → tinta (bordes de silueta y pliegu
   `caras_*.json` (dónde están las caras). `--procs 3` usa los 4 núcleos: casi 3 veces más rápido con cuadros idénticos. `paso6` = borrador.
 - `tools/subs.py palabras guion salida.ass [cuadros]` — subtítulos, siempre a la misma altura (73 %) y solo se corren si taparían una cara. Compón cada plano con la franja del 70 al 77 % libre de caras y objetos clave.
 - `tools/espectador.py cuadros palabras guion` — **prueba del espectador**: nota 0–100 y lista de problemas con su segundo.
-- `audio.py cues.json carpeta` — música y efectos propios (`sonidos.py`, ver "Sonido"). `mix.py` — niveles fijos. `finish.sh` — video final + QA.
+- `audio.py cues.json carpeta` — música y efectos propios (`sonidos.py`, ver "Sonido"). `mix.py` — la voz manda: música -26 dB y efectos -20 dB mientras se habla; imprime la claridad (mediana sobre 20 dB, menos de 10 % de tramos bajo 10 dB). Para cambiar solo el sonido de un corto ya hecho: `cortos/remezcla.txt` ("carpeta id_de_ejecución"). `finish.sh` — video final + QA.
 - `tools/sheet.py carpeta hoja.jpg` — hoja de contacto.
 
 ## Historia (`cortos/<slug>/story.js`)
@@ -335,3 +335,14 @@ Para preguntas de prueba y explicaciones: dibujo plano, fondo oscuro, un solo co
 - Reparto del alto: tarjeta 110 a 700, escena 705 a 1290 (piso), subtítulo 1410. Nada importante más allá de x = 1010 con el acercamiento de la cámara.
 - Un solo modelo visual (una torre, una fila) que sirve para todas las alternativas: cada una le saca un pedazo distinto. La llave marca solo la parte de la que se habla.
 - Letra: CMU Serif (`web/fuentes`, licencia OFL) y Archivo Black para subtítulos.
+
+## Piezas nuevas del corto `estacionamiento` (2026-12-30): formato "pregunta con alternativas"
+- **Letrero plano encima de todo**: `frame()` puede devolver `hud: (g) => ...` y se dibuja en un lienzo de 1080 x 1920, nítido, sin desenfoque, tinta ni color de cine. Sirve para tarjetas con texto que hay
+  que leer. No cuenta como cara: deja libre la zona del subtítulo o fíjalo con `zonas.json`.
+- `estacionamiento/tablero.js`: `tablero(f)` (tarjeta con la pregunta que crece con cada dato, alternativas que se encienden, se tachan o se ponen verdes, cuenta regresiva 3-2-1), `nota(f)` (la cuenta de cada
+  alternativa, escrita bajo la escena) y `escrito(f)` (las dos). Los tiempos salen de las palabras: para otra pregunta basta cambiar `T`, `OPS` y `NOTAS`.
+- `estacionamiento/mesa.js`: estudio oscuro con mesa y maqueta (`mesa().anim(f, { fichas, luz, numeros, auto, barrera })`), `ficha`, `baston`, `parquimetro`, cámara `CAM_MESA()`.
+- `estacionamiento/lugar.js`: estacionamiento real con `barrera`, `relojPoste` y `cartel`. `parte1.js`: baliza giratoria, letras 3D ("44 %"), autos que cambian de color, foco de teatro.
+- Palabra escrita en el vestido: `outfit.pecho: "PSU"` (`pechoCol`, `pechoBorde`), solo de frente y sin `mirror`.
+- En `story.js`, `agacha(q)`: en un acercamiento, el personaje cuyo sombrero asomaría por encima de la tarjeta baja lo justo para quedar tapado.
+- Trampa: `planoDe(f)` tiene que redondear `f`. El desenfoque de movimiento pide `f ± 0,25` y sin redondear mezcla dos planos en el corte.

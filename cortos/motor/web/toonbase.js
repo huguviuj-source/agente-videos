@@ -1121,6 +1121,7 @@ export const bodyFront = (p     , o        , opts           ) => {
     p.gradFill(sp, o.jacket, mul(o.jacket, SH_CLOTH), light);
     if (RK && o.pattern) p.clip(sp, () => drawPattern(p, o.pattern, o.patCol ?? shade(o.jacket, 0.72), 300, chin + 0.12 * HH, Sw.a, Sw.b, u, seed));
     p.inkRing(sp, ow * 0.9, thick);
+    if (o.pecho) { const g = p.g, px = Math.min(0.42 * HH, 1.55 * D.a / Math.max(1.6, String(o.pecho).length * 0.72)); g.save(); g.font = `900 ${px}px "Archivo Black", "DejaVu Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = px * 0.2; g.strokeStyle = o.pechoBorde ?? "#1d1a24"; g.strokeText(o.pecho, 300, chin + 0.62 * HH); g.fillStyle = o.pechoCol ?? "#ffd23a"; g.fillText(o.pecho, 300, chin + 0.62 * HH); g.restore(); } // palabra en el vestido, de frente (con mirror sale al revés)
   } else {
     p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.clip(tp, () => {

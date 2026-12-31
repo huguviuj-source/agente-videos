@@ -29,9 +29,14 @@ v-corto-alexiscompletos-*  # v-corto-alexiscompletos-202612252050 programado en 
 v-corto-dulcesligua-202612262034  # primera versión (69): motor del avión suelto; reemplazada; no publicar
 v-corto-dulcesligua-202612262133  # segunda versión (67,5): reemplazada; no publicar
 v-corto-dulcesligua-202612300448  # comienzo nuevo, 67,5: reemplazada; no publicar
-v-corto-dulcesligua-202612300555  # programado en Metricool para el 2027-01-05 18:00 Santiago (TikTok + YouTube, post 494319821); 69, martin decidió publicarlo
+v-corto-dulcesligua-202612300555  # mismo video con la música fuerte (69, martin decidió publicarlo); reemplazado; no publicar
+v-corto-dulcesligua-202612310125  # programado en Metricool para el 2027-01-05 18:00 Santiago (TikTok + YouTube, post 495333486); mismo video de 69 con la voz más clara
 v-corto-cabalas-*  # v-corto-cabalas-202612272117 programado en Metricool para el 2026-12-28 18:00 Santiago (TikTok + YouTube, post 488838812)
 v-corto-puntajepaes-202612282051  # primera versión (prueba del espectador 75: caras cortadas por el borde); reemplazada; no publicar
 v-corto-puntajepaes-*  # v-corto-puntajepaes-202612282212 programado en Metricool para el 2026-12-29 18:00 Santiago (TikTok + YouTube, post 490956722)
 v-corto-perronuevo-202612292056  # primera versión (tres subtítulos tapaban caras); reemplazada; no publicar
-v-corto-perronuevo-*  # v-corto-perronuevo-202612292102 programado en Metricool para el 2026-12-30 18:00 Santiago (TikTok + YouTube, post 492910657)
+v-corto-perronuevo-*  # v-corto-perronuevo-202612292102 programado en Metricool para el 2026-12-30 18:00 Santiago (post 492910657): salió en TikTok; en YouTube Metricool dio error (límite de 4 videos de YouTube al mes en el plan gratis); en YouTube se subió desde el computador de martin el 2026-12-30 22:47 con la mezcla nueva (v-corto-perronuevo-202612310127): youtube.com/shorts/VnvXtBF_Yz8
+v-corto-estacionamiento-202612302301  # primer video final (69): precios fuera de su caja; reemplazado; no publicar
+v-corto-estacionamiento-202612310044  # segundo video final (66): la cuenta de $1.800 salía antes de tiempo; reemplazado; no publicar
+v-corto-estacionamiento-202612310147  # tercer video final con la mezcla vieja (música fuerte); reemplazado; no publicar
+v-corto-estacionamiento-*  # v-corto-estacionamiento-202612310153 es el DEFINITIVO (tercer final con la voz clara, espectador 97); enviado a martin el 2026-12-30 22:57: él dice si lo sube él o si se programa para el sábado 2027-01-02 18:00. No programar sin su respuesta
