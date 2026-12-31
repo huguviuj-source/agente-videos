@@ -5,9 +5,10 @@
 </head><body>
 <script type="module">
 const q = new URLSearchParams(location.search);
-const E = await import("./engine.js");
 try {
   const story = await import(`/${q.get("story")}/story.js`);
+  // PLANO = true: corto dibujado en 2D (plano.js), sin mundo 3D: ~0,1 s por cuadro
+  const E = await import(story.PLANO ? "./plano.js" : "./engine.js");
   await E.load(story);
   window.ready = true;
 } catch (e) { window.loadError = String(e && e.stack || e); console.error(e); }

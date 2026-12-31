@@ -1037,7 +1037,8 @@ export const bodyFront = (p     , o        , opts           ) => {
   // ---- poses de brazos (referencia: animación pose a pose; Ricks usa manos que hacen cosas: mentón, boca, cintura, señalar).
   // brazos: "pose" (los dos) o [izq, der]; cada uno "pose" o [poseA, poseB, t] (mezcla en arco alrededor del hombro).
   // poses: cae, jarra (mano en la cintura), senala, arriba, explica, encoge, cruzados, menton, cabeza, boca, celebra
-  const POSE = (q, s) => { const S = sh(s), S1 = S[1], X = (k, du) => tcx + s * (k * T.a + du * u);
+  // también acepta {E: [x, y], H: [x, y], front, over, palma, puno, dedo}: codo y mano en puntos exactos del lienzo (600 x 1000), para tomar un objeto
+  const POSE = (q, s) => { if (q && q.H) return q; const S = sh(s), S1 = S[1], X = (k, du) => tcx + s * (k * T.a + du * u);
     switch (q) {
       case "jarra": return { E: [X(1.5, 12), S1 + 0.3 * HH], H: [X(0.98, 0), torsoBot - 0.2 * HH], front: true };
       case "senala": return { E: [X(1.3, 16), S1 - 0.02 * HH], H: [X(1.45, 40), S1 - 0.16 * HH], dedo: true };
