@@ -1,0 +1,21 @@
+name: Traer audios de prueba
+# Copia al repositorio los audios que generó "Prueba de voz Chatterbox". Se activa al subir traer.txt con el id de esa ejecución.
+on:
+  push:
+    paths: ["cortos/_pruebas/chatterbox/traer.txt"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  traer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          run=$(tr -dc 0-9 < cortos/_pruebas/chatterbox/traer.txt)
+          gh run download "$run" --dir /tmp/voz
+          mkdir -p cortos/_pruebas/chatterbox/audio
+          find /tmp/voz \( -name "*.mp3" -o -name "*.json" \) -exec cp {} cortos/_pruebas/chatterbox/audio/ \;
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cortos/_pruebas/chatterbox/audio && git commit -m "Audios de prueba de Chatterbox [skip ci]" && git push
