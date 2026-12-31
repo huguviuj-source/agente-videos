@@ -40,3 +40,4 @@ v-corto-estacionamiento-202612302301  # primer video final (69): precios fuera d
 v-corto-estacionamiento-202612310044  # segundo video final (66): la cuenta de $1.800 salía antes de tiempo; reemplazado; no publicar
 v-corto-estacionamiento-202612310147  # tercer video final con la mezcla vieja (música fuerte); reemplazado; no publicar
 v-corto-estacionamiento-*  # v-corto-estacionamiento-202612310153 es el DEFINITIVO (tercer final con la voz clara, espectador 97); enviado a martin el 2026-12-30 22:57: él dice si lo sube él o si se programa para el sábado 2027-01-02 18:00. No programar sin su respuesta
+v-corto-paesrebaja-*  # lo publicó martin el 2026-12-30 22:55: youtube.com/shorts/DXFe5bwNSdg y TikTok 7725281143519448328 (comprobado el 2026-12-31). No subirlo ni programarlo de nuevo
