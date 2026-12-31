@@ -25,7 +25,7 @@ export function frame(f) { const ff = Math.max(0, Math.min(TOTAL - 1, f)), k = c
   if (!due) { if (lo) lugar().anim(f, {}); else mesa().anim(f, {}); q = { cam: lo ? { pos: [0, 2.4, 12], look: [0, 1.6, 0], fov: 50 } : CAM_MESA(), light: lo ? E.LIGHTS.noche : LUZ_MESA, actors: [] }; } // plano todavía sin hacer
   else q = due.frame(k, Math.max(a, Math.min(b - 0.01, ff)), a, b);
   if (!lo) { const c = TINTE.find(([a]) => k >= a); if (c) { mesa().fondo.color.set(c[1]).multiplyScalar(c[2]); mesa().suelo.color.set(c[1]).multiplyScalar(0.22); } } // cada alternativa tiene su color de fondo
-  if (!lo && ff > TT.entra + 6) { encuadra(q, ff); agacha(q); } return { hud: escrito(ff), ...q }; }
+  if (!lo && ff > TT.entra + 6) { encuadra(q, ff); if (ff < TT.va + 9 || ff >= TT.vuelve) agacha(q); } return { hud: escrito(ff), ...q }; }
 /** en la mesa, todo baja mientras la tarjeta está grande (pausa para pensar) y sube un poco cuando se achica */
 function encuadra(q, f) { const c = q.cam, n = Math.hypot(...c.look.map((v, i) => v - c.pos[i])), d = (Math.max(0, bordeAbajo(f) - 0.305) - 0.07 * chica(f)) * 2 * n * Math.tan((c.fov * Math.PI) / 360); q.cam = { ...c, pos: [c.pos[0], c.pos[1] + d, c.pos[2]], look: [c.look[0], c.look[1] + d, c.look[2]] }; }
 /** en los acercamientos nadie asoma por encima de la tarjeta: si el sombrero sube más allá de ella, el personaje baja y queda tapado */
