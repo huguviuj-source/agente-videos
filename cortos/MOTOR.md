@@ -327,6 +327,15 @@ lentas, arcos) y el ciclo de caminata (contacto → bajada → paso → subida).
 - `zonas.json` acepta `{"de", "a", "fija": y}`: pone a esa altura (en píxeles, hasta 1540) el subtítulo que parte entre esos cuadros. Sirve cuando un personaje entra desde abajo y el cálculo
   automático termina tapándole la cara.
 
+## Cortos planos en 2D (`web/plano.js`, pedido de martin 2026-12-31: "el mismo formato de los videos que te mandé")
+Para preguntas de prueba y explicaciones: dibujo plano, fondo oscuro, un solo color de acento, la tarjeta de la pregunta fija arriba y una animación por cada alternativa. Ejemplo completo: `cortos/paesrebaja/story.js`.
+- La historia exporta `PLANO = true`, `TOTAL`, `CUES`, `MUSIC` y `dibuja(g, f)`: `g` es un lienzo 2D de 1080 x 1920. Todo lo demás (render.mjs, subtítulos, sonido, release) funciona igual. Un cuadro tarda 0,06 s: el corto entero se
+  renderiza en el computador del agente en medio minuto (`node render.mjs <slug> /tmp/F "" --procs 3`), así que se prueba completo cada vez.
+- Personajes del canal: `P.persona(g, {vestuario, seed, x, y, k, mirror, rot, sq}, f, opts)` (mismas caras y poses; borde claro para recortarse en lo oscuro). `P.brazo(personaje, x, y)` lleva la mano a un punto exacto. Don Pancho va en colores, el resto en grises.
+- Reparto del alto: tarjeta 110 a 700, escena 705 a 1290 (piso), subtítulo 1410. Nada importante más allá de x = 1010 con el acercamiento de la cámara.
+- Un solo modelo visual (una torre, una fila) que sirve para todas las alternativas: cada una le saca un pedazo distinto. La llave marca solo la parte de la que se habla.
+- Letra: CMU Serif (`web/fuentes`, licencia OFL) y Archivo Black para subtítulos.
+
 ## Piezas nuevas del corto `estacionamiento` (2026-12-30): formato "pregunta con alternativas"
 - **Letrero plano encima de todo**: `frame()` puede devolver `hud: (g) => ...` y se dibuja en un lienzo de 1080 x 1920, nítido, sin desenfoque, tinta ni color de cine. Sirve para tarjetas con texto que hay
   que leer. No cuenta como cara: deja libre la zona del subtítulo o fíjalo con `zonas.json`.
