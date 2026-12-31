@@ -1,0 +1,52 @@
+name: Remezclar cortos ya hechos
+# Vuelve a armar el sonido y el video de un corto con los cuadros que ya se hicieron (se guardan 3 días), sin renderizar de nuevo.
+# Se activa al subir cortos/remezcla.txt con líneas "carpeta id_de_la_ejecución".
+on:
+  push:
+    paths: ["cortos/remezcla.txt"]
+permissions:
+  contents: write
+  actions: read
+concurrency: remezcla
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.l.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "m=$(grep -E '^[a-z0-9_]+ [0-9]+$' cortos/remezcla.txt | jq -Rc 'split(" ")|{slug:.[0],run:.[1]}' | jq -sc .)" >> $GITHUB_OUTPUT
+  mezclar:
+    needs: lista
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        corto: ${{ fromJson(needs.lista.outputs.m) }}
+    env:
+      SLUG: ${{ matrix.corto.slug }}
+      RUN: ${{ matrix.corto.run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cuadros ya hechos
+        run: |
+          gh run download "$RUN" --pattern 'frames-*' --dir /tmp/partes
+          mkdir -p /tmp/frames && find /tmp/partes -type f -exec mv -t /tmp/frames {} +
+          ls /tmp/frames | wc -l
+      - name: Sonido, mezcla y video
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q numpy scipy pillow
+          cd cortos/motor
+          python3 audio.py /tmp/frames/cues.json /tmp/audio
+          python3 mix.py ../$SLUG/voice.mp3 /tmp/audio/music.wav /tmp/audio/sfx.wav /tmp/audio/mix.wav | tee /tmp/mezcla.txt
+          mkdir -p /tmp/out
+          SUBS=""
+          if [ -f ../$SLUG/words.json ]; then python3 tools/subs.py ../$SLUG/words.json ../$SLUG/guion.txt /tmp/audio/subs.ass /tmp/frames && SUBS=/tmp/audio/subs.ass; fi
+          bash finish.sh /tmp/frames /tmp/audio/mix.wav /tmp/out/$SLUG.mp4 $SUBS
+          cp ../$SLUG/meta.json /tmp/out/$SLUG.json
+          { echo "Corto $SLUG con la mezcla nueva (cuadros de la ejecución $RUN)"; echo; echo '```'; cat /tmp/mezcla.txt; python3 tools/espectador.py /tmp/frames ../$SLUG/words.json ../$SLUG/guion.txt || true; echo '```'; } > /tmp/notas.md
+      - name: Publicar como release
+        run: gh release create "v-corto-$SLUG-$(date +%Y%m%d%H%M)" /tmp/out/$SLUG.mp4 /tmp/out/$SLUG.json /tmp/out/${SLUG}_qa.jpg --title "Corto: $SLUG (mezcla nueva)" --notes-file /tmp/notas.md
