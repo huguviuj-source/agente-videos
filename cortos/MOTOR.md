@@ -17,7 +17,7 @@ Pases: color MSAA → normales+profundidad → tinta (bordes de silueta y pliegu
   `caras_*.json` (dónde están las caras). `--procs 3` usa los 4 núcleos: casi 3 veces más rápido con cuadros idénticos. `paso6` = borrador.
 - `tools/subs.py palabras guion salida.ass [cuadros]` — subtítulos, siempre a la misma altura (73 %) y solo se corren si taparían una cara. Compón cada plano con la franja del 70 al 77 % libre de caras y objetos clave.
 - `tools/espectador.py cuadros palabras guion` — **prueba del espectador**: nota 0–100 y lista de problemas con su segundo.
-- `audio.py cues.json carpeta` — música y efectos propios (`sonidos.py`, ver "Sonido"). `mix.py` — niveles fijos. `finish.sh` — video final + QA.
+- `audio.py cues.json carpeta` — música y efectos propios (`sonidos.py`, ver "Sonido"). `mix.py` — la voz manda: música -26 dB y efectos -20 dB mientras se habla; imprime la claridad (mediana sobre 20 dB, menos de 10 % de tramos bajo 10 dB). Para cambiar solo el sonido de un corto ya hecho: `cortos/remezcla.txt` ("carpeta id_de_ejecución"). `finish.sh` — video final + QA.
 - `tools/sheet.py carpeta hoja.jpg` — hoja de contacto.
 
 ## Historia (`cortos/<slug>/story.js`)

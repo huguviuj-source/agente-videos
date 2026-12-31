@@ -1,3 +1,4 @@
 perronuevo 52600358072
 dulcesligua 52683257156
 # mezcla nueva 2026-12-30
+# otra vez: los cuadros vienen en 16 carpetas

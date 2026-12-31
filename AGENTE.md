@@ -6,7 +6,7 @@ Este archivo lo sigue Claude cada día (tarea programada). Todo en español.
 - Marca Metricool: `8450782` (sketchyhistory12), zona horaria `America/Santiago`.
 - Redes: TikTok + YouTube Shorts.
 - Formato: **corto animado** con la skill `cartoon-audio-short` (personajes 2D cartoon en un mundo 3D toon,
-  cámaras que se deslizan, música y efectos al 50 % de la voz). El kit de esa skill NO viene en su carpeta:
+  cámaras que se deslizan, música y efectos muy por debajo de la voz: ver `mix.py`, pedido de martin 2026-12-30). El kit de esa skill NO viene en su carpeta:
   el motor está en `cortos/motor/` (ver `cortos/MOTOR.md`). Usa la skill como guía de guion y planos.
 - Tema: **siempre de Chile y de hoy** (regla de martin 2026-12-22): famosos, cantantes, artistas, deporte, noticias y virales que la gente
   está comentando. No solo historia: máximo 2 de cada 7 cortos son históricos o leyendas. Lista y reglas en `cortos/TEMAS.md`.
